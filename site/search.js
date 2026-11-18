@@ -81,7 +81,7 @@
     return false;
   }
 
-  function renderEntry(entry, lang) {
+  function renderEntry(entry) {
     var item = document.createElement("li");
     var link = document.createElement("a");
     link.setAttribute("href", entry.h || "#");
@@ -136,9 +136,8 @@
       return;
     }
     list.hidden = false;
-    var lang = currentLang();
     for (var j = 0; j < hits.length; j += 1) {
-      list.appendChild(renderEntry(hits[j], lang));
+      list.appendChild(renderEntry(hits[j]));
     }
   }
 
