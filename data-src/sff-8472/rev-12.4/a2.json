@@ -2326,7 +2326,13 @@
       },
       "tableRefs": [
         "9-16"
-      ]
+      ],
+      "encoding": {
+        "quantity": "temperature",
+        "unit": "celsius",
+        "raw": "signed",
+        "divisor": 256
+      }
     },
     {
       "address": 98,
@@ -2341,7 +2347,13 @@
       },
       "tableRefs": [
         "9-16"
-      ]
+      ],
+      "encoding": {
+        "quantity": "voltage",
+        "unit": "volt",
+        "raw": "unsigned",
+        "divisor": 10000
+      }
     },
     {
       "address": 100,
@@ -2356,7 +2368,13 @@
       },
       "tableRefs": [
         "9-16"
-      ]
+      ],
+      "encoding": {
+        "quantity": "bias-current",
+        "unit": "milliampere",
+        "raw": "unsigned",
+        "divisor": 500
+      }
     },
     {
       "address": 102,
@@ -2371,7 +2389,14 @@
       },
       "tableRefs": [
         "9-16"
-      ]
+      ],
+      "encoding": {
+        "quantity": "tx-power",
+        "unit": "milliwatt",
+        "raw": "unsigned",
+        "divisor": 10000,
+        "dbm": true
+      }
     },
     {
       "address": 104,
@@ -2386,7 +2411,14 @@
       },
       "tableRefs": [
         "9-16"
-      ]
+      ],
+      "encoding": {
+        "quantity": "rx-power",
+        "unit": "milliwatt",
+        "raw": "unsigned",
+        "divisor": 10000,
+        "dbm": true
+      }
     },
     {
       "address": 106,
