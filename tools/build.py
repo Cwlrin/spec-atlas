@@ -459,6 +459,8 @@ class Page(SitePage):
             )
             rows.append(dd(plain_pair("encoding.scale_external", divisor=divisor)))
 
+        rows.append(dd(plain_pair("encoding.calibration_mode")))
+
         if encoding.get("dbm"):
             rows.append(dt("encoding.dbm_label"))
             rows.append(dd(plain_pair("encoding.dbm")))

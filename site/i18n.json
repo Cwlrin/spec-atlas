@@ -259,6 +259,10 @@
     "zh": "mW",
     "en": "mW"
   },
+  "encoding.calibration_mode": {
+    "zh": "该用哪一条，看模块自己的 A0h 字节 92 比特 4：置 0 是内部校准，置 1 是外部校准。本页给出的示例是内部校准的结果。",
+    "en": "Which one applies is set by the module itself: bit 4 of A0h byte 92 is 0 for internal calibration and 1 for external calibration. The example on this page is the internal-calibration result."
+  },
   "encoding.example_value": {
     "zh": "例：读数 {raw} 换算为 {value} {unit}。",
     "en": "Example: a reading of {raw} converts to {value} {unit}."

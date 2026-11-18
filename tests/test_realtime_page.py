@@ -176,6 +176,14 @@ class RealtimePageTest(unittest.TestCase):
                     "示例值 %s 与算术结果 %s 不符" % (address, expected),
                 )
 
+    def test_pages_say_which_calibration_the_module_uses(self):
+        """内外部校准决定换算走哪条式子，读者必须知道该看哪一条。"""
+        for address in QUANTITIES:
+            with self.subTest(address=address):
+                section = encoding_section(address)
+                self.assertIn("A0h 字节 92", section, "没说清校准位在哪")
+                self.assertIn("比特 4", section, "没给出外部校准位的位号")
+
     def test_pages_are_bilingual(self):
         for address in QUANTITIES:
             with self.subTest(address=address):

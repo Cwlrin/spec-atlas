@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from support import run  # noqa: E402
 
+import check_checksums as check_checksums_module  # noqa: E402
 import decode  # noqa: E402
 import units as units_module  # noqa: E402
 
@@ -148,6 +149,26 @@ class SpecificationVectorTest(unittest.TestCase):
         (0x8000, -3276.8),
     ]
 
+    def test_temperature_vectors_through_the_calibration_path(self):
+        """温度向量要真的走 calibrated_scale，而不是只测那一步除法。
+
+        恒等常数（斜率 1、偏移 0）下，结果必须与表 9-2 逐条相符——
+        负温度与 −128 °C 这两端最容易在「先取符号还是先乘」上翻掉。
+        """
+        identity = {at: 0 for at in range(56, 96)}
+        identity.update({76: 1, 77: 0, 80: 1, 81: 0, 84: 1, 85: 0, 88: 1, 89: 0})
+        for raw, expected in self.TEMPERATURE:
+            with self.subTest(raw=hex(raw)):
+                self.assertEqual(
+                    round(
+                        decode.calibrated_scale(
+                            "temperature", raw, "signed", 256, identity
+                        ),
+                        3,
+                    ),
+                    expected,
+                )
+
     def test_temperature_vectors(self):
         # 表 9-2 的十进制列按三位小数给出（1/256 的步进是 0.00390625，表里
         # 写作 0.004），所以断言也按表给的精度比较，不去追表外的位数。
@@ -155,7 +176,13 @@ class SpecificationVectorTest(unittest.TestCase):
             with self.subTest(raw=hex(raw)):
                 self.assertEqual(round(decode.units.scaled(raw, "signed", 256), 3), expected)
 
-    def test_tec_current_vectors(self):
+    def test_signed_format_vectors_from_the_tec_tables(self):
+        """表 9-3 / 9-4 覆盖 16 位有符号格式的整个量程，包括 −3276.8 这一端。
+
+        本项目不换算 TEC 电流（不属 #7 的五个量，106-109 也没有 encoding），
+        但这两张表是规范里唯一把有符号格式写到满量程的向量；温度用的正是同一个
+        格式，所以这里测的是「格式」而不是「TEC 功能」。
+        """
         for raw, expected in self.TEC:
             with self.subTest(raw=hex(raw)):
                 self.assertAlmostEqual(
@@ -173,6 +200,40 @@ class SpecificationVectorTest(unittest.TestCase):
     def test_voltage_and_bias_full_scale(self):
         self.assertAlmostEqual(decode.units.scaled(0xFFFF, "unsigned", 10000), 6.5535)
         self.assertAlmostEqual(decode.units.scaled(0xFFFF, "unsigned", 500), 131.07, places=6)
+
+
+class RealDumpCoverageTest(unittest.TestCase):
+    """两份真实转储提供的证据强度，本身也要被检查。"""
+
+    def test_real_dumps_are_the_ones_the_page_cites(self):
+        """页面说的是「内部校准的示例」，真实转储则是验证来源；
+        README 里点名的两份转储必须确实存在且能解出五个量。"""
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for name, path in (
+            ("FTLF8524P2BNV", FINISAR),
+            ("SFP28-25GSR-85", FS),
+        ):
+            with self.subTest(module=name):
+                self.assertIn(name, readme)
+                values = decoded(path)
+                self.assertEqual(len(values), 5)
+
+    def test_both_real_modules_use_internal_calibration_constants(self):
+        """两份真实转储的斜率都是 1、偏移都是 0，等价于内部校准。
+
+        这不是巧合，而是事实记录：它们证明不了外部校准那条算式，
+        所以那份合成 fixture 才有存在的必要。这条断言同时防止有人把
+        「真实转储已验证全部路径」当成结论。
+        """
+        for path in (FINISAR, FS):
+            with self.subTest(dump=path.name):
+                _, values = check_checksums_module.load_dump(path)
+                for at in (76, 80, 84, 88):
+                    self.assertEqual(values[at], 1, "斜率应为 1")
+                    self.assertEqual(values[at + 1], 0, "斜率小数部分应为 0")
+                for at in (78, 82, 86, 90):
+                    self.assertEqual(values[at], 0)
+                    self.assertEqual(values[at + 1], 0, "偏移应为 0")
 
 
 class MalformedDumpTest(unittest.TestCase):
