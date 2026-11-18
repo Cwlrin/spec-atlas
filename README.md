@@ -30,6 +30,7 @@ py -3 tools/build_data.py --check     # 只比较不写；data/ 与 data-src/ �
 py -3 tools/validate.py               # schema + 覆盖率 + 校验和规则 + 表引用
 py -3 tools/build.py                  # data + site -> dist（先校验，不合法即停止）
 py -3 tools/check_checksums.py --dump <file.json>   # 按数据里的规则校验转储校验和
+py -3 tools/decode.py --dump <file.json>            # 把 A2h 实时量换算成 °C / V / mA / dBm
 py -3 -m unittest discover -s tests   # 全部测试
 ```
 
@@ -53,8 +54,9 @@ py -3 -m unittest discover -s tests   # 全部测试
 - 设计原型：[prototype/sff8472-prototype.html](prototype/sff8472-prototype.html)，四套皮肤 B/J/E/M 可切换
 - 规格：[issue #1](https://github.com/Cwlrin/spec-atlas/issues/1)（v1 范围 = A0h 全 128 + A2h 0-127）
 - 任务：[issue #2](https://github.com/Cwlrin/spec-atlas/issues/2) ~ [#11](https://github.com/Cwlrin/spec-atlas/issues/11)，共 10 张垂直切片票
-- #2（走通一个字节）、#3（A0h 全 128 字节与校验和）、#6（A2h 0-127 与位域）已完成
-- **下一步**：#5（表系统）或 #7（真实转储验证）
+- #2（走通一个字节）、#3（A0h 全 128 字节与校验和）、#6（A2h 0-127 与位域）、
+  #7（实时量解码与真实转储验证）已完成
+- **下一步**：#5（表系统）、#8（搜索）、#10（皮肤与移动端）
 
 ## 新会话怎么开工
 
@@ -103,5 +105,7 @@ py -3 -m unittest discover -s tests   # 全部测试
 
 - #5：表系统（每张表一页、悬停解释、表清单里的链接；4-1/4-2 已在清单标成「已生成」，但还没有表页）
 - 其余（搜索、皮肤、版本对比）：见 issue #1 的票列表
-- 校验和的真实转储验证：`tests/fixtures/dumps/` 目前只有**合成**转储（生成规则写在文件里），
-  真实模块转储的换算验证归 #7
+- 真实转储的覆盖面还窄：`tests/fixtures/dumps/` 里有两份真实模块的 A2h 转储
+  （Finisar FTLF8524P2BNV、FS SFP28-25GSR-85，来源与 ethtool 打印值都记在文件里）
+  和一份只含 A0h 的合成转储；它们的校准常数恰好都是 1.0 / 0，所以外部校准那条算式
+  由另一份合成转储覆盖
