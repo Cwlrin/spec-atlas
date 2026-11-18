@@ -1,0 +1,3425 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "block": "a2",
+  "size": 128,
+  "note": {
+    "zh": "本站只收录 A2h 的字节 0-127，即页选择之前的存储区。字节 128-255 属页 00h/01h/02h，不在 v1 范围内。字节 56-91 在该修订版里是二选一区域：启用外部校准时为校准常数，未启用时为附加增强特性。",
+    "en": "This site covers A2h bytes 0-127 only, the region before page selection. Bytes 128-255 belong to pages 00h/01h/02h and are out of scope for v1. Bytes 56-91 are dual-purpose in this revision: calibration constants when external calibration is enabled, additional enhanced features when it is not."
+  },
+  "sections": [
+    {
+      "start": 0,
+      "end": 55,
+      "name": {
+        "zh": "告警与警告阈值",
+        "en": "Alarm and warning thresholds"
+      }
+    },
+    {
+      "start": 56,
+      "end": 95,
+      "name": {
+        "zh": "校准常数或附加增强特性",
+        "en": "Calibration constants or additional enhanced features"
+      }
+    },
+    {
+      "start": 96,
+      "end": 111,
+      "name": {
+        "zh": "实时诊断量与状态/控制",
+        "en": "Real-time diagnostics and status/control"
+      }
+    },
+    {
+      "start": 112,
+      "end": 127,
+      "name": {
+        "zh": "标志位与扩展控制",
+        "en": "Flags and extended control"
+      }
+    }
+  ],
+  "checksums": [
+    {
+      "id": "cc-dmi",
+      "start": 0,
+      "end": 94,
+      "target": 95,
+      "algorithm": "sum-low8",
+      "name": {
+        "zh": "CC_DMI",
+        "en": "CC_DMI"
+      }
+    }
+  ],
+  "bytes": [
+    {
+      "address": 0,
+      "length": 2,
+      "name": {
+        "zh": "温度高告警",
+        "en": "temperature high alarm"
+      },
+      "description": {
+        "zh": "温度阈值。编码与温度读数相同：16 位有符号二进制补码，最低有效位 1/256 °C。高字节位于低地址 0x00，低字节位于 0x01。温度读数高于该值时，字节 112 的比特位 7 置 1。",
+        "en": "Temperature threshold. Encoding matches the temperature reading: 16-bit two's complement with an LSB of 1/256 degC. The high byte sits at the lower address 0x00 and the low byte at 0x01. When the temperature reading is above this value, bit 7 of byte 112 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 2,
+      "length": 2,
+      "name": {
+        "zh": "温度低告警",
+        "en": "temperature low alarm"
+      },
+      "description": {
+        "zh": "温度阈值。编码与温度读数相同：16 位有符号二进制补码，最低有效位 1/256 °C。高字节位于低地址 0x02，低字节位于 0x03。温度读数低于该值时，字节 112 的比特位 6 置 1。",
+        "en": "Temperature threshold. Encoding matches the temperature reading: 16-bit two's complement with an LSB of 1/256 degC. The high byte sits at the lower address 0x02 and the low byte at 0x03. When the temperature reading is below this value, bit 6 of byte 112 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 4,
+      "length": 2,
+      "name": {
+        "zh": "温度高警告",
+        "en": "temperature high warning"
+      },
+      "description": {
+        "zh": "温度阈值。编码与温度读数相同：16 位有符号二进制补码，最低有效位 1/256 °C。高字节位于低地址 0x04，低字节位于 0x05。温度读数高于该值时，字节 116 的比特位 7 置 1。",
+        "en": "Temperature threshold. Encoding matches the temperature reading: 16-bit two's complement with an LSB of 1/256 degC. The high byte sits at the lower address 0x04 and the low byte at 0x05. When the temperature reading is above this value, bit 7 of byte 116 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 6,
+      "length": 2,
+      "name": {
+        "zh": "温度低警告",
+        "en": "temperature low warning"
+      },
+      "description": {
+        "zh": "温度阈值。编码与温度读数相同：16 位有符号二进制补码，最低有效位 1/256 °C。高字节位于低地址 0x06，低字节位于 0x07。温度读数低于该值时，字节 116 的比特位 6 置 1。",
+        "en": "Temperature threshold. Encoding matches the temperature reading: 16-bit two's complement with an LSB of 1/256 degC. The high byte sits at the lower address 0x06 and the low byte at 0x07. When the temperature reading is below this value, bit 6 of byte 116 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 8,
+      "length": 2,
+      "name": {
+        "zh": "电压高告警",
+        "en": "Vcc high alarm"
+      },
+      "description": {
+        "zh": "电压阈值。编码与电压读数相同：16 位无符号整数，最低有效位 100 µV。高字节位于低地址 0x08，低字节位于 0x09。电压读数高于该值时，字节 112 的比特位 5 置 1。",
+        "en": "Vcc threshold. Encoding matches the Vcc reading: 16-bit unsigned with an LSB of 100 uV. The high byte sits at the lower address 0x08 and the low byte at 0x09. When the Vcc reading is above this value, bit 5 of byte 112 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 10,
+      "length": 2,
+      "name": {
+        "zh": "电压低告警",
+        "en": "Vcc low alarm"
+      },
+      "description": {
+        "zh": "电压阈值。编码与电压读数相同：16 位无符号整数，最低有效位 100 µV。高字节位于低地址 0x0A，低字节位于 0x0B。电压读数低于该值时，字节 112 的比特位 4 置 1。",
+        "en": "Vcc threshold. Encoding matches the Vcc reading: 16-bit unsigned with an LSB of 100 uV. The high byte sits at the lower address 0x0A and the low byte at 0x0B. When the Vcc reading is below this value, bit 4 of byte 112 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 12,
+      "length": 2,
+      "name": {
+        "zh": "电压高警告",
+        "en": "Vcc high warning"
+      },
+      "description": {
+        "zh": "电压阈值。编码与电压读数相同：16 位无符号整数，最低有效位 100 µV。高字节位于低地址 0x0C，低字节位于 0x0D。电压读数高于该值时，字节 116 的比特位 5 置 1。",
+        "en": "Vcc threshold. Encoding matches the Vcc reading: 16-bit unsigned with an LSB of 100 uV. The high byte sits at the lower address 0x0C and the low byte at 0x0D. When the Vcc reading is above this value, bit 5 of byte 116 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 14,
+      "length": 2,
+      "name": {
+        "zh": "电压低警告",
+        "en": "Vcc low warning"
+      },
+      "description": {
+        "zh": "电压阈值。编码与电压读数相同：16 位无符号整数，最低有效位 100 µV。高字节位于低地址 0x0E，低字节位于 0x0F。电压读数低于该值时，字节 116 的比特位 4 置 1。",
+        "en": "Vcc threshold. Encoding matches the Vcc reading: 16-bit unsigned with an LSB of 100 uV. The high byte sits at the lower address 0x0E and the low byte at 0x0F. When the Vcc reading is below this value, bit 4 of byte 116 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 16,
+      "length": 2,
+      "name": {
+        "zh": "偏置电流高告警",
+        "en": "TX bias current high alarm"
+      },
+      "description": {
+        "zh": "偏置电流阈值。编码与偏置电流读数相同：16 位无符号整数，最低有效位 2 µA。高字节位于低地址 0x10，低字节位于 0x11。偏置电流读数高于该值时，字节 112 的比特位 3 置 1。",
+        "en": "Tx bias current threshold. Encoding matches the TX bias reading: 16-bit unsigned with an LSB of 2 uA. The high byte sits at the lower address 0x10 and the low byte at 0x11. When the TX bias current reading is above this value, bit 3 of byte 112 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 18,
+      "length": 2,
+      "name": {
+        "zh": "偏置电流低告警",
+        "en": "TX bias current low alarm"
+      },
+      "description": {
+        "zh": "偏置电流阈值。编码与偏置电流读数相同：16 位无符号整数，最低有效位 2 µA。高字节位于低地址 0x12，低字节位于 0x13。偏置电流读数低于该值时，字节 112 的比特位 2 置 1。",
+        "en": "Tx bias current threshold. Encoding matches the TX bias reading: 16-bit unsigned with an LSB of 2 uA. The high byte sits at the lower address 0x12 and the low byte at 0x13. When the TX bias current reading is below this value, bit 2 of byte 112 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 20,
+      "length": 2,
+      "name": {
+        "zh": "偏置电流高警告",
+        "en": "TX bias current high warning"
+      },
+      "description": {
+        "zh": "偏置电流阈值。编码与偏置电流读数相同：16 位无符号整数，最低有效位 2 µA。高字节位于低地址 0x14，低字节位于 0x15。偏置电流读数高于该值时，字节 116 的比特位 3 置 1。",
+        "en": "Tx bias current threshold. Encoding matches the TX bias reading: 16-bit unsigned with an LSB of 2 uA. The high byte sits at the lower address 0x14 and the low byte at 0x15. When the TX bias current reading is above this value, bit 3 of byte 116 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 22,
+      "length": 2,
+      "name": {
+        "zh": "偏置电流低警告",
+        "en": "TX bias current low warning"
+      },
+      "description": {
+        "zh": "偏置电流阈值。编码与偏置电流读数相同：16 位无符号整数，最低有效位 2 µA。高字节位于低地址 0x16，低字节位于 0x17。偏置电流读数低于该值时，字节 116 的比特位 2 置 1。",
+        "en": "Tx bias current threshold. Encoding matches the TX bias reading: 16-bit unsigned with an LSB of 2 uA. The high byte sits at the lower address 0x16 and the low byte at 0x17. When the TX bias current reading is below this value, bit 2 of byte 116 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 24,
+      "length": 2,
+      "name": {
+        "zh": "TX 功率高告警",
+        "en": "TX output power high alarm"
+      },
+      "description": {
+        "zh": "TX 功率阈值。编码与 TX 功率读数相同：16 位无符号整数，最低有效位 0.1 µW。高字节位于低地址 0x18，低字节位于 0x19。TX 功率读数高于该值时，字节 112 的比特位 1 置 1。",
+        "en": "Tx output power threshold. Encoding matches the TX power reading: 16-bit unsigned with an LSB of 0.1 uW. The high byte sits at the lower address 0x18 and the low byte at 0x19. When the TX output power reading is above this value, bit 1 of byte 112 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 26,
+      "length": 2,
+      "name": {
+        "zh": "TX 功率低告警",
+        "en": "TX output power low alarm"
+      },
+      "description": {
+        "zh": "TX 功率阈值。编码与 TX 功率读数相同：16 位无符号整数，最低有效位 0.1 µW。高字节位于低地址 0x1A，低字节位于 0x1B。TX 功率读数低于该值时，字节 112 的比特位 0 置 1。",
+        "en": "Tx output power threshold. Encoding matches the TX power reading: 16-bit unsigned with an LSB of 0.1 uW. The high byte sits at the lower address 0x1A and the low byte at 0x1B. When the TX output power reading is below this value, bit 0 of byte 112 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 28,
+      "length": 2,
+      "name": {
+        "zh": "TX 功率高警告",
+        "en": "TX output power high warning"
+      },
+      "description": {
+        "zh": "TX 功率阈值。编码与 TX 功率读数相同：16 位无符号整数，最低有效位 0.1 µW。高字节位于低地址 0x1C，低字节位于 0x1D。TX 功率读数高于该值时，字节 116 的比特位 1 置 1。",
+        "en": "Tx output power threshold. Encoding matches the TX power reading: 16-bit unsigned with an LSB of 0.1 uW. The high byte sits at the lower address 0x1C and the low byte at 0x1D. When the TX output power reading is above this value, bit 1 of byte 116 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 30,
+      "length": 2,
+      "name": {
+        "zh": "TX 功率低警告",
+        "en": "TX output power low warning"
+      },
+      "description": {
+        "zh": "TX 功率阈值。编码与 TX 功率读数相同：16 位无符号整数，最低有效位 0.1 µW。高字节位于低地址 0x1E，低字节位于 0x1F。TX 功率读数低于该值时，字节 116 的比特位 0 置 1。",
+        "en": "Tx output power threshold. Encoding matches the TX power reading: 16-bit unsigned with an LSB of 0.1 uW. The high byte sits at the lower address 0x1E and the low byte at 0x1F. When the TX output power reading is below this value, bit 0 of byte 116 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 32,
+      "length": 2,
+      "name": {
+        "zh": "RX 功率高告警",
+        "en": "RX input power high alarm"
+      },
+      "description": {
+        "zh": "RX 功率阈值。编码与 RX 功率读数相同：16 位无符号整数，最低有效位 0.1 µW。高字节位于低地址 0x20，低字节位于 0x21。RX 功率读数高于该值时，字节 113 的比特位 7 置 1。",
+        "en": "Rx input power threshold. Encoding matches the RX power reading: 16-bit unsigned with an LSB of 0.1 uW. The high byte sits at the lower address 0x20 and the low byte at 0x21. When the RX input power reading is above this value, bit 7 of byte 113 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 34,
+      "length": 2,
+      "name": {
+        "zh": "RX 功率低告警",
+        "en": "RX input power low alarm"
+      },
+      "description": {
+        "zh": "RX 功率阈值。编码与 RX 功率读数相同：16 位无符号整数，最低有效位 0.1 µW。高字节位于低地址 0x22，低字节位于 0x23。RX 功率读数低于该值时，字节 113 的比特位 6 置 1。",
+        "en": "Rx input power threshold. Encoding matches the RX power reading: 16-bit unsigned with an LSB of 0.1 uW. The high byte sits at the lower address 0x22 and the low byte at 0x23. When the RX input power reading is below this value, bit 6 of byte 113 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 36,
+      "length": 2,
+      "name": {
+        "zh": "RX 功率高警告",
+        "en": "RX input power high warning"
+      },
+      "description": {
+        "zh": "RX 功率阈值。编码与 RX 功率读数相同：16 位无符号整数，最低有效位 0.1 µW。高字节位于低地址 0x24，低字节位于 0x25。RX 功率读数高于该值时，字节 117 的比特位 7 置 1。",
+        "en": "Rx input power threshold. Encoding matches the RX power reading: 16-bit unsigned with an LSB of 0.1 uW. The high byte sits at the lower address 0x24 and the low byte at 0x25. When the RX input power reading is above this value, bit 7 of byte 117 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 38,
+      "length": 2,
+      "name": {
+        "zh": "RX 功率低警告",
+        "en": "RX input power low warning"
+      },
+      "description": {
+        "zh": "RX 功率阈值。编码与 RX 功率读数相同：16 位无符号整数，最低有效位 0.1 µW。高字节位于低地址 0x26，低字节位于 0x27。RX 功率读数低于该值时，字节 117 的比特位 6 置 1。",
+        "en": "Rx input power threshold. Encoding matches the RX power reading: 16-bit unsigned with an LSB of 0.1 uW. The high byte sits at the lower address 0x26 and the low byte at 0x27. When the RX input power reading is below this value, bit 6 of byte 117 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 40,
+      "length": 2,
+      "name": {
+        "zh": "可选激光器温度高告警",
+        "en": "Optional laser temperature high alarm"
+      },
+      "description": {
+        "zh": "可选激光器温度阈值。编码与温度读数相同：16 位有符号二进制补码，最低有效位 1/256 °C；实现为波长监测时换算由厂商规定。高字节位于低地址 0x28，低字节位于 0x29。可选激光器温度读数高于该值时，字节 113 的比特位 5 置 1。",
+        "en": "Optional laser temperature threshold. Encoding matches the temperature reading: 16-bit two's complement with an LSB of 1/256 degC; the vendor defines the conversion for wavelength monitoring. The high byte sits at the lower address 0x28 and the low byte at 0x29. When the laser temperature reading is above this value, bit 5 of byte 113 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 42,
+      "length": 2,
+      "name": {
+        "zh": "可选激光器温度低告警",
+        "en": "Optional laser temperature low alarm"
+      },
+      "description": {
+        "zh": "可选激光器温度阈值。编码与温度读数相同：16 位有符号二进制补码，最低有效位 1/256 °C；实现为波长监测时换算由厂商规定。高字节位于低地址 0x2A，低字节位于 0x2B。可选激光器温度读数低于该值时，字节 113 的比特位 4 置 1。",
+        "en": "Optional laser temperature threshold. Encoding matches the temperature reading: 16-bit two's complement with an LSB of 1/256 degC; the vendor defines the conversion for wavelength monitoring. The high byte sits at the lower address 0x2A and the low byte at 0x2B. When the laser temperature reading is below this value, bit 4 of byte 113 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 44,
+      "length": 2,
+      "name": {
+        "zh": "可选激光器温度高警告",
+        "en": "Optional laser temperature high warning"
+      },
+      "description": {
+        "zh": "可选激光器温度阈值。编码与温度读数相同：16 位有符号二进制补码，最低有效位 1/256 °C；实现为波长监测时换算由厂商规定。高字节位于低地址 0x2C，低字节位于 0x2D。可选激光器温度读数高于该值时，字节 117 的比特位 5 置 1。",
+        "en": "Optional laser temperature threshold. Encoding matches the temperature reading: 16-bit two's complement with an LSB of 1/256 degC; the vendor defines the conversion for wavelength monitoring. The high byte sits at the lower address 0x2C and the low byte at 0x2D. When the laser temperature reading is above this value, bit 5 of byte 117 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 46,
+      "length": 2,
+      "name": {
+        "zh": "可选激光器温度低警告",
+        "en": "Optional laser temperature low warning"
+      },
+      "description": {
+        "zh": "可选激光器温度阈值。编码与温度读数相同：16 位有符号二进制补码，最低有效位 1/256 °C；实现为波长监测时换算由厂商规定。高字节位于低地址 0x2E，低字节位于 0x2F。可选激光器温度读数低于该值时，字节 117 的比特位 4 置 1。",
+        "en": "Optional laser temperature threshold. Encoding matches the temperature reading: 16-bit two's complement with an LSB of 1/256 degC; the vendor defines the conversion for wavelength monitoring. The high byte sits at the lower address 0x2E and the low byte at 0x2F. When the laser temperature reading is below this value, bit 4 of byte 117 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 48,
+      "length": 2,
+      "name": {
+        "zh": "可选 TEC 电流高告警",
+        "en": "Optional TEC current high alarm"
+      },
+      "description": {
+        "zh": "可选 TEC 电流阈值。16 位有符号二进制补码，最低有效位 0.1 mA；正值表示制冷。高字节位于低地址 0x30，低字节位于 0x31。可选 TEC 电流读数高于该值时，字节 113 的比特位 3 置 1。",
+        "en": "Optional TEC current threshold. 16-bit two's complement with an LSB of 0.1 mA; positive means cooling. The high byte sits at the lower address 0x30 and the low byte at 0x31. When the TEC current reading is above this value, bit 3 of byte 113 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 50,
+      "length": 2,
+      "name": {
+        "zh": "可选 TEC 电流低告警",
+        "en": "Optional TEC current low alarm"
+      },
+      "description": {
+        "zh": "可选 TEC 电流阈值。16 位有符号二进制补码，最低有效位 0.1 mA；正值表示制冷。高字节位于低地址 0x32，低字节位于 0x33。可选 TEC 电流读数低于该值时，字节 113 的比特位 2 置 1。",
+        "en": "Optional TEC current threshold. 16-bit two's complement with an LSB of 0.1 mA; positive means cooling. The high byte sits at the lower address 0x32 and the low byte at 0x33. When the TEC current reading is below this value, bit 2 of byte 113 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 52,
+      "length": 2,
+      "name": {
+        "zh": "可选 TEC 电流高警告",
+        "en": "Optional TEC current high warning"
+      },
+      "description": {
+        "zh": "可选 TEC 电流阈值。16 位有符号二进制补码，最低有效位 0.1 mA；正值表示制冷。高字节位于低地址 0x34，低字节位于 0x35。可选 TEC 电流读数高于该值时，字节 117 的比特位 3 置 1。",
+        "en": "Optional TEC current threshold. 16-bit two's complement with an LSB of 0.1 mA; positive means cooling. The high byte sits at the lower address 0x34 and the low byte at 0x35. When the TEC current reading is above this value, bit 3 of byte 117 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 54,
+      "length": 2,
+      "name": {
+        "zh": "可选 TEC 电流低警告",
+        "en": "Optional TEC current low warning"
+      },
+      "description": {
+        "zh": "可选 TEC 电流阈值。16 位有符号二进制补码，最低有效位 0.1 mA；正值表示制冷。高字节位于低地址 0x36，低字节位于 0x37。可选 TEC 电流读数低于该值时，字节 117 的比特位 2 置 1。",
+        "en": "Optional TEC current threshold. 16-bit two's complement with an LSB of 0.1 mA; positive means cooling. The high byte sits at the lower address 0x36 and the low byte at 0x37. When the TEC current reading is below this value, bit 2 of byte 117 is set."
+      },
+      "tableRefs": [
+        "9-5"
+      ]
+    },
+    {
+      "address": 56,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(4) 第 1 字节（最高有效字节）",
+        "en": "Rx_PWR(4) byte 1 (the most significant byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(4)（0x38-0x3B）的最高有效字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强控制声明的高字节（表 9-12）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the most significant byte of Rx_PWR(4) (0x38-0x3B), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the high byte of the enhanced control declarations (Table 9-12)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-12",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "RS0/RS1 引脚状态忽略已实现",
+            "en": "RS0/RS1 pin state ignore implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示已实现「忽略 RS0、RS1 引脚状态」，控制位在字节 73 比特位 4。",
+            "en": "In enhanced-feature mode: 1 means the RS0/RS1 pin state ignore feature is implemented; the control bit is bit 4 of byte 73."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "已实现 Tx Squelch（2 位代码的高位）",
+            "en": "TX squelch implemented (high bit of the 2-bit code)"
+          },
+          "description": {
+            "zh": "增强特性模式下与比特位 2 合成 2 位代码：00 未实现；01 静噪降低 OMA；10 静噪降低 Pave；11 由用户控制，两种方式都支持。",
+            "en": "In enhanced-feature mode this bit and bit 2 form a 2-bit code: 00 not implemented; 01 squelch reduces OMA; 10 squelch reduces Pave; 11 user controlled with both supported."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "已实现 Tx Squelch（2 位代码的低位）",
+            "en": "TX squelch implemented (low bit of the 2-bit code)"
+          },
+          "description": {
+            "zh": "增强特性模式下与比特位 3 合成 2 位代码，取值见比特位 3 的说明。",
+            "en": "In enhanced-feature mode this forms a 2-bit code with bit 3; see the description for bit 3."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "已实现 Tx Force Squelch",
+            "en": "TX force squelch implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示已实现强制发送静噪，控制位在字节 74 比特位 1。",
+            "en": "In enhanced-feature mode: 1 means forced TX squelch is implemented; the control bit is bit 1 of byte 74."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "已实现 Tx Squelch 禁止",
+            "en": "TX squelch disable implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示已实现禁止发送静噪，控制位在字节 74 比特位 0。",
+            "en": "In enhanced-feature mode: 1 means TX squelch disable is implemented; the control bit is bit 0 of byte 74."
+          }
+        }
+      ]
+    },
+    {
+      "address": 57,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(4) 第 2 字节（次高字节）",
+        "en": "Rx_PWR(4) byte 2 (the second byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(4)（0x38-0x3B）的次高字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强控制声明的低字节（表 9-12）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the second byte of Rx_PWR(4) (0x38-0x3B), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the low byte of the enhanced control declarations (Table 9-12)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-12",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 3,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 2,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "已实现 Rx Force Squelch",
+            "en": "RX force squelch implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示已实现强制接收静噪，控制位在字节 74 比特位 5。",
+            "en": "In enhanced-feature mode: 1 means forced RX squelch is implemented; the control bit is bit 5 of byte 74."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "已实现 Rx Squelch 禁止",
+            "en": "RX squelch disable implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示已实现禁止接收静噪，控制位在字节 74 比特位 4。",
+            "en": "In enhanced-feature mode: 1 means RX squelch disable is implemented; the control bit is bit 4 of byte 74."
+          }
+        }
+      ]
+    },
+    {
+      "address": 58,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(4) 第 3 字节（次低字节）",
+        "en": "Rx_PWR(4) byte 3 (the third byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(4)（0x38-0x3B）的次低字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强状态声明的高字节（表 9-13）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the third byte of Rx_PWR(4) (0x38-0x3B), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the high byte of the enhanced flag declarations (Table 9-13)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-13",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 3,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 2,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 1,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "已实现 Tx 自适应输入 EQ 失败标志",
+            "en": "TX adaptive input EQ fail flag implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示已实现该失败标志，标志本身在字节 118 比特位 4。",
+            "en": "In enhanced-feature mode: 1 means the fail flag is implemented; the flag itself is bit 4 of byte 118."
+          }
+        }
+      ]
+    },
+    {
+      "address": 59,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(4) 第 4 字节（最低有效字节）",
+        "en": "Rx_PWR(4) byte 4 (the least significant byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(4)（0x38-0x3B）的最低有效字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强状态声明的低字节（表 9-13）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the least significant byte of Rx_PWR(4) (0x38-0x3B), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the low byte of the enhanced flag declarations (Table 9-13)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-13",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 3,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 2,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 1,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 0,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        }
+      ]
+    },
+    {
+      "address": 60,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(3) 第 1 字节（最高有效字节）",
+        "en": "Rx_PWR(3) byte 1 (the most significant byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(3)（0x3C-0x3F）的最高有效字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强信号完整性控制声明的第 1 个字节（表 9-14）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the most significant byte of Rx_PWR(3) (0x3C-0x3F), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the first byte of the enhanced signal-integrity control declarations (Table 9-14)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-14",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "Tx 输入 EQ 存储/调用已实现（2 位代码的高位）",
+            "en": "TX input EQ store/recall implemented (high bit of the 2-bit code)"
+          },
+          "description": {
+            "zh": "增强特性模式下与比特位 3 合成 2 位代码：00 未实现；01 已实现；10 与 11 保留。",
+            "en": "In enhanced-feature mode this bit and bit 3 form a 2-bit code: 00 not implemented; 01 implemented; 10 and 11 reserved."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "Tx 输入 EQ 存储/调用已实现（2 位代码的低位）",
+            "en": "TX input EQ store/recall implemented (low bit of the 2-bit code)"
+          },
+          "description": {
+            "zh": "增强特性模式下与比特位 4 合成 2 位代码，取值见比特位 4 的说明。",
+            "en": "In enhanced-feature mode this forms a 2-bit code with bit 4; see the description for bit 4."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "已实现 Tx 输入 EQ 冻结",
+            "en": "TX input EQ freeze implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示已实现冻结，控制位在字节 71 比特位 1。",
+            "en": "In enhanced-feature mode: 1 means freeze is implemented; the control bit is bit 1 of byte 71."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "已实现自适应 Tx 输入 EQ",
+            "en": "Adaptive TX input EQ implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示已实现自适应均衡，控制位在字节 71 比特位 0。",
+            "en": "In enhanced-feature mode: 1 means adaptive equalization is implemented; the control bit is bit 0 of byte 71."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "已实现 Tx 输入 EQ 手动控制",
+            "en": "Manual TX input EQ control implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示已实现手动/固定编程，最大值见字节 63 比特位 3-0。",
+            "en": "In enhanced-feature mode: 1 means manual or fixed programming is implemented; the maximum is in bits 3-0 of byte 63."
+          }
+        }
+      ]
+    },
+    {
+      "address": 61,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(3) 第 2 字节（次高字节）",
+        "en": "Rx_PWR(3) byte 2 (the second byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(3)（0x3C-0x3F）的次高字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强信号完整性控制声明的第 2 个字节：自适应 Tx 输入 EQ 的最大建立时间，最低有效位 100 ms（表 9-14）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the second byte of Rx_PWR(3) (0x3C-0x3F), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the second byte of the enhanced signal-integrity control declarations: the adaptive TX input EQ maximum settling time in units of 100 ms (Table 9-14)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-14",
+        "9-6"
+      ]
+    },
+    {
+      "address": 62,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(3) 第 3 字节（次低字节）",
+        "en": "Rx_PWR(3) byte 3 (the third byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(3)（0x3C-0x3F）的次低字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强信号完整性控制声明的第 3 个字节（表 9-14）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the third byte of Rx_PWR(3) (0x3C-0x3F), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the third byte of the enhanced signal-integrity control declarations (Table 9-14)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-14",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "Rx 输出 EQ 类型（2 位代码的高位）",
+            "en": "RX output EQ type (high bit of the 2-bit code)"
+          },
+          "description": {
+            "zh": "增强特性模式下与比特位 3 合成 2 位代码：00 未实现，或 Rx 幅度恒定为 p-p 或未给出信息；01 稳态幅度恒定；10 Rx 幅度 p-p 与稳态幅度的平均值恒定；11 保留。",
+            "en": "In enhanced-feature mode this bit and bit 3 form a 2-bit code: 00 not implemented, or RX amplitude constant p-p or no information; 01 constant steady-state amplitude; 10 constant average of p-p and steady-state amplitude; 11 reserved."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "Rx 输出 EQ 类型（2 位代码的低位）",
+            "en": "RX output EQ type (low bit of the 2-bit code)"
+          },
+          "description": {
+            "zh": "增强特性模式下与比特位 4 合成 2 位代码，取值见比特位 4 的说明。",
+            "en": "In enhanced-feature mode this forms a 2-bit code with bit 4; see the description for bit 4."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "已实现 Rx 增强输出 EQ 控制（2 位代码的高位）",
+            "en": "Enhanced RX output EQ control implemented (high bit of the 2-bit code)"
+          },
+          "description": {
+            "zh": "增强特性模式下与比特位 1 合成 2 位代码：00 未实现；01 只实现前游标控制；10 只实现后游标控制；11 前游标与后游标都实现。",
+            "en": "In enhanced-feature mode this bit and bit 1 form a 2-bit code: 00 not implemented; 01 pre-cursor only; 10 post-cursor only; 11 both pre- and post-cursor."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "已实现 Rx 增强输出 EQ 控制（2 位代码的低位）",
+            "en": "Enhanced RX output EQ control implemented (low bit of the 2-bit code)"
+          },
+          "description": {
+            "zh": "增强特性模式下与比特位 2 合成 2 位代码，取值见比特位 2 的说明。",
+            "en": "In enhanced-feature mode this forms a 2-bit code with bit 2; see the description for bit 2."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "已实现 Rx 输出幅度控制",
+            "en": "RX output amplitude control implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示已实现幅度控制，控制值在字节 73 比特位 3-0。",
+            "en": "In enhanced-feature mode: 1 means amplitude control is implemented; the control value is in bits 3-0 of byte 73."
+          }
+        }
+      ]
+    },
+    {
+      "address": 63,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(3) 第 4 字节（最低有效字节）",
+        "en": "Rx_PWR(3) byte 4 (the least significant byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(3)（0x3C-0x3F）的最低有效字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强信号完整性控制声明的第 4 个字节（表 9-14）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the least significant byte of Rx_PWR(3) (0x3C-0x3F), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the fourth byte of the enhanced signal-integrity control declarations (Table 9-14)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-14",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "已实现 Rx 输出幅度代码 0011b",
+            "en": "RX output amplitude code 0011b implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示模块支持 Rx 输出幅度代码 0011b。",
+            "en": "In enhanced-feature mode: 1 means RX output amplitude code 0011b is supported."
+          }
+        },
+        {
+          "bit": 6,
+          "name": {
+            "zh": "已实现 Rx 输出幅度代码 0010b",
+            "en": "RX output amplitude code 0010b implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示模块支持 Rx 输出幅度代码 0010b。",
+            "en": "In enhanced-feature mode: 1 means RX output amplitude code 0010b is supported."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "已实现 Rx 输出幅度代码 0001b",
+            "en": "RX output amplitude code 0001b implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示模块支持 Rx 输出幅度代码 0001b。",
+            "en": "In enhanced-feature mode: 1 means RX output amplitude code 0001b is supported."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "已实现 Rx 输出幅度代码 0000b",
+            "en": "RX output amplitude code 0000b implemented"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示模块支持 Rx 输出幅度代码 0000b。",
+            "en": "In enhanced-feature mode: 1 means RX output amplitude code 0000b is supported."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "最大 Tx 输入 EQ（位权 8）",
+            "en": "Maximum TX input EQ (bit weight 8)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来给出手动或固定编程时 Tx 输入 EQ 控制支持的最大值，本比特位权 8。",
+            "en": "In enhanced-feature mode: bits 3-0 together give the maximum TX input EQ control in manual or fixed programming; this bit has bit weight 8."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "最大 Tx 输入 EQ（位权 4）",
+            "en": "Maximum TX input EQ (bit weight 4)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来给出手动或固定编程时 Tx 输入 EQ 控制支持的最大值，本比特位权 4。",
+            "en": "In enhanced-feature mode: bits 3-0 together give the maximum TX input EQ control in manual or fixed programming; this bit has bit weight 4."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "最大 Tx 输入 EQ（位权 2）",
+            "en": "Maximum TX input EQ (bit weight 2)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来给出手动或固定编程时 Tx 输入 EQ 控制支持的最大值，本比特位权 2。",
+            "en": "In enhanced-feature mode: bits 3-0 together give the maximum TX input EQ control in manual or fixed programming; this bit has bit weight 2."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "最大 Tx 输入 EQ（位权 1）",
+            "en": "Maximum TX input EQ (bit weight 1)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来给出手动或固定编程时 Tx 输入 EQ 控制支持的最大值，本比特位权 1。",
+            "en": "In enhanced-feature mode: bits 3-0 together give the maximum TX input EQ control in manual or fixed programming; this bit has bit weight 1."
+          }
+        }
+      ]
+    },
+    {
+      "address": 64,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(2) 第 1 字节（最高有效字节）",
+        "en": "Rx_PWR(2) byte 1 (the most significant byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(2)（0x40-0x43）的最高有效字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强信号完整性控制声明的第 5 个字节（表 9-14）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the most significant byte of Rx_PWR(2) (0x40-0x43), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the fifth byte of the enhanced signal-integrity control declarations (Table 9-14)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-14",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "最大 Rx 输出 EQ 后游标（位权 8）",
+            "en": "Maximum RX output EQ post-cursor (bit weight 8)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 7-4 合起来给出 Rx 输出 EQ 后游标控制支持的最大值，本比特位权 8。",
+            "en": "In enhanced-feature mode: bits 7-4 together give the maximum supported RX output EQ post-cursor control; this bit has bit weight 8."
+          }
+        },
+        {
+          "bit": 6,
+          "name": {
+            "zh": "最大 Rx 输出 EQ 后游标（位权 4）",
+            "en": "Maximum RX output EQ post-cursor (bit weight 4)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 7-4 合起来给出 Rx 输出 EQ 后游标控制支持的最大值，本比特位权 4。",
+            "en": "In enhanced-feature mode: bits 7-4 together give the maximum supported RX output EQ post-cursor control; this bit has bit weight 4."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "最大 Rx 输出 EQ 后游标（位权 2）",
+            "en": "Maximum RX output EQ post-cursor (bit weight 2)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 7-4 合起来给出 Rx 输出 EQ 后游标控制支持的最大值，本比特位权 2。",
+            "en": "In enhanced-feature mode: bits 7-4 together give the maximum supported RX output EQ post-cursor control; this bit has bit weight 2."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "最大 Rx 输出 EQ 后游标（位权 1）",
+            "en": "Maximum RX output EQ post-cursor (bit weight 1)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 7-4 合起来给出 Rx 输出 EQ 后游标控制支持的最大值，本比特位权 1。",
+            "en": "In enhanced-feature mode: bits 7-4 together give the maximum supported RX output EQ post-cursor control; this bit has bit weight 1."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "最大 Rx 输出 EQ 前游标（位权 8）",
+            "en": "Maximum RX output EQ pre-cursor (bit weight 8)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来给出 Rx 输出 EQ 前游标控制支持的最大值，本比特位权 8。",
+            "en": "In enhanced-feature mode: bits 3-0 together give the maximum supported RX output EQ pre-cursor control; this bit has bit weight 8."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "最大 Rx 输出 EQ 前游标（位权 4）",
+            "en": "Maximum RX output EQ pre-cursor (bit weight 4)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来给出 Rx 输出 EQ 前游标控制支持的最大值，本比特位权 4。",
+            "en": "In enhanced-feature mode: bits 3-0 together give the maximum supported RX output EQ pre-cursor control; this bit has bit weight 4."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "最大 Rx 输出 EQ 前游标（位权 2）",
+            "en": "Maximum RX output EQ pre-cursor (bit weight 2)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来给出 Rx 输出 EQ 前游标控制支持的最大值，本比特位权 2。",
+            "en": "In enhanced-feature mode: bits 3-0 together give the maximum supported RX output EQ pre-cursor control; this bit has bit weight 2."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "最大 Rx 输出 EQ 前游标（位权 1）",
+            "en": "Maximum RX output EQ pre-cursor (bit weight 1)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来给出 Rx 输出 EQ 前游标控制支持的最大值，本比特位权 1。",
+            "en": "In enhanced-feature mode: bits 3-0 together give the maximum supported RX output EQ pre-cursor control; this bit has bit weight 1."
+          }
+        }
+      ]
+    },
+    {
+      "address": 65,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(2) 第 2 字节（次高字节）",
+        "en": "Rx_PWR(2) byte 2 (the second byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(2)（0x40-0x43）的次高字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强信号完整性控制声明的第 6 个字节，保留（表 9-14）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the second byte of Rx_PWR(2) (0x40-0x43), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the sixth byte of the enhanced signal-integrity control declarations, reserved (Table 9-14)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-14",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 3,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 2,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 1,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 0,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        }
+      ]
+    },
+    {
+      "address": 66,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(2) 第 3 字节（次低字节）",
+        "en": "Rx_PWR(2) byte 3 (the third byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(2)（0x40-0x43）的次低字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的最大功耗寄存器，无符号整数，最低有效位 0.1 W。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the third byte of Rx_PWR(2) (0x40-0x43), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the maximum power consumption register, an unsigned integer with an LSB of 0.1 W."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 67,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(2) 第 4 字节（最低有效字节）",
+        "en": "Rx_PWR(2) byte 4 (the least significant byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(2)（0x40-0x43）的最低有效字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的次级扩展规范合规代码，取值见 SFF-8024 表 4-4。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the least significant byte of Rx_PWR(2) (0x40-0x43), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the secondary extended specification compliance code; values are in SFF-8024 Table 4-4."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 68,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(1) 第 1 字节（最高有效字节）",
+        "en": "Rx_PWR(1) byte 1 (the most significant byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(1)（0x44-0x47）的最高有效字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置 1.0。未启用外部校准时，它属于附加增强特性（表 9-11）中为未来的声明保留的字节。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the most significant byte of Rx_PWR(1) (0x44-0x47), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to 1.0. With external calibration disabled it is part of the additional enhanced features of Table 9-11: reserved for future declaration."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 69,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(1) 第 2 字节（次高字节）",
+        "en": "Rx_PWR(1) byte 2 (the second byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(1)（0x44-0x47）的次高字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置 1.0。未启用外部校准时，它属于附加增强特性（表 9-11）中为未来的声明保留的字节。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the second byte of Rx_PWR(1) (0x44-0x47), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to 1.0. With external calibration disabled it is part of the additional enhanced features of Table 9-11: reserved for future declaration."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 70,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(1) 第 3 字节（次低字节）",
+        "en": "Rx_PWR(1) byte 3 (the third byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(1)（0x44-0x47）的次低字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置 1.0。未启用外部校准时，它属于附加增强特性（表 9-11）中为未来的状态保留的字节。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the third byte of Rx_PWR(1) (0x44-0x47), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to 1.0. With external calibration disabled it is part of the additional enhanced features of Table 9-11: reserved for future status."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 71,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(1) 第 4 字节（最低有效字节）",
+        "en": "Rx_PWR(1) byte 4 (the least significant byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(1)（0x44-0x47）的最低有效字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置 1.0。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强控制寄存器的第 1 个字节（表 9-15）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the least significant byte of Rx_PWR(1) (0x44-0x47), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to 1.0. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the first byte of the enhanced control registers (Table 9-15)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-15",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "Tx 输入 EQ 自适应调用",
+            "en": "TX input EQ adaptive recall"
+          },
+          "description": {
+            "zh": "增强特性模式下：写 1 调用已存储的自适应设置。",
+            "en": "In enhanced-feature mode: write 1 to recall the stored adaptive setting."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "Tx 输入 EQ 自适应存储",
+            "en": "TX input EQ adaptive store"
+          },
+          "description": {
+            "zh": "增强特性模式下：写 1 存储当前的自适应设置。",
+            "en": "In enhanced-feature mode: write 1 to store the current adaptive setting."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "Tx 输入 EQ 自适应冻结",
+            "en": "TX input EQ adaptive freeze"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 冻结自适应 Tx 输入 EQ，0 不冻结。",
+            "en": "In enhanced-feature mode: 1 freezes the adaptive TX input EQ, 0 does not."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "Tx 输入 EQ 自适应使能",
+            "en": "TX input EQ adaptive enable"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 使能自适应 Tx 输入 EQ，0 使用手动固定设置。",
+            "en": "In enhanced-feature mode: 1 enables the adaptive TX input EQ, 0 uses the manual fixed setting."
+          }
+        }
+      ]
+    },
+    {
+      "address": 72,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(0) 第 1 字节（最高有效字节）",
+        "en": "Rx_PWR(0) byte 1 (the most significant byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(0)（0x48-0x4B）的最高有效字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强控制寄存器的第 2 个字节（表 9-15）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the most significant byte of Rx_PWR(0) (0x48-0x4B), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the second byte of the enhanced control registers (Table 9-15)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-15",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "Rx 输出 EQ 控制前游标（位权 4）",
+            "en": "RX output EQ pre-cursor control (bit weight 4)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 7-5 合起来设置 Rx 输出 EQ 前游标，本比特位权 4。",
+            "en": "In enhanced-feature mode: bits 7-5 together set the RX output EQ pre-cursor; this bit has bit weight 4."
+          }
+        },
+        {
+          "bit": 6,
+          "name": {
+            "zh": "Rx 输出 EQ 控制前游标（位权 2）",
+            "en": "RX output EQ pre-cursor control (bit weight 2)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 7-5 合起来设置 Rx 输出 EQ 前游标，本比特位权 2。",
+            "en": "In enhanced-feature mode: bits 7-5 together set the RX output EQ pre-cursor; this bit has bit weight 2."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "Rx 输出 EQ 控制前游标（位权 1）",
+            "en": "RX output EQ pre-cursor control (bit weight 1)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 7-5 合起来设置 Rx 输出 EQ 前游标，本比特位权 1。",
+            "en": "In enhanced-feature mode: bits 7-5 together set the RX output EQ pre-cursor; this bit has bit weight 1."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "Rx 输出增强 EQ 控制覆盖",
+            "en": "RX enhanced output EQ control override"
+          },
+          "description": {
+            "zh": "增强特性模式下：0 表示主机使用字节 115 的 Rx 预加重控制；1 表示改用本字节的 Rx 增强输出 EQ 控制，能力由字节 62 比特位 2-1 声明。上电默认 0。",
+            "en": "In enhanced-feature mode: 0 means the host uses the RX pre-emphasis control of byte 115; 1 means the enhanced output EQ control of this byte, as declared in bits 2-1 of byte 62. Defaults to 0 at power-up."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "Rx 输出 EQ 控制后游标（位权 8）",
+            "en": "RX output EQ post-cursor control (bit weight 8)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出 EQ 后游标，本比特位权 8。",
+            "en": "In enhanced-feature mode: bits 3-0 together set the RX output EQ post-cursor; this bit has bit weight 8."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "Rx 输出 EQ 控制后游标（位权 4）",
+            "en": "RX output EQ post-cursor control (bit weight 4)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出 EQ 后游标，本比特位权 4。",
+            "en": "In enhanced-feature mode: bits 3-0 together set the RX output EQ post-cursor; this bit has bit weight 4."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "Rx 输出 EQ 控制后游标（位权 2）",
+            "en": "RX output EQ post-cursor control (bit weight 2)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出 EQ 后游标，本比特位权 2。",
+            "en": "In enhanced-feature mode: bits 3-0 together set the RX output EQ post-cursor; this bit has bit weight 2."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "Rx 输出 EQ 控制后游标（位权 1）",
+            "en": "RX output EQ post-cursor control (bit weight 1)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出 EQ 后游标，本比特位权 1。",
+            "en": "In enhanced-feature mode: bits 3-0 together set the RX output EQ post-cursor; this bit has bit weight 1."
+          }
+        }
+      ]
+    },
+    {
+      "address": 73,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(0) 第 2 字节（次高字节）",
+        "en": "Rx_PWR(0) byte 2 (the second byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(0)（0x48-0x4B）的次高字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强控制寄存器的第 3 个字节（表 9-15）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the second byte of Rx_PWR(0) (0x48-0x4B), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the third byte of the enhanced control registers (Table 9-15)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-15",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "RS0/RS1 引脚状态忽略",
+            "en": "RS0/RS1 pin state ignore"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 表示模块忽略 RS0、RS1 硬件引脚状态以及字节 110 比特位 4 与 5，速率只由字节 110 比特位 3 与字节 118 比特位 3 决定。为兼容没有该比特的旧模块，主机仍需把硬件速率选择引脚置到正确状态。",
+            "en": "In enhanced-feature mode: 1 makes the module ignore the RS0/RS1 hardware pin states and bits 4 and 5 of byte 110, taking the rate only from bit 3 of byte 110 and bit 3 of byte 118. Hosts must still drive the hardware rate-select pins for legacy modules that lack this bit."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "输出幅度控制（位权 8）",
+            "en": "Output amplitude control (bit weight 8)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出幅度，本比特位权 8；支持哪些代码见字节 63 比特位 7-4。",
+            "en": "In enhanced-feature mode: bits 3-0 together set the RX output amplitude; this bit has bit weight 8. Supported codes are declared in bits 7-4 of byte 63."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "输出幅度控制（位权 4）",
+            "en": "Output amplitude control (bit weight 4)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出幅度，本比特位权 4；支持哪些代码见字节 63 比特位 7-4。",
+            "en": "In enhanced-feature mode: bits 3-0 together set the RX output amplitude; this bit has bit weight 4. Supported codes are declared in bits 7-4 of byte 63."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "输出幅度控制（位权 2）",
+            "en": "Output amplitude control (bit weight 2)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出幅度，本比特位权 2；支持哪些代码见字节 63 比特位 7-4。",
+            "en": "In enhanced-feature mode: bits 3-0 together set the RX output amplitude; this bit has bit weight 2. Supported codes are declared in bits 7-4 of byte 63."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "输出幅度控制（位权 1）",
+            "en": "Output amplitude control (bit weight 1)"
+          },
+          "description": {
+            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出幅度，本比特位权 1；支持哪些代码见字节 63 比特位 7-4。",
+            "en": "In enhanced-feature mode: bits 3-0 together set the RX output amplitude; this bit has bit weight 1. Supported codes are declared in bits 7-4 of byte 63."
+          }
+        }
+      ]
+    },
+    {
+      "address": 74,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(0) 第 3 字节（次低字节）",
+        "en": "Rx_PWR(0) byte 3 (the third byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(0)（0x48-0x4B）的次低字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强控制寄存器的第 4 个字节（表 9-15）。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the third byte of Rx_PWR(0) (0x48-0x4B), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: the fourth byte of the enhanced control registers (Table 9-15)."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-15",
+        "9-6"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "Rx Force Squelch",
+            "en": "RX force squelch"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 使 Rx 输出静噪，0 不影响 Rx 行为。",
+            "en": "In enhanced-feature mode: 1 squelches the RX output, 0 leaves RX behavior unchanged."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "Rx Squelch 禁止",
+            "en": "RX squelch disable"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 不允许 Rx 输出静噪，0 允许。",
+            "en": "In enhanced-feature mode: 1 forbids RX output squelching, 0 allows it."
+          }
+        },
+        {
+          "bit": 3,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "Tx Squelch 控制",
+            "en": "TX squelch control"
+          },
+          "description": {
+            "zh": "增强特性模式下：0 表示静噪降低 OMA，1 表示降低 Pave。两种都受支持时，建议主机按相关接口标准的知识选择。",
+            "en": "In enhanced-feature mode: 0 makes squelch reduce OMA, 1 reduces Pave. When both are supported the host should choose per the relevant interface standard."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "Tx Force Squelch",
+            "en": "TX force squelch"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 使 Tx 输出静噪，0 不影响 Tx 行为。",
+            "en": "In enhanced-feature mode: 1 squelches the TX output, 0 leaves TX behavior unchanged."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "Tx Squelch 禁止",
+            "en": "TX squelch disable"
+          },
+          "description": {
+            "zh": "增强特性模式下：1 不允许 Tx 输出静噪，0 允许。",
+            "en": "In enhanced-feature mode: 1 forbids TX output squelching, 0 allows it."
+          }
+        }
+      ]
+    },
+    {
+      "address": 75,
+      "length": 1,
+      "name": {
+        "zh": "Rx_PWR(0) 第 4 字节（最低有效字节）",
+        "en": "Rx_PWR(0) byte 4 (the least significant byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(0)（0x48-0x4B）的最低有效字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the least significant byte of Rx_PWR(0) (0x48-0x4B), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 76,
+      "length": 1,
+      "name": {
+        "zh": "Tx_I(Slope) 第 1 字节（高字节）",
+        "en": "Tx_I(Slope) byte 1 (the high byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Tx_I(Slope)（0x4C-0x4D）的高字节，无符号定点数，表示激光器偏置电流的斜率校准常数，二进制小数点位于两个字节之间；内部校准器件应置 1。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the high byte of Tx_I(Slope) (0x4C-0x4D), an unsigned fixed-point slope calibration constant for the laser bias current with the binary point between the two bytes; parts with internal calibration set it to 1. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 77,
+      "length": 1,
+      "name": {
+        "zh": "Tx_I(Slope) 第 2 字节（低字节）",
+        "en": "Tx_I(Slope) byte 2 (the low byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Tx_I(Slope)（0x4C-0x4D）的低字节，无符号定点数，表示激光器偏置电流的斜率校准常数，二进制小数点位于两个字节之间；内部校准器件应置 1。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the low byte of Tx_I(Slope) (0x4C-0x4D), an unsigned fixed-point slope calibration constant for the laser bias current with the binary point between the two bytes; parts with internal calibration set it to 1. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 78,
+      "length": 1,
+      "name": {
+        "zh": "Tx_I(Offset) 第 1 字节（高字节）",
+        "en": "Tx_I(Offset) byte 1 (the high byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Tx_I(Offset)（0x4E-0x4F）的高字节，有符号二进制补码，表示激光器偏置电流的偏移量校准常数，最低有效位 2 µA；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the high byte of Tx_I(Offset) (0x4E-0x4F), a signed two's complement offset calibration constant for the laser bias current with an LSB of 2 uA; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 79,
+      "length": 1,
+      "name": {
+        "zh": "Tx_I(Offset) 第 2 字节（低字节）",
+        "en": "Tx_I(Offset) byte 2 (the low byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Tx_I(Offset)（0x4E-0x4F）的低字节，有符号二进制补码，表示激光器偏置电流的偏移量校准常数，最低有效位 2 µA；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the low byte of Tx_I(Offset) (0x4E-0x4F), a signed two's complement offset calibration constant for the laser bias current with an LSB of 2 uA; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 80,
+      "length": 1,
+      "name": {
+        "zh": "Tx_PWR(Slope) 第 1 字节（高字节）",
+        "en": "Tx_PWR(Slope) byte 1 (the high byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Tx_PWR(Slope)（0x50-0x51）的高字节，无符号定点数，表示发射机耦合输出功率的斜率校准常数；内部校准器件应置 1。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the high byte of Tx_PWR(Slope) (0x50-0x51), an unsigned fixed-point slope calibration constant for the coupled TX output power; parts with internal calibration set it to 1. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 81,
+      "length": 1,
+      "name": {
+        "zh": "Tx_PWR(Slope) 第 2 字节（低字节）",
+        "en": "Tx_PWR(Slope) byte 2 (the low byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Tx_PWR(Slope)（0x50-0x51）的低字节，无符号定点数，表示发射机耦合输出功率的斜率校准常数；内部校准器件应置 1。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the low byte of Tx_PWR(Slope) (0x50-0x51), an unsigned fixed-point slope calibration constant for the coupled TX output power; parts with internal calibration set it to 1. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 82,
+      "length": 1,
+      "name": {
+        "zh": "Tx_PWR(Offset) 第 1 字节（高字节）",
+        "en": "Tx_PWR(Offset) byte 1 (the high byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Tx_PWR(Offset)（0x52-0x53）的高字节，有符号二进制补码，表示发射机耦合输出功率的偏移量校准常数，最低有效位 0.1 µW；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the high byte of Tx_PWR(Offset) (0x52-0x53), a signed two's complement offset calibration constant for the coupled TX output power with an LSB of 0.1 uW; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 83,
+      "length": 1,
+      "name": {
+        "zh": "Tx_PWR(Offset) 第 2 字节（低字节）",
+        "en": "Tx_PWR(Offset) byte 2 (the low byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Tx_PWR(Offset)（0x52-0x53）的低字节，有符号二进制补码，表示发射机耦合输出功率的偏移量校准常数，最低有效位 0.1 µW；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the low byte of Tx_PWR(Offset) (0x52-0x53), a signed two's complement offset calibration constant for the coupled TX output power with an LSB of 0.1 uW; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 84,
+      "length": 1,
+      "name": {
+        "zh": "T(Slope) 第 1 字节（高字节）",
+        "en": "T(Slope) byte 1 (the high byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 T(Slope)（0x54-0x55）的高字节，无符号定点数，表示模块内部温度的斜率校准常数；内部校准器件应置 1。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the high byte of T(Slope) (0x54-0x55), an unsigned fixed-point slope calibration constant for the module temperature; parts with internal calibration set it to 1. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 85,
+      "length": 1,
+      "name": {
+        "zh": "T(Slope) 第 2 字节（低字节）",
+        "en": "T(Slope) byte 2 (the low byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 T(Slope)（0x54-0x55）的低字节，无符号定点数，表示模块内部温度的斜率校准常数；内部校准器件应置 1。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the low byte of T(Slope) (0x54-0x55), an unsigned fixed-point slope calibration constant for the module temperature; parts with internal calibration set it to 1. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 86,
+      "length": 1,
+      "name": {
+        "zh": "T(Offset) 第 1 字节（高字节）",
+        "en": "T(Offset) byte 1 (the high byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 T(Offset)（0x56-0x57）的高字节，有符号二进制补码，表示模块内部温度的偏移量校准常数，最低有效位 1/256 °C；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the high byte of T(Offset) (0x56-0x57), a signed two's complement offset calibration constant for the module temperature with an LSB of 1/256 degC; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 87,
+      "length": 1,
+      "name": {
+        "zh": "T(Offset) 第 2 字节（低字节）",
+        "en": "T(Offset) byte 2 (the low byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 T(Offset)（0x56-0x57）的低字节，有符号二进制补码，表示模块内部温度的偏移量校准常数，最低有效位 1/256 °C；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the low byte of T(Offset) (0x56-0x57), a signed two's complement offset calibration constant for the module temperature with an LSB of 1/256 degC; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 88,
+      "length": 1,
+      "name": {
+        "zh": "V(Slope) 第 1 字节（高字节）",
+        "en": "V(Slope) byte 1 (the high byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 V(Slope)（0x58-0x59）的高字节，无符号定点数，表示模块内部电源电压的斜率校准常数；内部校准器件应置 1。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the high byte of V(Slope) (0x58-0x59), an unsigned fixed-point slope calibration constant for the module supply voltage; parts with internal calibration set it to 1. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 89,
+      "length": 1,
+      "name": {
+        "zh": "V(Slope) 第 2 字节（低字节）",
+        "en": "V(Slope) byte 2 (the low byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 V(Slope)（0x58-0x59）的低字节，无符号定点数，表示模块内部电源电压的斜率校准常数；内部校准器件应置 1。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the low byte of V(Slope) (0x58-0x59), an unsigned fixed-point slope calibration constant for the module supply voltage; parts with internal calibration set it to 1. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 90,
+      "length": 1,
+      "name": {
+        "zh": "V(Offset) 第 1 字节（高字节）",
+        "en": "V(Offset) byte 1 (the high byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 V(Offset)（0x5A-0x5B）的高字节，有符号二进制补码，表示模块内部电源电压的偏移量校准常数，最低有效位 100 µV；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the high byte of V(Offset) (0x5A-0x5B), a signed two's complement offset calibration constant for the module supply voltage with an LSB of 100 uV; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 91,
+      "length": 1,
+      "name": {
+        "zh": "V(Offset) 第 2 字节（低字节）",
+        "en": "V(Offset) byte 2 (the low byte)"
+      },
+      "description": {
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 V(Offset)（0x5A-0x5B）的低字节，有符号二进制补码，表示模块内部电源电压的偏移量校准常数，最低有效位 100 µV；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的保留区的一部分。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the low byte of V(Offset) (0x5A-0x5B), a signed two's complement offset calibration constant for the module supply voltage with an LSB of 100 uV; parts with internal calibration set it to zero. With external calibration disabled it is part of the additional enhanced features of Table 9-11: part of the reserved region."
+      },
+      "tableRefs": [
+        "9-11",
+        "9-6"
+      ]
+    },
+    {
+      "address": 92,
+      "length": 3,
+      "reserved": true,
+      "name": {
+        "zh": "保留",
+        "en": "Reserved"
+      },
+      "description": {
+        "zh": "规范在两种用途下都把这 3 个字节留作保留，没有定义含义。外部校准常数止于字节 91（表 9-6），增强特性模式下字节 75-94 整段为保留（表 9-11）。",
+        "en": "Both roles leave these three bytes reserved with no defined meaning: the external calibration constants end at byte 91 (Table 9-6), and in enhanced-feature mode bytes 75-94 are reserved as a whole (Table 9-11)."
+      },
+      "tableRefs": [
+        "9-6",
+        "9-11"
+      ]
+    },
+    {
+      "address": 95,
+      "length": 1,
+      "name": {
+        "zh": "CC_DMI",
+        "en": "CC_DMI"
+      },
+      "description": {
+        "zh": "诊断字段的校验和：字节 0 至 94 之和的低 8 位。主机用它判断 A2h 低半区的 94 个字节是否有效。",
+        "en": "Checksum over the diagnostic fields: the low 8 bits of the sum of bytes 0 through 94, used to validate the low half of A2h."
+      },
+      "checksumFor": "cc-dmi"
+    },
+    {
+      "address": 96,
+      "length": 2,
+      "name": {
+        "zh": "温度（16 位读数）",
+        "en": "Temperature (16-bit reading)"
+      },
+      "description": {
+        "zh": "内部测量的模块温度，16 位有符号二进制补码，最低有效位 1/256 °C，范围 −128 至 +128 °C；高字节位于 0x60。",
+        "en": "Internally measured module temperature: 16-bit two's complement with an LSB of 1/256 degC over -128 to +128 degC; the high byte is at 0x60."
+      },
+      "tableRefs": [
+        "9-16"
+      ]
+    },
+    {
+      "address": 98,
+      "length": 2,
+      "name": {
+        "zh": "电压（16 位读数）",
+        "en": "Vcc (16-bit reading)"
+      },
+      "description": {
+        "zh": "内部测量的电源电压，16 位无符号整数，最低有效位 100 µV，范围 0 至 6.55 V。",
+        "en": "Internally measured supply voltage: 16-bit unsigned with an LSB of 100 uV over 0 to 6.55 V."
+      },
+      "tableRefs": [
+        "9-16"
+      ]
+    },
+    {
+      "address": 100,
+      "length": 2,
+      "name": {
+        "zh": "偏置电流（16 位读数）",
+        "en": "TX bias current (16-bit reading)"
+      },
+      "description": {
+        "zh": "内部测量的激光器偏置电流，16 位无符号整数，最低有效位 2 µA，范围 0 至 131 mA。",
+        "en": "Internally measured laser bias current: 16-bit unsigned with an LSB of 2 uA over 0 to 131 mA."
+      },
+      "tableRefs": [
+        "9-16"
+      ]
+    },
+    {
+      "address": 102,
+      "length": 2,
+      "name": {
+        "zh": "发送功率（16 位读数）",
+        "en": "TX output power (16-bit reading)"
+      },
+      "description": {
+        "zh": "测得的发送输出功率，16 位无符号整数，最低有效位 0.1 µW，约合 −40 至 +8.2 dBm；发送被禁用时该读数无效。",
+        "en": "Measured TX output power: 16-bit unsigned with an LSB of 0.1 uW, roughly -40 to +8.2 dBm; the reading is invalid while TX is disabled."
+      },
+      "tableRefs": [
+        "9-16"
+      ]
+    },
+    {
+      "address": 104,
+      "length": 2,
+      "name": {
+        "zh": "接收功率（16 位读数）",
+        "en": "RX input power (16-bit reading)"
+      },
+      "description": {
+        "zh": "测得的接收输入功率，16 位无符号整数，最低有效位 0.1 µW。监测平均功率还是 OMA 由 A0h 字节 92 比特位 3 决定。",
+        "en": "Measured RX input power: 16-bit unsigned with an LSB of 0.1 uW. Bit 3 of A0h byte 92 selects average power or OMA."
+      },
+      "tableRefs": [
+        "9-16"
+      ]
+    },
+    {
+      "address": 106,
+      "length": 2,
+      "name": {
+        "zh": "激光器温度/波长（16 位读数）",
+        "en": "Laser temperature/wavelength (16-bit reading)"
+      },
+      "description": {
+        "zh": "可选的激光器温度或波长读数。实现为温度时编码与模块温度相同（16 位有符号二进制补码，最低有效位 1/256 °C）；实现为波长时换算由厂商规定。",
+        "en": "Optional laser temperature or wavelength reading. In temperature mode it shares the module temperature encoding (16-bit two's complement, LSB 1/256 degC); the vendor defines the conversion in wavelength mode."
+      },
+      "tableRefs": [
+        "9-16"
+      ]
+    },
+    {
+      "address": 108,
+      "length": 2,
+      "name": {
+        "zh": "TEC 电流（16 位读数）",
+        "en": "TEC current (16-bit reading)"
+      },
+      "description": {
+        "zh": "可选的 TEC 电流读数，16 位有符号二进制补码，最低有效位 0.1 mA，范围 −3276.8 至 +3276.7 mA；正值表示制冷。",
+        "en": "Optional TEC current reading: 16-bit two's complement with an LSB of 0.1 mA over -3276.8 to +3276.7 mA; positive means cooling."
+      },
+      "tableRefs": [
+        "9-16"
+      ]
+    },
+    {
+      "address": 110,
+      "length": 1,
+      "name": {
+        "zh": "状态/控制",
+        "en": "Status/control"
+      },
+      "description": {
+        "zh": "可选的状态与控制比特：引脚状态、软件控制与 Data_Not_Ready。引脚变化在 100 ms 内反映到本字节。",
+        "en": "Optional status and control bits covering pin states, software controls and Data_Not_Ready. Pin changes are reflected in this byte within 100 ms."
+      },
+      "tableRefs": [
+        "9-16"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "TX Disable State",
+            "en": "TX Disable State"
+          },
+          "description": {
+            "zh": "TX Disable 输入引脚的数字状态；引脚变化后 100 ms 内更新。",
+            "en": "Digital state of the TX Disable input pin, updated within 100 ms of a pin change."
+          }
+        },
+        {
+          "bit": 6,
+          "name": {
+            "zh": "Soft TX Disable Select",
+            "en": "Soft TX Disable Select"
+          },
+          "description": {
+            "zh": "允许软件禁用激光器的读写比特，写 1 禁用激光器。该比特与硬 TX_DISABLE 引脚值相或，上电默认 0。未实现 Soft TX Disable 时收发器忽略该值。",
+            "en": "Read/write bit that lets software disable the laser; write 1 to disable. It is ORed with the hard TX_DISABLE pin and defaults to 0 at power-up. Transceivers without soft TX disable ignore it."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "RS(1) State",
+            "en": "RS(1) State"
+          },
+          "description": {
+            "zh": "RS(1) 输入引脚的数字状态（SFF-8079 称 AS(1)）；引脚变化后 100 ms 内更新。软 RS(1) 选择见字节 118 比特位 3。",
+            "en": "Digital state of the RS(1) input pin (AS(1) in SFF-8079), updated within 100 ms of a pin change. Soft RS(1) select is bit 3 of byte 118."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "Rate_Select State（RS(0)）",
+            "en": "Rate_Select State (RS(0))"
+          },
+          "description": {
+            "zh": "Rate_Select 输入引脚的数字状态；SFF-8079 称 AS(0)，SFF-8431 称 RS(0)；引脚变化后 100 ms 内更新。",
+            "en": "Digital state of the Rate_Select input pin, called AS(0) in SFF-8079 and RS(0) in SFF-8431, updated within 100 ms of a pin change."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "Soft Rate_Select Select（RS(0)）",
+            "en": "Soft Rate_Select Select (RS(0))"
+          },
+          "description": {
+            "zh": "允许软件速率选择的读写比特，写 1 选择全带宽工作。该比特与硬 Rate_Select 引脚值相或，上电默认 0。未实现 Soft Rate Select 时收发器忽略该值。软 RS(1) 选择见字节 118 比特位 3。",
+            "en": "Read/write soft rate-select bit; write 1 to select full-bandwidth operation. It is ORed with the hard Rate_Select pin and defaults to 0 at power-up. Transceivers without soft rate select ignore it. Soft RS(1) select is bit 3 of byte 118."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "TX Fault State",
+            "en": "TX Fault State"
+          },
+          "description": {
+            "zh": "TX Fault 输出引脚的数字状态；引脚变化后 100 ms 内更新。",
+            "en": "Digital state of the TX Fault output pin, updated within 100 ms of a pin change."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "Rx_LOS State",
+            "en": "Rx_LOS State"
+          },
+          "description": {
+            "zh": "RX_LOS 输出引脚的数字状态；引脚变化后 100 ms 内更新。",
+            "en": "Digital state of the RX_LOS output pin, updated within 100 ms of a pin change."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "Data_Not_Ready",
+            "en": "Data_Not_Ready"
+          },
+          "description": {
+            "zh": "高电平表示主机侧尚无有效监测数据。上电与首次有效 A/D 读数之前保持高电平，之后置低直到断电；必须在上电后 1 秒内置低。",
+            "en": "High while no valid monitoring data is available. It stays high from power-up until the first valid A/D reading, then stays low until power is removed; it must go low within one second of power-up."
+          }
+        }
+      ]
+    },
+    {
+      "address": 111,
+      "length": 1,
+      "reserved": true,
+      "name": {
+        "zh": "保留",
+        "en": "Reserved"
+      },
+      "description": {
+        "zh": "保留（原分配给 SFF-8079）。规范没有定义含义，值不影响互操作。",
+        "en": "Reserved (originally allocated to SFF-8079). This specification defines no meaning for it and its value does not affect interoperability."
+      },
+      "tableRefs": [
+        "9-16"
+      ]
+    },
+    {
+      "address": 112,
+      "length": 1,
+      "name": {
+        "zh": "告警标志低字节",
+        "en": "Alarm flags, low byte"
+      },
+      "description": {
+        "zh": "告警标志的低字节：温度、电压、偏置电流与发送功率的高、低告警。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。",
+        "en": "Low byte of the alarm flags covering temperature, Vcc, TX bias and TX power high and low alarms. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it."
+      },
+      "tableRefs": [
+        "9-17"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "温度高告警",
+            "en": "temperature high alarm"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 0-1 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 0-1. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 6,
+          "name": {
+            "zh": "温度低告警",
+            "en": "temperature low alarm"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 2-3 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 2-3. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "Vcc 高告警",
+            "en": "Vcc high alarm"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 8-9 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 8-9. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "Vcc 低告警",
+            "en": "Vcc low alarm"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 10-11 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 10-11. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "TX 偏置高告警",
+            "en": "TX bias high alarm"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 16-17 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 16-17. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "TX 偏置低告警",
+            "en": "TX bias low alarm"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 18-19 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 18-19. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "TX 功率高告警",
+            "en": "TX power high alarm"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 24-25 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 24-25. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "TX 功率低告警",
+            "en": "TX power low alarm"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 26-27 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 26-27. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        }
+      ]
+    },
+    {
+      "address": 113,
+      "length": 1,
+      "name": {
+        "zh": "告警标志高字节",
+        "en": "Alarm flags, high byte"
+      },
+      "description": {
+        "zh": "告警标志的高字节：接收功率、激光器温度与 TEC 电流的高、低告警，以及两位为未来告警保留的位置。",
+        "en": "High byte of the alarm flags covering RX power, laser temperature and TEC current high and low alarms, plus two bits reserved for future alarms."
+      },
+      "tableRefs": [
+        "9-17"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "RX 功率高告警",
+            "en": "RX power high alarm"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 32-33 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 32-33. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 6,
+          "name": {
+            "zh": "RX 功率低告警",
+            "en": "RX power low alarm"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 34-35 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 34-35. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "可选激光器温度高告警",
+            "en": "Optional laser temperature high alarm"
+          },
+          "description": {
+            "zh": "对应量的读数（该项为可选诊断量）越过字节 40-41 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding optional reading crosses the high or low alarm threshold in bytes 40-41. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "可选激光器温度低告警",
+            "en": "Optional laser temperature low alarm"
+          },
+          "description": {
+            "zh": "对应量的读数（该项为可选诊断量）越过字节 42-43 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding optional reading crosses the high or low alarm threshold in bytes 42-43. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "可选 TEC 电流高告警",
+            "en": "Optional TEC current high alarm"
+          },
+          "description": {
+            "zh": "对应量的读数（该项为可选诊断量）越过字节 48-49 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding optional reading crosses the high or low alarm threshold in bytes 48-49. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "可选 TEC 电流低告警",
+            "en": "Optional TEC current low alarm"
+          },
+          "description": {
+            "zh": "对应量的读数（该项为可选诊断量）越过字节 50-51 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding optional reading crosses the high or low alarm threshold in bytes 50-51. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+          }
+        },
+        {
+          "bit": 1,
+          "reserved": true,
+          "name": {
+            "zh": "保留告警",
+            "en": "Reserved alarm"
+          },
+          "description": {
+            "zh": "为未来的告警标志保留，规范没有定义含义，置 0。",
+            "en": "This bit is reserved for future alarm flags; the specification defines no meaning, write 0."
+          }
+        },
+        {
+          "bit": 0,
+          "reserved": true,
+          "name": {
+            "zh": "保留告警",
+            "en": "Reserved alarm"
+          },
+          "description": {
+            "zh": "为未来的告警标志保留，规范没有定义含义，置 0。",
+            "en": "This bit is reserved for future alarm flags; the specification defines no meaning, write 0."
+          }
+        }
+      ]
+    },
+    {
+      "address": 114,
+      "length": 1,
+      "name": {
+        "zh": "发送输入均衡控制",
+        "en": "TX input equalization control"
+      },
+      "description": {
+        "zh": "发送输入均衡电平的控制值：高 4 位用于高数据速率（RATE=HIGH），低 4 位用于低数据速率（RATE=LOW），取值与含义见表 9-18。",
+        "en": "TX input equalization level: the high 4 bits apply at the high data rate (RATE=HIGH) and the low 4 bits at the low data rate (RATE=LOW); values and meanings are in Table 9-18."
+      },
+      "tableRefs": [
+        "9-18"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "发送输入均衡控制 RATE=HIGH（位权 8）",
+            "en": "TX input equalization control RATE=HIGH (bit weight 8)"
+          },
+          "description": {
+            "zh": "属于发送输入均衡控制的高 4 位（RATE=HIGH）这组 4 位代码，位权 8。表 9-18 给出取值：0000 无均衡，0001-1010 对应 1-10 dB，1011 与 11xx 保留。",
+            "en": "One of the high 4 bits of the TX input equalization control (RATE=HIGH) that together form a 4-bit code; this bit has bit weight 8. Table 9-18 gives the values: 0000 no equalization, 0001-1010 for 1-10 dB, 1011 and 11xx reserved."
+          }
+        },
+        {
+          "bit": 6,
+          "name": {
+            "zh": "发送输入均衡控制 RATE=HIGH（位权 4）",
+            "en": "TX input equalization control RATE=HIGH (bit weight 4)"
+          },
+          "description": {
+            "zh": "属于发送输入均衡控制的高 4 位（RATE=HIGH）这组 4 位代码，位权 4。表 9-18 给出取值：0000 无均衡，0001-1010 对应 1-10 dB，1011 与 11xx 保留。",
+            "en": "One of the high 4 bits of the TX input equalization control (RATE=HIGH) that together form a 4-bit code; this bit has bit weight 4. Table 9-18 gives the values: 0000 no equalization, 0001-1010 for 1-10 dB, 1011 and 11xx reserved."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "发送输入均衡控制 RATE=HIGH（位权 2）",
+            "en": "TX input equalization control RATE=HIGH (bit weight 2)"
+          },
+          "description": {
+            "zh": "属于发送输入均衡控制的高 4 位（RATE=HIGH）这组 4 位代码，位权 2。表 9-18 给出取值：0000 无均衡，0001-1010 对应 1-10 dB，1011 与 11xx 保留。",
+            "en": "One of the high 4 bits of the TX input equalization control (RATE=HIGH) that together form a 4-bit code; this bit has bit weight 2. Table 9-18 gives the values: 0000 no equalization, 0001-1010 for 1-10 dB, 1011 and 11xx reserved."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "发送输入均衡控制 RATE=HIGH（位权 1）",
+            "en": "TX input equalization control RATE=HIGH (bit weight 1)"
+          },
+          "description": {
+            "zh": "属于发送输入均衡控制的高 4 位（RATE=HIGH）这组 4 位代码，位权 1。表 9-18 给出取值：0000 无均衡，0001-1010 对应 1-10 dB，1011 与 11xx 保留。",
+            "en": "One of the high 4 bits of the TX input equalization control (RATE=HIGH) that together form a 4-bit code; this bit has bit weight 1. Table 9-18 gives the values: 0000 no equalization, 0001-1010 for 1-10 dB, 1011 and 11xx reserved."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "发送输入均衡控制 RATE=LOW（位权 8）",
+            "en": "TX input equalization control RATE=LOW (bit weight 8)"
+          },
+          "description": {
+            "zh": "属于发送输入均衡控制的低 4 位（RATE=LOW）这组 4 位代码，位权 8。表 9-18 给出取值：0000 无均衡，0001-1010 对应 1-10 dB，1011 与 11xx 保留。",
+            "en": "One of the low 4 bits of the TX input equalization control (RATE=LOW) that together form a 4-bit code; this bit has bit weight 8. Table 9-18 gives the values: 0000 no equalization, 0001-1010 for 1-10 dB, 1011 and 11xx reserved."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "发送输入均衡控制 RATE=LOW（位权 4）",
+            "en": "TX input equalization control RATE=LOW (bit weight 4)"
+          },
+          "description": {
+            "zh": "属于发送输入均衡控制的低 4 位（RATE=LOW）这组 4 位代码，位权 4。表 9-18 给出取值：0000 无均衡，0001-1010 对应 1-10 dB，1011 与 11xx 保留。",
+            "en": "One of the low 4 bits of the TX input equalization control (RATE=LOW) that together form a 4-bit code; this bit has bit weight 4. Table 9-18 gives the values: 0000 no equalization, 0001-1010 for 1-10 dB, 1011 and 11xx reserved."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "发送输入均衡控制 RATE=LOW（位权 2）",
+            "en": "TX input equalization control RATE=LOW (bit weight 2)"
+          },
+          "description": {
+            "zh": "属于发送输入均衡控制的低 4 位（RATE=LOW）这组 4 位代码，位权 2。表 9-18 给出取值：0000 无均衡，0001-1010 对应 1-10 dB，1011 与 11xx 保留。",
+            "en": "One of the low 4 bits of the TX input equalization control (RATE=LOW) that together form a 4-bit code; this bit has bit weight 2. Table 9-18 gives the values: 0000 no equalization, 0001-1010 for 1-10 dB, 1011 and 11xx reserved."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "发送输入均衡控制 RATE=LOW（位权 1）",
+            "en": "TX input equalization control RATE=LOW (bit weight 1)"
+          },
+          "description": {
+            "zh": "属于发送输入均衡控制的低 4 位（RATE=LOW）这组 4 位代码，位权 1。表 9-18 给出取值：0000 无均衡，0001-1010 对应 1-10 dB，1011 与 11xx 保留。",
+            "en": "One of the low 4 bits of the TX input equalization control (RATE=LOW) that together form a 4-bit code; this bit has bit weight 1. Table 9-18 gives the values: 0000 no equalization, 0001-1010 for 1-10 dB, 1011 and 11xx reserved."
+          }
+        }
+      ]
+    },
+    {
+      "address": 115,
+      "length": 1,
+      "name": {
+        "zh": "接收输出预加重控制",
+        "en": "RX output pre-emphasis control"
+      },
+      "description": {
+        "zh": "接收输出预加重的控制值：高 4 位用于高数据速率（RATE=HIGH），低 4 位用于低数据速率（RATE=LOW），取值与含义见表 9-19。",
+        "en": "RX output pre-emphasis level: the high 4 bits apply at the high data rate (RATE=HIGH) and the low 4 bits at the low data rate (RATE=LOW); values and meanings are in Table 9-19."
+      },
+      "tableRefs": [
+        "9-19"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "接收输出预加重控制 RATE=HIGH（位权 8）",
+            "en": "RX output pre-emphasis control RATE=HIGH (bit weight 8)"
+          },
+          "description": {
+            "zh": "属于接收输出预加重控制的高 4 位（RATE=HIGH）这组 4 位代码，位权 8。表 9-19 给出取值：0000 无预加重，0001-0111 对应 1-7 dB，1xxx 厂商特定。",
+            "en": "One of the high 4 bits of the RX output pre-emphasis control (RATE=HIGH) that together form a 4-bit code; this bit has bit weight 8. Table 9-19 gives the values: 0000 no pre-emphasis, 0001-0111 for 1-7 dB, 1xxx vendor specific."
+          }
+        },
+        {
+          "bit": 6,
+          "name": {
+            "zh": "接收输出预加重控制 RATE=HIGH（位权 4）",
+            "en": "RX output pre-emphasis control RATE=HIGH (bit weight 4)"
+          },
+          "description": {
+            "zh": "属于接收输出预加重控制的高 4 位（RATE=HIGH）这组 4 位代码，位权 4。表 9-19 给出取值：0000 无预加重，0001-0111 对应 1-7 dB，1xxx 厂商特定。",
+            "en": "One of the high 4 bits of the RX output pre-emphasis control (RATE=HIGH) that together form a 4-bit code; this bit has bit weight 4. Table 9-19 gives the values: 0000 no pre-emphasis, 0001-0111 for 1-7 dB, 1xxx vendor specific."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "接收输出预加重控制 RATE=HIGH（位权 2）",
+            "en": "RX output pre-emphasis control RATE=HIGH (bit weight 2)"
+          },
+          "description": {
+            "zh": "属于接收输出预加重控制的高 4 位（RATE=HIGH）这组 4 位代码，位权 2。表 9-19 给出取值：0000 无预加重，0001-0111 对应 1-7 dB，1xxx 厂商特定。",
+            "en": "One of the high 4 bits of the RX output pre-emphasis control (RATE=HIGH) that together form a 4-bit code; this bit has bit weight 2. Table 9-19 gives the values: 0000 no pre-emphasis, 0001-0111 for 1-7 dB, 1xxx vendor specific."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "接收输出预加重控制 RATE=HIGH（位权 1）",
+            "en": "RX output pre-emphasis control RATE=HIGH (bit weight 1)"
+          },
+          "description": {
+            "zh": "属于接收输出预加重控制的高 4 位（RATE=HIGH）这组 4 位代码，位权 1。表 9-19 给出取值：0000 无预加重，0001-0111 对应 1-7 dB，1xxx 厂商特定。",
+            "en": "One of the high 4 bits of the RX output pre-emphasis control (RATE=HIGH) that together form a 4-bit code; this bit has bit weight 1. Table 9-19 gives the values: 0000 no pre-emphasis, 0001-0111 for 1-7 dB, 1xxx vendor specific."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "接收输出预加重控制 RATE=LOW（位权 8）",
+            "en": "RX output pre-emphasis control RATE=LOW (bit weight 8)"
+          },
+          "description": {
+            "zh": "属于接收输出预加重控制的低 4 位（RATE=LOW）这组 4 位代码，位权 8。表 9-19 给出取值：0000 无预加重，0001-0111 对应 1-7 dB，1xxx 厂商特定。",
+            "en": "One of the low 4 bits of the RX output pre-emphasis control (RATE=LOW) that together form a 4-bit code; this bit has bit weight 8. Table 9-19 gives the values: 0000 no pre-emphasis, 0001-0111 for 1-7 dB, 1xxx vendor specific."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "接收输出预加重控制 RATE=LOW（位权 4）",
+            "en": "RX output pre-emphasis control RATE=LOW (bit weight 4)"
+          },
+          "description": {
+            "zh": "属于接收输出预加重控制的低 4 位（RATE=LOW）这组 4 位代码，位权 4。表 9-19 给出取值：0000 无预加重，0001-0111 对应 1-7 dB，1xxx 厂商特定。",
+            "en": "One of the low 4 bits of the RX output pre-emphasis control (RATE=LOW) that together form a 4-bit code; this bit has bit weight 4. Table 9-19 gives the values: 0000 no pre-emphasis, 0001-0111 for 1-7 dB, 1xxx vendor specific."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "接收输出预加重控制 RATE=LOW（位权 2）",
+            "en": "RX output pre-emphasis control RATE=LOW (bit weight 2)"
+          },
+          "description": {
+            "zh": "属于接收输出预加重控制的低 4 位（RATE=LOW）这组 4 位代码，位权 2。表 9-19 给出取值：0000 无预加重，0001-0111 对应 1-7 dB，1xxx 厂商特定。",
+            "en": "One of the low 4 bits of the RX output pre-emphasis control (RATE=LOW) that together form a 4-bit code; this bit has bit weight 2. Table 9-19 gives the values: 0000 no pre-emphasis, 0001-0111 for 1-7 dB, 1xxx vendor specific."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "接收输出预加重控制 RATE=LOW（位权 1）",
+            "en": "RX output pre-emphasis control RATE=LOW (bit weight 1)"
+          },
+          "description": {
+            "zh": "属于接收输出预加重控制的低 4 位（RATE=LOW）这组 4 位代码，位权 1。表 9-19 给出取值：0000 无预加重，0001-0111 对应 1-7 dB，1xxx 厂商特定。",
+            "en": "One of the low 4 bits of the RX output pre-emphasis control (RATE=LOW) that together form a 4-bit code; this bit has bit weight 1. Table 9-19 gives the values: 0000 no pre-emphasis, 0001-0111 for 1-7 dB, 1xxx vendor specific."
+          }
+        }
+      ]
+    },
+    {
+      "address": 116,
+      "length": 1,
+      "name": {
+        "zh": "警告标志低字节",
+        "en": "Warning flags, low byte"
+      },
+      "description": {
+        "zh": "警告标志的低字节：温度、电压、偏置电流与发送功率的高、低警告。警告表示超出保证范围，但不一定立刻导致链路失效。",
+        "en": "Low byte of the warning flags covering temperature, Vcc, TX bias and TX power high and low warnings. A warning means the reading left the guaranteed range but need not break the link at once."
+      },
+      "tableRefs": [
+        "9-17"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "温度高警告",
+            "en": "temperature high warning"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 4-5 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 4-5. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 6,
+          "name": {
+            "zh": "温度低警告",
+            "en": "temperature low warning"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 6-7 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 6-7. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "Vcc 高警告",
+            "en": "Vcc high warning"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 12-13 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 12-13. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "Vcc 低警告",
+            "en": "Vcc low warning"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 14-15 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 14-15. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "TX 偏置高警告",
+            "en": "TX bias high warning"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 20-21 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 20-21. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "TX 偏置低警告",
+            "en": "TX bias low warning"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 22-23 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 22-23. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "TX 功率高警告",
+            "en": "TX power high warning"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 28-29 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 28-29. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "TX 功率低警告",
+            "en": "TX power low warning"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 30-31 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 30-31. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        }
+      ]
+    },
+    {
+      "address": 117,
+      "length": 1,
+      "name": {
+        "zh": "警告标志高字节",
+        "en": "Warning flags, high byte"
+      },
+      "description": {
+        "zh": "警告标志的高字节：接收功率、激光器温度与 TEC 电流的高、低警告，以及两位为未来警告保留的位置。",
+        "en": "High byte of the warning flags covering RX power, laser temperature and TEC current high and low warnings, plus two bits reserved for future warnings."
+      },
+      "tableRefs": [
+        "9-17"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "RX 功率高警告",
+            "en": "RX power high warning"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 36-37 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 36-37. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 6,
+          "name": {
+            "zh": "RX 功率低警告",
+            "en": "RX power low warning"
+          },
+          "description": {
+            "zh": "对应量的读数越过字节 38-39 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 38-39. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 5,
+          "name": {
+            "zh": "可选激光器温度高警告",
+            "en": "Optional laser temperature high warning"
+          },
+          "description": {
+            "zh": "对应量的读数（该项为可选诊断量）越过字节 44-45 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding optional reading crosses the high or low warning threshold in bytes 44-45. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "可选激光器温度低警告",
+            "en": "Optional laser temperature low warning"
+          },
+          "description": {
+            "zh": "对应量的读数（该项为可选诊断量）越过字节 46-47 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding optional reading crosses the high or low warning threshold in bytes 46-47. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "可选 TEC 电流高警告",
+            "en": "Optional TEC current high warning"
+          },
+          "description": {
+            "zh": "对应量的读数（该项为可选诊断量）越过字节 52-53 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding optional reading crosses the high or low warning threshold in bytes 52-53. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "可选 TEC 电流低警告",
+            "en": "Optional TEC current low warning"
+          },
+          "description": {
+            "zh": "对应量的读数（该项为可选诊断量）越过字节 54-55 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding optional reading crosses the high or low warning threshold in bytes 54-55. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+          }
+        },
+        {
+          "bit": 1,
+          "reserved": true,
+          "name": {
+            "zh": "保留警告",
+            "en": "Reserved warning"
+          },
+          "description": {
+            "zh": "为未来的警告标志保留，规范没有定义含义，置 0。",
+            "en": "This bit is reserved for future warning flags; the specification defines no meaning, write 0."
+          }
+        },
+        {
+          "bit": 0,
+          "reserved": true,
+          "name": {
+            "zh": "保留警告",
+            "en": "Reserved warning"
+          },
+          "description": {
+            "zh": "为未来的警告标志保留，规范没有定义含义，置 0。",
+            "en": "This bit is reserved for future warning flags; the specification defines no meaning, write 0."
+          }
+        }
+      ]
+    },
+    {
+      "address": 118,
+      "length": 1,
+      "name": {
+        "zh": "扩展状态/控制（字节 118）",
+        "en": "Extended status/control (byte 118)"
+      },
+      "description": {
+        "zh": "扩展模块控制与状态字节：自适应输入 EQ 失败标志、软 RS(1) 选择，以及功率等级的使能、状态与选择。视用途而定，其内容可由主机写入。",
+        "en": "Extended module control and status byte: the adaptive input EQ fail flag, soft RS(1) select, and the power level enable, state and select bits. The host may write these bits where applicable."
+      },
+      "tableRefs": [
+        "10-1",
+        "10-2"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "自适应输入 EQ 失败标志",
+            "en": "Adaptive input EQ fail flag"
+          },
+          "description": {
+            "zh": "Tx 自适应输入 EQ 的失败状态：1 表示失败。该标志的实现声明在字节 58 比特位 0。",
+            "en": "TX adaptive input EQ failure status: 1 means failed. Whether the flag is implemented is declared in bit 0 of byte 58."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "Soft RS(1) Select",
+            "en": "Soft RS(1) Select"
+          },
+          "description": {
+            "zh": "允许软件发送速率选择的读写比特，写 1 选择全速发送工作。该比特与硬 RS(1) 引脚值相或，上电默认 0。未实现 Soft RS(1) 时收发器忽略该值。软 RS(0) 选择见字节 110 比特位 3。",
+            "en": "Read/write soft transmit rate-select bit; write 1 to select full-speed transmit operation. It is ORed with the RS(1) pin and defaults to 0 at power-up. Transceivers without soft RS(1) ignore it. Soft RS(0) select is bit 3 of byte 110."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "功率等级 4 使能",
+            "en": "Power level 4 enable"
+          },
+          "description": {
+            "zh": "A0h 字节 64 已声明功率等级 4 时，置 1 即启用它。",
+            "en": "Set to 1 to enable power level 4 where A0h byte 64 declares it."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "功率等级工作状态",
+            "en": "Power level operation state"
+          },
+          "description": {
+            "zh": "可选的功率等级工作状态：0 表示正在功率等级 1（最大 1.0 W）；1 表示功率等级 2 或 3（最大 1.5 W 或 2.0 W），具体由 A0h 字节 64 声明。",
+            "en": "Optional power-level operating state: 0 means power level 1 (1.0 W maximum); 1 means level 2 or 3 (1.5 W or 2.0 W), as declared in A0h byte 64."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "功率等级选择",
+            "en": "Power level select"
+          },
+          "description": {
+            "zh": "可选的功率等级控制比特：0 只启用功率等级 1（最大 1.0 W）；1 启用等级 2 或 3（最大 1.5 W 或 2.0 W）。未实现等级 2 或 3 时忽略该值。",
+            "en": "Optional power-level control bit: 0 enables only level 1 (1.0 W maximum); 1 enables level 2 or 3 (1.5 W or 2.0 W). Ignored when levels 2 and 3 are not implemented."
+          }
+        }
+      ]
+    },
+    {
+      "address": 119,
+      "length": 1,
+      "name": {
+        "zh": "扩展状态/控制（字节 119）",
+        "en": "Extended status/control (byte 119)"
+      },
+      "description": {
+        "zh": "扩展模块控制与状态字节：PAM4 模式的发送/接收配置状态、64GFC 模式选择，以及可选的 CDR 失锁状态。",
+        "en": "Extended module control and status byte: the PAM4 transmit and receive configuration state, the 64GFC mode select, and the optional CDR unlocked bits."
+      },
+      "tableRefs": [
+        "10-1"
+      ],
+      "bits": [
+        {
+          "bit": 7,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 5,
+          "reserved": true,
+          "name": {
+            "zh": "保留",
+            "en": "Reserved"
+          },
+          "description": {
+            "zh": "保留，置 0；规范没有定义这一位的含义。",
+            "en": "This specification defines no meaning for this bit; write 0."
+          }
+        },
+        {
+          "bit": 4,
+          "name": {
+            "zh": "PAM4 模式发送已配置",
+            "en": "PAM4 mode TX configured"
+          },
+          "description": {
+            "zh": "发送逻辑已完成自身配置：比特位 2 置 1 时配置为 28.9 GBd 的 64GFC 模式；通过模块 Rate Select 选中该速率时配置为 26.5625 GBd 的 50G 以太网模式。",
+            "en": "Set when the transmit logic has finished configuring itself: 28.9 GBd 64GFC mode when bit 2 is set, or 26.5625 GBd 50G Ethernet when the module Rate Select chose that rate."
+          }
+        },
+        {
+          "bit": 3,
+          "name": {
+            "zh": "PAM4 模式接收已配置",
+            "en": "PAM4 mode RX configured"
+          },
+          "description": {
+            "zh": "接收逻辑已完成自身配置：比特位 2 置 1 时配置为 28.9 GBd 的 64GFC 模式；通过模块 Rate Select 选中该速率时配置为 26.5625 GBd 的 50G 以太网模式。",
+            "en": "Set when the receive logic has finished configuring itself: 28.9 GBd 64GFC mode when bit 2 is set, or 26.5625 GBd 50G Ethernet when the module Rate Select chose that rate."
+          }
+        },
+        {
+          "bit": 2,
+          "name": {
+            "zh": "64GFC 模式",
+            "en": "64GFC mode"
+          },
+          "description": {
+            "zh": "写 1 选择 28.9 GBd 的 64GFC 工作速率；该位置 1 时应忽略引脚与寄存器中的速率选择设置。上电默认 0。",
+            "en": "Write 1 to select the 28.9 GBd 64GFC rate; while set, rate selection on pins and in registers is ignored. Defaults to 0 at power-up."
+          }
+        },
+        {
+          "bit": 1,
+          "name": {
+            "zh": "可选 Tx CDR 失锁",
+            "en": "Optional TX CDR unlocked"
+          },
+          "description": {
+            "zh": "在 A0h 字节 64 比特位 3 置 1 时使用：发送侧 CDR 使能时，0 表示已锁定、1 表示失锁；CDR 旁路时该位为 0。64GFC 或 50G 以太网模式下，若本字节比特位 4 置 1，0 表示均衡器已完成自适应且 CDR 已锁定到 PAM4 信号。",
+            "en": "Used when bit 64.3 of A0h is set: with the TX CDR enabled, 0 means locked and 1 unlocked; it is 0 while the CDR is bypassed. In 64GFC or 50G Ethernet mode with bit 4 of this byte set, 0 means the equalizer finished adapting and the CDR locked to the PAM4 signal."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "可选 Rx CDR 失锁",
+            "en": "Optional RX CDR unlocked"
+          },
+          "description": {
+            "zh": "在 A0h 字节 64 比特位 3 置 1 时使用：接收侧 CDR 使能时，0 表示已锁定、1 表示失锁；CDR 旁路时该位为 0。64GFC 或 50G 以太网模式下，若本字节比特位 3 置 1，0 表示均衡器已完成自适应且 CDR 已锁定到 PAM4 信号。",
+            "en": "Used when bit 64.3 of A0h is set: with the RX CDR enabled, 0 means locked and 1 unlocked; it is 0 while the CDR is bypassed. In 64GFC or 50G Ethernet mode with bit 3 of this byte set, 0 means the equalizer finished adapting and the CDR locked to the PAM4 signal."
+          }
+        }
+      ]
+    },
+    {
+      "address": 120,
+      "length": 7,
+      "name": {
+        "zh": "厂商特定存储",
+        "en": "Vendor specific storage"
+      },
+      "description": {
+        "zh": "7 个字节的厂商特定存储。用途由厂商规定，例如受保护功能的厂商密码字段、计算的暂存空间或其他专有内容。",
+        "en": "Seven bytes of vendor-specific storage. The vendor defines the use, for example a password field for protected features, scratch space for calculations or other proprietary content."
+      },
+      "tableRefs": [
+        "10-3"
+      ]
+    },
+    {
+      "address": 127,
+      "length": 1,
+      "name": {
+        "zh": "可选页选择",
+        "en": "Optional page select"
+      },
+      "description": {
+        "zh": "后续对 A2h 地址 128-255 读写时所作用的页号。上电默认 00h，指向用户 EEPROM，使未实现分页的收发器保持向后兼容。本规范定义页 00h-02h；03h-7Fh 保留供将来使用；80h-FFh 保留给厂商特定功能。收到不受支持的页值时，收发器应不接受写入并把本字节恢复为 0，读写回到未分页的 A2h 存储映射。",
+        "en": "Page number used by later reads and writes to A2h addresses 128-255. It defaults to 00h at power-up, pointing at the user EEPROM so transceivers without paging stay backward compatible. This specification defines pages 00h-02h; 03h-7Fh are reserved for future use and 80h-FFh for vendor-specific functions. On an unsupported page value the transceiver must reject the write and revert this byte to 0, so accesses act on the unpaged A2h map."
+      },
+      "tableRefs": [
+        "10-3",
+        "4-2"
+      ]
+    }
+  ]
+}

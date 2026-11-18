@@ -25,12 +25,8 @@
         "zh": "数据字段——地址 A2h",
         "en": "Data fields — address A2h"
       },
-      "status": "pending",
-      "generatedFrom": "a2",
-      "note": {
-        "zh": "该表由 A2h 寄存器数据生成；A2h 尚未收录（#6），因此暂时标为待补。",
-        "en": "This table is generated from the A2h register data; A2h is not collected yet (#6), so it is marked pending for now."
-      }
+      "status": "generated",
+      "generatedFrom": "a2"
     },
     {
       "number": "4-3",

@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from support import build, run  # noqa: E402
+from support import address_coverage, bilingual_entries, build, load_block, run  # noqa: E402
 A0_FILE = ROOT / "data" / "sff-8472" / "rev-12.4" / "a0.json"
 TABLE_INDEX = ROOT / "data" / "sff-8472" / "rev-12.4" / "table-registry.json"
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -39,28 +39,15 @@ class A0CoverageTest(unittest.TestCase):
         shutil.rmtree(TMP_DIST, ignore_errors=True)
 
     def test_every_address_is_defined_exactly_once(self):
-        document = json.loads(A0_FILE.read_text(encoding="utf-8"))
-        seen = {}
-        overlaps = []
-        for index, byte in enumerate(document["bytes"]):
-            for offset in range(byte.get("length", 1)):
-                address = byte["address"] + offset
-                if address in seen:
-                    overlaps.append((address, seen[address], index))
-                else:
-                    seen[address] = index
-        missing = [a for a in range(document["size"]) if a not in seen]
+        missing, overlaps = address_coverage(load_block(A0_FILE))
         self.assertEqual(missing, [], "A0h 有字节没有定义：%r" % (missing,))
         self.assertEqual(overlaps, [], "地址被多条定义覆盖：%r" % (overlaps,))
 
     def test_every_byte_entry_is_bilingual_and_has_description(self):
-        document = json.loads(A0_FILE.read_text(encoding="utf-8"))
-        for byte in document["bytes"]:
-            for field in ("name", "description"):
-                value = byte[field]
-                self.assertIsInstance(value, dict, "%r 不是双语对象" % (field,))
-                self.assertTrue(value["zh"].strip(), "%s 缺中文" % (field,))
-                self.assertTrue(value["en"].strip(), "%s 缺英文" % (field,))
+        for label, text in bilingual_entries(load_block(A0_FILE)):
+            self.assertIsInstance(text, dict, "%s 不是双语对象" % (label,))
+            self.assertTrue(text["zh"].strip(), "%s 缺中文" % (label,))
+            self.assertTrue(text["en"].strip(), "%s 缺英文" % (label,))
 
     def test_reserved_entries_are_explicit(self):
         """保留区必须显式标注，不能靠「没有定义」表达。
