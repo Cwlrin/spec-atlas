@@ -35,6 +35,18 @@
     "zh": "待补",
     "en": "pending"
   },
+  "search.placeholder": {
+    "zh": "搜索地址、名称或取值",
+    "en": "Search address, name, or value"
+  },
+  "search.results_label": {
+    "zh": "搜索结果",
+    "en": "Search results"
+  },
+  "search.empty": {
+    "zh": "无匹配结果。",
+    "en": "No matches."
+  },
   "byte.title": {
     "zh": "{name_zh} — {spec} Rev {revision} · {block} 字节 {address}",
     "en": "{name_en} — {spec} Rev {revision} · {block} byte {address}"

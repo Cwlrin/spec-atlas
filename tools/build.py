@@ -265,6 +265,7 @@ class SitePage:
             "revision": revision,
             "style_href": "../" * depth + "style.css",
             "lang_href": "../" * depth + "lang.js",
+            "search_href": "../" * depth + "search.js",
         }
 
     def finish(self, template, switch_template, values):
@@ -493,7 +494,7 @@ class Page(SitePage):
             ),
         )
 
-    def render_index(self, template):
+    def render_index(self, template, tables_for_revision):
         title_zh, title_en = self.titles("index.title")
         return render(
             self.copy.expand(template),
@@ -503,6 +504,16 @@ class Page(SitePage):
                 title_en=title_en,
                 rows=self.rows(),
                 tables_link=self.tables_link(),
+                search_index=search_index_script(
+                    search_index_of(self.document, tables_for_revision)
+                ),
+                search_placeholder_zh=plain(self.copy.pair("search.placeholder")[0]),
+                search_placeholder_en=plain(self.copy.pair("search.placeholder")[1]),
+                search_label="%s / %s"
+                % (
+                    plain(self.copy.pair("search.results_label")[1]),
+                    plain(self.copy.pair("search.results_label")[0]),
+                ),
             ),
         )
 
@@ -557,6 +568,120 @@ class Page(SitePage):
 def copy_with(values):
     """占位符取值：模板缺哪个键就在构建期失败，不留空位。"""
     return dict(values)
+
+
+def load_table_documents(data_dir):
+    """读 tables/ 下的表文件：{(spec, revision): {表号: 表文档}}。
+
+    搜索要索引表里的格值（取值命中字段）。表与寄存器块是两种文档，
+    这里只按目录位置识别（tables/table-<表号>.json），不依赖表清单
+    页的渲染逻辑——那页怎么展示是表页的事，搜索只取格值文本。
+    """
+    documents = {}
+    for path in sorted(Path(data_dir).rglob("*.json")):
+        parts = path.relative_to(Path(data_dir)).parts
+        if len(parts) != 4 or parts[2] != "tables":
+            continue
+        stem = parts[3][: -len(".json")]
+        if not stem.startswith("table-"):
+            continue
+        document = json.loads(path.read_text(encoding="utf-8"))
+        documents.setdefault((parts[0], revision_label(parts[1])), {})[
+            stem[len("table-"):]
+        ] = document
+    return documents
+
+
+def _value_text(value, meaning, lang):
+    """取值行的可搜文本：取值本身加上它指认的东西（如 01h GBIC）。"""
+    parts = [value[lang]]
+    if meaning is not None and meaning.get(lang):
+        parts.append(meaning[lang])
+    return " ".join(parts)
+
+
+def search_index_of(document, tables_for_revision):
+    """一个寄存器块的扁平搜索索引：一个可搜对象一条记录。
+
+    三类可搜对象都指向同一个落点——该字段的页面（多字节字段用首地址页）：
+    - 字段本身：地址 + 中英名（保留区不进索引：没有可指认的内容）；
+    - 位：位的中英名（搜索也能命中单个位）；
+    - 取值：字段引用的表里的格值（中英各一格，值形如 01h/GBIC）。
+
+    键序固定（a/h/t/z/e），排序按地址、位号降序（与位表渲染同序）、
+    表号：同一输入两次构建产物逐字节一致。
+    """
+    entries = []
+    for byte in sorted(document["bytes"], key=lambda item: item["address"]):
+        if byte.get("reserved"):
+            continue
+        start = byte["address"]
+        length = byte.get("length", 1)
+        address = (
+            hex_address(start)
+            if length == 1
+            else "%s-%s" % (hex_address(start), hex_address(start + length - 1))
+        )
+        href = "%d.html" % (start,)
+        name = byte["name"]
+        entries.append(
+            {
+                "a": address,
+                "h": href,
+                "t": "field",
+                "z": name["zh"],
+                "e": name["en"],
+            }
+        )
+        for bit in sorted(byte.get("bits") or [], key=lambda item: -item["bit"]):
+            if bit.get("reserved"):
+                continue
+            entries.append(
+                {
+                    "a": "%s b%d" % (hex_address(start), bit["bit"]),
+                    "h": href,
+                    "t": "bit",
+                    "z": bit["name"]["zh"],
+                    "e": bit["name"]["en"],
+                }
+            )
+        for number in byte.get("tableRefs") or []:
+            table = tables_for_revision.get(number)
+            if not table:
+                continue
+            for section in table.get("sections", []):
+                for row in section.get("rows", []):
+                    cells = row.get("cells", [])
+                    if not cells:
+                        continue
+                    # 一行一条取值记录：第一列是取值（与真实表文件的列序一致），
+                    # 第二列是这个取值指认的东西（GBIC 之类）。两者拼成一条可搜文本——
+                    # 读者搜 01h 或 GBIC 都指向同一字段页；再多列的正文不进索引，
+                    # 不滑向全文检索。
+                    value = cells[0]
+                    meaning = cells[1] if len(cells) > 1 else None
+                    entries.append(
+                        {
+                            "a": address,
+                            "h": href,
+                            "t": "value",
+                            "z": _value_text(value, meaning, "zh"),
+                            "e": _value_text(value, meaning, "en"),
+                        }
+                    )
+    return entries
+
+
+def search_index_script(entries):
+    r"""把索引内嵌进页面：application/json 的 script，随页面一起下发。
+
+    script 内容不走 HTML 转义（转义会破坏 JSON.parse），只防「</script>
+    提前收尾」：把 </ 写成 <\/，JSON 语法允许，parse 后原样还原。
+    """
+    payload = json.dumps(entries, ensure_ascii=False, separators=(",", ":"))
+    return '<script id="search-index" type="application/json">%s</script>' % (
+        payload.replace("</", "<\\/"),
+    )
 
 
 # 一张表的状态是三种不同的事实，不能折算成一个数：generated 的内容由寄存器
@@ -672,8 +797,10 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
 
     shutil.copyfile(Path(site_dir) / "style.css", dist / "style.css")
     shutil.copyfile(Path(site_dir) / "lang.js", dist / "lang.js")
+    shutil.copyfile(Path(site_dir) / "search.js", dist / "search.js")
 
     blocks, registries = load_blocks(data_dir)
+    table_documents = load_table_documents(data_dir)
     revisions = set()
     for spec, revision, block, document in blocks:
         registry = registries.get((spec, revision))
@@ -690,7 +817,9 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
                 rendered, encoding="utf-8", newline="\n"
             )
         (out_dir / "index.html").write_text(
-            page.render_index(index_template), encoding="utf-8", newline="\n"
+            page.render_index(index_template, table_documents.get((spec, revision), {})),
+            encoding="utf-8",
+            newline="\n",
         )
         revisions.add((spec, revision))
 

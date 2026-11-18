@@ -1,0 +1,139 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "block": "a0",
+  "size": 16,
+  "sections": [
+    {
+      "start": 0,
+      "end": 3,
+      "name": {
+        "zh": "基本身份",
+        "en": "Base identity"
+      }
+    },
+    {
+      "start": 4,
+      "end": 15,
+      "name": {
+        "zh": "保留区与探测",
+        "en": "Reserved and probing"
+      }
+    }
+  ],
+  "bytes": [
+    {
+      "address": 0,
+      "length": 1,
+      "name": {
+        "zh": "标识符",
+        "en": "Identifier"
+      },
+      "description": {
+        "zh": "收发器类型代码。取值见 SFF-8472 表 5-1。",
+        "en": "Transceiver type code; see SFF-8472 Table 5-1."
+      },
+      "tableRefs": [
+        "5-1"
+      ]
+    },
+    {
+      "address": 1,
+      "length": 2,
+      "name": {
+        "zh": "扩展标识码",
+        "en": "Extended identifier code"
+      },
+      "description": {
+        "zh": "扩展标识取值。",
+        "en": "Extended identifier values."
+      }
+    },
+    {
+      "address": 3,
+      "length": 1,
+      "name": {
+        "zh": "连接器类型",
+        "en": "Connector type"
+      },
+      "description": {
+        "zh": "连接器类型取值。",
+        "en": "Connector type values."
+      }
+    },
+    {
+      "address": 8,
+      "length": 1,
+      "name": {
+        "zh": "探测位域",
+        "en": "Probe flags"
+      },
+      "description": {
+        "zh": "探测用的位域字节。",
+        "en": "Fixture byte with bit fields."
+      },
+      "bits": [
+        {
+          "bit": 7,
+          "name": {
+            "zh": "探测高位",
+            "en": "Probe high bit"
+          },
+          "description": {
+            "zh": "第 7 位的含义。",
+            "en": "Meaning of bit 7."
+          }
+        },
+        {
+          "bit": 6,
+          "reserved": true,
+          "name": {
+            "zh": "保留位",
+            "en": "Reserved bit"
+          },
+          "description": {
+            "zh": "保留。",
+            "en": "Reserved."
+          }
+        },
+        {
+          "bit": 0,
+          "name": {
+            "zh": "GBIC 探测位",
+            "en": "GBIC probe bit"
+          },
+          "description": {
+            "zh": "值为 01h 时表示 GBIC。",
+            "en": "Value 01h indicates GBIC."
+          }
+        }
+      ]
+    },
+    {
+      "address": 4,
+      "length": 4,
+      "reserved": true,
+      "name": {
+        "zh": "保留",
+        "en": "Reserved"
+      },
+      "description": {
+        "zh": "保留区。",
+        "en": "Reserved area."
+      }
+    },
+    {
+      "address": 9,
+      "length": 7,
+      "reserved": true,
+      "name": {
+        "zh": "保留",
+        "en": "Reserved"
+      },
+      "description": {
+        "zh": "尾部保留区。",
+        "en": "Trailing reserved area."
+      }
+    }
+  ]
+}

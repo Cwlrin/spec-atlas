@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="{{style_href}}">
 <!-- 同步加载：在首次绘制之前就把语言定下来，免得英文读者看到一闪而过的中文。 -->
 <script src="{{lang_href}}"></script>
+<script src="{{search_href}}"></script>
 </head>
 <body>
 <header class="site-header">
@@ -17,6 +18,16 @@
   <h1>{{bi:index.h1}}</h1>
   <p class="lede">{{bi:index.lede}}</p>
   <p class="section-nav">{{tables_link:raw}}</p>
+  <!-- 07 搜索：索引在构建期生成、随页面内嵌下发（不额外请求），过滤全在前端。 -->
+  <section class="site-search" role="search">
+    <input id="search-box" type="search" autocomplete="off"
+      data-placeholder-zh="{{search_placeholder_zh:attr}}"
+      data-placeholder-en="{{search_placeholder_en:attr}}"
+      aria-label="{{search_label:attr}}">
+    {{search_index:raw}}
+    <ul id="search-results" hidden></ul>
+    <p id="search-empty" class="search-empty" hidden>{{bi:search.empty}}</p>
+  </section>
   <table class="byte-table">
     <thead>
       <tr><th>{{bi:index.col.address}}</th><th>{{bi:index.col.name}}</th><th>{{bi:index.col.description}}</th></tr>
