@@ -11,12 +11,14 @@ const vm = require("vm");
 
 const SEARCH_JS = path.join(__dirname, "..", "..", "site", "search.js");
 
-/* 固定索引：字段/位/取值三类各至少一条，与 tests/fixtures/search-data 对齐。 */
+/* 固定索引：字段/位/取值三类各至少一条，与 tests/fixtures/search-data 对齐。
+ * 0x28-0x37 那条用来测区间中段命中（片段 30 指到厂商料号）。 */
 const FIXTURE_INDEX = [
   { a: "0x00", h: "0.html", t: "field", z: "标识符", e: "Identifier" },
   { a: "0x01-0x02", h: "1.html", t: "field", z: "扩展标识码", e: "Extended identifier code" },
   { a: "0x03", h: "3.html", t: "field", z: "连接器类型", e: "Connector type" },
   { a: "0x08", h: "8.html", t: "field", z: "探测位域", e: "Probe flags" },
+  { a: "0x28-0x37", h: "28.html", t: "field", z: "厂商料号", e: "Vendor part number" },
   { a: "0x08 b7", h: "8.html", t: "bit", z: "探测高位", e: "Probe high bit" },
   { a: "0x08 b0", h: "8.html", t: "bit", z: "GBIC 探测位", e: "GBIC probe bit" },
   { a: "0x00", h: "0.html", t: "value", z: "01h GBIC", e: "01h GBIC" },
@@ -164,11 +166,25 @@ const scenarios = {
     dom.type("8");
     return snapshot(dom);
   },
-  /* 多字节字段按范围里的地址命中（搜 2 命中 0x01-0x02）。 */
+  /* 多字节字段按范围里的地址命中：搜 2 命中 0x01-0x02。 */
   "filter-address-range": () => {
     const dom = makeDom("zh");
     load(dom);
     dom.type("2");
+    return snapshot(dom);
+  },
+  /* 区间中段命中：30 在 0x28-0x37 里，指到厂商料号页。 */
+  "filter-address-mid-range": () => {
+    const dom = makeDom("zh");
+    load(dom);
+    dom.type("30");
+    return snapshot(dom);
+  },
+  /* 两位地址片段：08 命中 0x08（位域字段与两个位）。 */
+  "filter-address-padded": () => {
+    const dom = makeDom("zh");
+    load(dom);
+    dom.type("08");
     return snapshot(dom);
   },
   /* 中文名命中字段与位。 */

@@ -102,6 +102,17 @@ class SearchIndexTest(unittest.TestCase):
         for entry in value_entries:
             self.assertEqual(entry.get("h"), "0.html")
 
+    def test_bit_tables_do_not_feed_value_index(self):
+        """5-3 是字节/比特/说明结构的表：位定义不是取值，不进取值索引。
+
+        第一列是字节地址，混进去会产出「3 7」这类无意义条目——
+        真实数据里 8-1 就长这样，教训沉淀成这条守卫。
+        """
+        value_entries = [e for e in self.index if e.get("t") == "value"]
+        for entry in value_entries:
+            self.assertNotIn("合规码", entry.get("z", ""))
+            self.assertNotIn("保留", entry.get("z", ""))
+
 
 class SearchUICopyTest(unittest.TestCase):
     """搜索 UI 文案：双语成对、空状态明确、术语合规。"""
@@ -172,14 +183,29 @@ class SearchFilterProbeTest(unittest.TestCase):
         )
 
     def test_bare_address_number_hits(self):
+        # 裸写法 8 与 0x08 等价：都能指到 0x08 的字段与位。
         out = node("filter-address-bare")
-        self.assertTrue(all(link["href"] == "8.html" for link in out["links"]))
+        hrefs = {link["href"] for link in out["links"]}
+        self.assertIn("8.html", hrefs)
+        self.assertTrue(all(link["href"] == "8.html" for link in out["links"] if link["z"] != "厂商料号"))
 
     def test_multibyte_address_matches_any_address_in_range(self):
+        # 片段 02 命中 0x01-0x02（按区间展开后的地址比对）。
         out = node("filter-address-range")
+        hrefs = {link["href"] for link in out["links"]}
+        self.assertIn("1.html", hrefs)
+
+    def test_mid_range_address_fragment_hits_multibyte_field(self):
+        # 30 在 0x28-0x37 区间中段：厂商料号 16 字节，任一字节片段都该指到它。
+        out = node("filter-address-mid-range")
         self.assertEqual(out["resultCount"], 1)
-        self.assertEqual(out["links"][0]["href"], "1.html")
-        self.assertEqual(out["links"][0]["z"], "扩展标识码")
+        self.assertEqual(out["links"][0]["href"], "28.html")
+        self.assertEqual(out["links"][0]["z"], "厂商料号")
+
+    def test_padded_address_fragment_hits(self):
+        # 两位写法 08 与 0x08、8 三种片段都能命中 0x08 的字段与位。
+        out = node("filter-address-padded")
+        self.assertEqual(out["resultCount"], 3)
 
     def test_zh_name_filter_hits_field_and_bits(self):
         out = node("filter-zh")

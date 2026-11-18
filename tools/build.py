@@ -600,6 +600,22 @@ def _value_text(value, meaning, lang):
     return " ".join(parts)
 
 
+def _is_value_table(table):
+    """只有「第一列是取值列」的表才产取值记录。
+
+    表不是都长一个样：字节/比特/说明结构的表（如 8-1）第一列是字节
+    地址，把它的行塞进取值索引只会产出「60 7」这类无意义条目。判据
+    用列头：第一列表头（中或英）点明取值（取值 / value）才算取值表。
+    """
+    columns = table.get("columns") or []
+    if not columns:
+        return False
+    first = columns[0]
+    return "取值" in (first.get("zh") or "") or "value" in (
+        (first.get("en") or "").lower()
+    )
+
+
 def search_index_of(document, tables_for_revision):
     """一个寄存器块的扁平搜索索引：一个可搜对象一条记录。
 
@@ -647,7 +663,7 @@ def search_index_of(document, tables_for_revision):
             )
         for number in byte.get("tableRefs") or []:
             table = tables_for_revision.get(number)
-            if not table:
+            if not table or not _is_value_table(table):
                 continue
             for section in table.get("sections", []):
                 for row in section.get("rows", []):

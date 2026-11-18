@@ -12,6 +12,15 @@
         "en": "Fixture value table"
       },
       "status": "collected"
+    },
+    {
+      "number": "5-3",
+      "section": "5.3",
+      "title": {
+        "zh": "测试位结构表",
+        "en": "Fixture bit table"
+      },
+      "status": "collected"
     }
   ]
 }

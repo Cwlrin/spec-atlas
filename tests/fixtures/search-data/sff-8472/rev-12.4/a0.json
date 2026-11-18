@@ -59,7 +59,8 @@
       "description": {
         "zh": "连接器类型取值。",
         "en": "Connector type values."
-      }
+      },
+      "tableRefs": ["5-3"]
     },
     {
       "address": 8,

@@ -53,11 +53,26 @@
   }
 
   function entryAddresses(entry) {
-    // "0x01-0x02" -> ["01", "02"]；单地址 -> ["00"]。
-    var address = entry.a || "";
-    return address.split("-").map(function (part) {
-      return part.trim().toLowerCase().replace(/^0x/, "");
-    });
+    // "0x28-0x37" -> ["28","29",…,"37"]：区间展开成逐个地址，
+    // 片段命中的字节（如 30）也能指到这个字段；位条目 "0x08 b7"
+    // 按它所在字节命中。
+    var address = (entry.a || "").split(" ")[0];
+    var parts = address.split("-");
+    var first = parseInt(parts[0], 16);
+    if (isNaN(first)) {
+      return [];
+    }
+    var last = parts.length > 1 ? parseInt(parts[1], 16) : first;
+    if (isNaN(last) || last < first) {
+      return [first.toString(16)];
+    }
+    var addresses = [];
+    for (var a = first; a <= last; a += 1) {
+      // 两位十六进制，与页面上的地址写法一致（08 而不是 8），
+      // 这样「08」「8」「0x08」都能命中。
+      addresses.push(("0" + a.toString(16)).slice(-2));
+    }
+    return addresses;
   }
 
   function entryText(entry) {
