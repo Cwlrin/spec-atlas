@@ -203,6 +203,62 @@
     "zh": "接收光功率是 4 次多项式：Rx_PWR = Rx_PWR(4)×N⁴ + Rx_PWR(3)×N³ + … + Rx_PWR(0)，系数为 IEEE-754 单精度浮点（表 9-9），在 A2h 字节 56–75；量程 {range}。",
     "en": "Received power is a quartic polynomial: Rx_PWR = Rx_PWR(4)×N⁴ + Rx_PWR(3)×N³ + … + Rx_PWR(0), with IEEE-754 single-precision coefficients (Table 9-9) at A2h bytes 56–75; range {range}."
   },
+  "encoding.range.temperature": {
+    "zh": "−128 至 +128 °C",
+    "en": "-128 to +128 °C"
+  },
+  "encoding.range.voltage": {
+    "zh": "0 至 6.55 V",
+    "en": "0 to 6.55 V"
+  },
+  "encoding.range.bias-current": {
+    "zh": "0 至 131 mA",
+    "en": "0 to 131 mA"
+  },
+  "encoding.range.tx-power": {
+    "zh": "0 至 6.5 mW",
+    "en": "0 to 6.5 mW"
+  },
+  "encoding.range.rx-power": {
+    "zh": "0 至 6.5 mW",
+    "en": "0 to 6.5 mW"
+  },
+  "encoding.lsb.temperature": {
+    "zh": "1/256 °C",
+    "en": "1/256 °C"
+  },
+  "encoding.lsb.voltage": {
+    "zh": "100 µV",
+    "en": "100 uV"
+  },
+  "encoding.lsb.bias-current": {
+    "zh": "2 µA",
+    "en": "2 uA"
+  },
+  "encoding.lsb.tx-power": {
+    "zh": "0.1 µW",
+    "en": "0.1 uW"
+  },
+  "encoding.lsb.rx-power": {
+    "zh": "0.1 µW",
+    "en": "0.1 uW"
+  },
+  "encoding.unit.celsius": {
+    "zh": "°C",
+    "en": "°C"
+  },
+  "encoding.unit.volt": {
+    "zh": "V",
+    "en": "V"
+  },
+  "encoding.unit.milliampere": {
+    "zh": "mA",
+    "en": "mA"
+  },
+  "encoding.unit.milliwatt": {
+    "zh": "mW",
+    "en": "mW"
+  },
   "encoding.example_value": {
     "zh": "例：读数 {raw} 换算为 {value} {unit}。",
     "en": "Example: a reading of {raw} converts to {value} {unit}."

@@ -22,7 +22,7 @@ from pathlib import Path
 
 import check_checksums
 import units
-from units import dbm, float32, offset, signed, slope, unsigned
+from units import dbm, float32, offset, slope
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_DATA = ROOT / "data"
@@ -48,11 +48,6 @@ def read_bytes(values, start, length):
     return [values[start + index] for index in range(length)]
 
 
-def scale(raw, encoding, divisor):
-    """算术在 units.py 里只写一遍：这里和页面取的是同一个实现。"""
-    return units.scaled(raw, encoding, divisor)
-
-
 def rx_polynomial(raw, values):
     """Rx_PWR(µW) = Σ Rx_PWR(n) × 读数^n，n 从 4 到 0。"""
     total = 0.0
@@ -65,7 +60,7 @@ def rx_polynomial(raw, values):
 
 def calibrated_scale(quantity, raw, encoding, divisor, values):
     """斜率 × 读数 + 偏移，再除以 LSB；接收功率用多项式。"""
-    ad = signed(raw) if encoding == "signed" else unsigned(raw)
+    ad = units.scaled(raw, encoding, 1)
     if quantity == "rx-power":
         return rx_polynomial(ad, values) / divisor
     slope_at, offset_at = CALIBRATION[quantity]
@@ -74,24 +69,55 @@ def calibrated_scale(quantity, raw, encoding, divisor, values):
     return (s * ad + o) / divisor
 
 
+def fail(message):
+    """说清哪里错了就退出：不把 traceback 丢给使用者（同 tools/build.py）。"""
+    raise SystemExit("解码失败：" + message)
+
+
+def missing_addresses(document, values):
+    """转储里缺了哪些地址。缺字节就不该再往下算。
+
+    覆盖规则保证 data/ 里每个地址都有归属，所以「size 内的地址都在」
+    等价于「没有缺字节」。
+    """
+    return [address for address in range(document["size"]) if address not in values]
+
+
 def checksum_problems(document, values):
-    """按数据块自己声明的规则校验，返回问题列表。"""
+    """按数据块自己声明的规则校验，返回问题列表。
+
+    失败信息必须带地址：只说「CC_DMI 不符」，使用者还得自己回去数
+    是哪两处字节对不上。
+    """
     problems = []
     for rule in document.get("checksums", []):
         compute = check_checksums.ALGORITHMS.get(rule["algorithm"])
+        target = rule["target"]
         if compute is None:
-            problems.append("规则 %r 的算法 %r 未知" % (rule["id"], rule["algorithm"]))
+            problems.append(
+                "规则 %r（地址 %d / 0x%02X）的算法 %r 未知"
+                % (rule["id"], target, target, rule["algorithm"])
+            )
             continue
         span = range(rule["start"], rule["end"] + 1)
-        if any(address not in values for address in span):
-            problems.append("转储缺字节，无法校验 %s" % (rule["name"]["zh"],))
+        absent = [address for address in span if address not in values]
+        if absent:
+            problems.append(
+                "%s（地址 %d / 0x%02X）无法校验，转储缺字节 %s"
+                % (
+                    rule["name"]["zh"],
+                    target,
+                    target,
+                    "、".join("0x%02X" % (address,) for address in absent),
+                )
+            )
             continue
         expected = compute([values[address] for address in span])
-        actual = values.get(rule["target"])
+        actual = values.get(target)
         if expected != actual:
             problems.append(
-                "%s 不符：期望 %d，转储中为 %r"
-                % (rule["name"]["zh"], expected, actual)
+                "%s（地址 %d / 0x%02X）不符：期望 %d，转储中为 %r"
+                % (rule["name"]["zh"], target, target, expected, actual)
             )
     return problems
 
@@ -130,6 +156,17 @@ def decode(data_dir, dump_path):
     revision = dump.get("revision", "12.4")
     block = dump.get("block", "a0")
     document = check_checksums.find_block(data_dir, spec, revision, block)
+    absent = missing_addresses(document, values)
+    if absent:
+        fail(
+            "转储缺 %d 个字节（%s…），无法换算"
+            % (
+                len(absent),
+                "、".join(
+                    "%d / 0x%02X" % (address, address) for address in absent[:8]
+                ),
+            )
+        )
     problems = checksum_problems(document, values)
     label = dump.get("label") or Path(dump_path).name
     return {

@@ -386,31 +386,8 @@ class Page(SitePage):
             bilingual(*copy.pair("byte.offset_value")),
         )
 
-    # 规范 9.3 给的量程；只用来写「量程 …」那句话，不参与换算。
-    ENCODING_RANGE = {
-        "temperature": ("−128 至 +128 °C", "-128 to +128 °C"),
-        "voltage": ("0 至 6.55 V", "0 to 6.55 V"),
-        "bias-current": ("0 至 131 mA", "0 to 131 mA"),
-        "tx-power": ("0 至 6.5 mW", "0 to 6.5 mW"),
-        "rx-power": ("0 至 6.5 mW", "0 to 6.5 mW"),
-    }
-    # LSB 按规范正文的写法；µW 不预先折成 mW。英文沿用数据里的 ASCII 写法
-    # （uW），与既有字段说明保持一致。
-    ENCODING_LSB = {
-        "temperature": ("1/256 °C", "1/256 °C"),
-        "voltage": ("100 µV", "100 uV"),
-        "bias-current": ("2 µA", "2 uA"),
-        "tx-power": ("0.1 µW", "0.1 uW"),
-        "rx-power": ("0.1 µW", "0.1 uW"),
-    }
-    ENCODING_UNIT = {
-        "celsius": "°C",
-        "volt": "V",
-        "milliampere": "mA",
-        "milliwatt": "mW",
-    }
-    # 示例用的读数：温度那一对（6400 -> 25.000 °C）直接来自表 9-2，
-    # 其余四个取各自量程中点附近的整数。换算值一律现算，不手抄。
+    # 页面上的示例读数：温度那一对（6400 -> 25.000 °C）直接来自表 9-2，
+    # 其余四个取各自量程中点附近的整数；换算值现算，不手抄。
     ENCODING_EXAMPLE_RAW = {
         "temperature": 6400,
         "voltage": 34272,
@@ -431,7 +408,6 @@ class Page(SitePage):
             return ""
         quantity = encoding["quantity"]
         divisor = encoding["divisor"]
-        unit = self.ENCODING_UNIT.get(encoding["unit"], encoding["unit"])
 
         def plain_pair(key, **values):
             return tuple(plain(text) for text in self.copy.with_values(**values).pair(key))
@@ -449,16 +425,16 @@ class Page(SitePage):
         def dd(pair):
             return "<dd>%s</dd>" % (bilingual(*pair),)
 
-        range_zh, range_en = self.ENCODING_RANGE.get(quantity, ("", ""))
-        lsb_zh, lsb_en = self.ENCODING_LSB.get(quantity, (str(divisor), str(divisor)))
+        range_zh, range_en = split_pair(
+            "encoding.range.%s" % (quantity,), {}, {}
+        )
+        lsb_zh, lsb_en = split_pair("encoding.lsb.%s" % (quantity,), {}, {})
+        unit = plain_pair("encoding.unit.%s" % (encoding["unit"],))
+
         format_key = "encoding.format_%s" % (encoding["raw"],)
         rows = [
             dt("encoding.raw"),
-            dd(
-                split_pair(
-                    format_key, {"lsb": lsb_zh}, {"lsb": lsb_en}
-                )
-            ),
+            dd(split_pair(format_key, {"lsb": lsb_zh}, {"lsb": lsb_en})),
             dt("encoding.value"),
         ]
         if quantity == "rx-power":
@@ -494,23 +470,38 @@ class Page(SitePage):
                 in_dbm = units.dbm(value)
                 rows.append(
                     dd(
-                        plain_pair(
+                        split_pair(
                             "encoding.example_value_dbm",
-                            raw=raw_example,
-                            value=units.format_value(value),
-                            unit=unit,
-                            dbm="—" if in_dbm is None else "%.2f" % (in_dbm,),
+                            {
+                                "raw": raw_example,
+                                "value": units.format_value(value),
+                                "unit": unit[0],
+                                "dbm": "—" if in_dbm is None else "%.2f" % (in_dbm,),
+                            },
+                            {
+                                "raw": raw_example,
+                                "value": units.format_value(value),
+                                "unit": unit[1],
+                                "dbm": "—" if in_dbm is None else "%.2f" % (in_dbm,),
+                            },
                         )
                     )
                 )
             else:
                 rows.append(
                     dd(
-                        plain_pair(
+                        split_pair(
                             "encoding.example_value",
-                            raw=raw_example,
-                            value=units.format_value(value),
-                            unit=unit,
+                            {
+                                "raw": raw_example,
+                                "value": units.format_value(value),
+                                "unit": unit[0],
+                            },
+                            {
+                                "raw": raw_example,
+                                "value": units.format_value(value),
+                                "unit": unit[1],
+                            },
                         )
                     )
                 )

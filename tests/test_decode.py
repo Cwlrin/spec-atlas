@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from support import run  # noqa: E402
 
 import decode  # noqa: E402
+import units as units_module  # noqa: E402
 
 DUMPS = ROOT / "tests" / "fixtures" / "dumps"
 FINISAR = DUMPS / "a2-finisar-ftlf8524p2bnv.json"
@@ -152,26 +153,59 @@ class SpecificationVectorTest(unittest.TestCase):
         # 写作 0.004），所以断言也按表给的精度比较，不去追表外的位数。
         for raw, expected in self.TEMPERATURE:
             with self.subTest(raw=hex(raw)):
-                self.assertEqual(round(decode.scale(raw, "signed", 256), 3), expected)
+                self.assertEqual(round(decode.units.scaled(raw, "signed", 256), 3), expected)
 
     def test_tec_current_vectors(self):
         for raw, expected in self.TEC:
             with self.subTest(raw=hex(raw)):
                 self.assertAlmostEqual(
-                    decode.scale(raw, "signed", 10), expected, places=6
+                    decode.units.scaled(raw, "signed", 10), expected, places=6
                 )
 
     def test_optical_power_saturates_at_both_ends(self):
         """光功率是无符号的，两端都不能溢出成负数。"""
-        self.assertAlmostEqual(decode.scale(0x0000, "unsigned", 10000), 0.0)
-        self.assertAlmostEqual(decode.scale(0xFFFF, "unsigned", 10000), 6.5535, places=6)
+        self.assertAlmostEqual(decode.units.scaled(0x0000, "unsigned", 10000), 0.0)
+        self.assertAlmostEqual(decode.units.scaled(0xFFFF, "unsigned", 10000), 6.5535, places=6)
         self.assertAlmostEqual(
-            decode.scale(0x0001, "unsigned", 10000), 0.0001, places=6
+            decode.units.scaled(0x0001, "unsigned", 10000), 0.0001, places=6
         )
 
     def test_voltage_and_bias_full_scale(self):
-        self.assertAlmostEqual(decode.scale(0xFFFF, "unsigned", 10000), 6.5535)
-        self.assertAlmostEqual(decode.scale(0xFFFF, "unsigned", 500), 131.07, places=6)
+        self.assertAlmostEqual(decode.units.scaled(0xFFFF, "unsigned", 10000), 6.5535)
+        self.assertAlmostEqual(decode.units.scaled(0xFFFF, "unsigned", 500), 131.07, places=6)
+
+
+class MalformedDumpTest(unittest.TestCase):
+    """转储不完整时要给出说得清的错，而不是一段 traceback。"""
+
+    def test_truncated_dump_fails_without_a_traceback(self):
+        document = json.loads(FINISAR.read_text(encoding="utf-8"))
+        del document["bytes"]["97"]  # 温度的低字节
+        truncated = ROOT / ".tmp-decode-truncated.json"
+        truncated.write_text(json.dumps(document), encoding="utf-8")
+        try:
+            result = run("tools/decode.py", "--dump", truncated)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertIn("97", result.stderr + result.stdout)
+            self.assertIn("0x61", result.stderr + result.stdout)
+        finally:
+            truncated.unlink()
+
+    def test_broken_checksum_reports_the_address(self):
+        """校验和不符时要说清是哪条规则、哪个地址，而不是只说「不符」。"""
+        document = json.loads(FINISAR.read_text(encoding="utf-8"))
+        document["bytes"]["95"] = 0x00  # CC_DMI 被改坏
+        broken = ROOT / ".tmp-decode-broken.json"
+        broken.write_text(json.dumps(document), encoding="utf-8")
+        try:
+            result = run("tools/decode.py", "--dump", broken)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("95", result.stdout + result.stderr)
+            self.assertIn("0x5F", result.stdout + result.stderr)
+            self.assertIn("CC_DMI", result.stdout + result.stderr)
+        finally:
+            broken.unlink()
 
 
 class CalibrationConstantTest(unittest.TestCase):
@@ -250,7 +284,8 @@ class ExternalCalibrationTest(unittest.TestCase):
     def test_external_fixture_is_marked_synthetic(self):
         document = json.loads(EXTERNAL.read_text(encoding="utf-8"))
         self.assertTrue(document.get("synthetic"))
-        self.assertIn("synthetic", "synthetic")
+        # 合成数据必须自己说清哪部分是编的，读的人才知道该信到什么程度。
+        self.assertIn("56-91", document["note"])
 
     def test_each_quantity_uses_its_own_slope_and_offset(self):
         values = decoded(EXTERNAL)
@@ -268,10 +303,10 @@ class ExternalCalibrationTest(unittest.TestCase):
     def test_calibration_is_not_skipped_for_extremes(self):
         """斜率不为 1 时，负温度仍然按补码先取符号再乘，顺序错了会翻符号。"""
         self.assertAlmostEqual(
-            (1.03125 * decode.signed(0xE700) + 100) / 256, -25.390625, places=6
+            (1.03125 * units_module.signed(0xE700) + 100) / 256, -25.390625, places=6
         )
         # 0xE700 是 −6400 / 256 = −25 °C；若先当无符号再除，会得到 +101.246。
-        self.assertAlmostEqual(decode.signed(0xE700) / 256.0, -25.0, places=6)
+        self.assertAlmostEqual(units_module.signed(0xE700) / 256.0, -25.0, places=6)
 
 
 if __name__ == "__main__":
