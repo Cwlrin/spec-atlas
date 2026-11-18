@@ -394,13 +394,14 @@ class Page(SitePage):
         "tx-power": ("0 至 6.5 mW", "0 to 6.5 mW"),
         "rx-power": ("0 至 6.5 mW", "0 to 6.5 mW"),
     }
-    # LSB 按规范正文的写法；µW 不预先折成 mW。
+    # LSB 按规范正文的写法；µW 不预先折成 mW。英文沿用数据里的 ASCII 写法
+    # （uW），与既有字段说明保持一致。
     ENCODING_LSB = {
-        "temperature": "1/256 °C",
-        "voltage": "100 µV",
-        "bias-current": "2 µA",
-        "tx-power": "0.1 µW",
-        "rx-power": "0.1 µW",
+        "temperature": ("1/256 °C", "1/256 °C"),
+        "voltage": ("100 µV", "100 uV"),
+        "bias-current": ("2 µA", "2 uA"),
+        "tx-power": ("0.1 µW", "0.1 uW"),
+        "rx-power": ("0.1 µW", "0.1 uW"),
     }
     ENCODING_UNIT = {
         "celsius": "°C",
@@ -449,9 +450,15 @@ class Page(SitePage):
             return "<dd>%s</dd>" % (bilingual(*pair),)
 
         range_zh, range_en = self.ENCODING_RANGE.get(quantity, ("", ""))
+        lsb_zh, lsb_en = self.ENCODING_LSB.get(quantity, (str(divisor), str(divisor)))
+        format_key = "encoding.format_%s" % (encoding["raw"],)
         rows = [
             dt("encoding.raw"),
-            dd(plain_pair("encoding.format_%s" % (encoding["raw"],), lsb=self.ENCODING_LSB.get(quantity, divisor))),
+            dd(
+                split_pair(
+                    format_key, {"lsb": lsb_zh}, {"lsb": lsb_en}
+                )
+            ),
             dt("encoding.value"),
         ]
         if quantity == "rx-power":
