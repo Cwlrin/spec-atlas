@@ -1,11 +1,75 @@
+/* 皮肤 = 一组 token。换肤只换这里的取值，不动任何结构（#10 验收第一条）。
+
+   形状（尺寸、间距、布局）不随皮肤变；只有颜色、字体、圆角、投影随皮肤变。
+   三套备选皮肤用 data-skin 属性覆盖同一批 token，选择器只碰 :root 那一层，
+   因此结构必然一致。
+
+   怎么启用备选皮肤：给根元素加属性即可，站点不加载脚本、不重建页面——
+     模板根元素 <html ... data-skin="j">             J 水彩静蓝
+     <html ... data-skin="b">                        B 软糖卡片
+     <html ... data-skin="m">                        M 初音未来
+   不写 data-skin 就是默认皮肤 E「极简萌」。三块留着，是因为它们本身就是
+   「换肤不改结构」的活证据：删了只剩一句自述，没有可执行的反例。
+
+   只有结构真正消费的 token 才定义在这里：没人读的变量和写死的颜色一样，
+   都是下一个改皮肤的人要先读一遍才知道能不能动的重量。 */
 :root {
-  --ink: #1c2430;
-  --muted: #5b6675;
-  --line: #dfe4ea;
-  --accent: #1f6feb;
-  --bg: #ffffff;
-  --bg-muted: #f6f8fa;
+  /* 默认皮肤：E「极简萌」。中性底 + 一点蓝，和这套寄存器数据的阅读节奏最合。
+     对比度（WCAG AA 要求 4.5:1）：正文 --ink 对 --bg 14.98:1；次要文字 --muted
+     对 --bg 5.83:1；链接 --accent 对 --bg 5.04:1、对 --bg-muted（页眉页脚与
+     卡片底）4.77:1。 */
+  --ink: #22252b;
+  --muted: #5b6472;
+  --line: #e7eaf0;
+  --accent: #4a63d8;
+  --bg: #fcfcfd;
+  --bg-muted: #f4f6fa;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 2px rgb(34 37 43 / 5%), 0 8px 24px -16px rgb(34 37 43 / 25%);
+  --font-body: "Noto Sans SC", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   color-scheme: light;
+}
+
+/* B 软糖卡片：粉调、大圆角。字体栈以圆体 Baloo 2 打头——站点不外链字体，
+   本机没装就回落到 Noto Sans SC，所以这条是会随环境变化的偏好，不是承诺。 */
+[data-skin="b"] {
+  --ink: #4a4453;
+  --muted: #6b6474;
+  --line: #efc9d8;
+  --accent: #b23c6e;
+  --bg: #fffafc;
+  --bg-muted: #fff0f6;
+  --radius: 26px;
+  --radius-sm: 18px;
+  --shadow: 0 2px 4px rgb(178 60 110 / 8%), 0 12px 28px -18px rgb(178 60 110 / 45%);
+  --font-body: "Baloo 2", "Noto Sans SC", system-ui, sans-serif;
+}
+
+/* J 水彩静蓝：蓝灰、衬线字。中文回落到系统衬线（宋体系），西文落到 Georgia。 */
+[data-skin="j"] {
+  --ink: #2c3a45;
+  --muted: #52646f;
+  --line: #d6e3ee;
+  --accent: #3c6b86;
+  --bg: #f7fafc;
+  --bg-muted: #edf3f8;
+  --radius: 10px;
+  --radius-sm: 8px;
+  --font-body: "Noto Serif SC", Georgia, serif;
+}
+
+/* M 初音未来：青绿高光。 */
+[data-skin="m"] {
+  --ink: #0e2a2a;
+  --muted: #4a6d6d;
+  --line: #cfeae7;
+  --accent: #14736e;
+  --bg: #f8fefd;
+  --bg-muted: #eefbfa;
+  --radius: 8px;
+  --radius-sm: 6px;
 }
 
 * { box-sizing: border-box; }
@@ -14,7 +78,7 @@ body {
   margin: 0;
   color: var(--ink);
   background: var(--bg);
-  font: 16px/1.6 -apple-system, "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font: 16px/1.6 var(--font-body);
 }
 
 .site-header,
@@ -43,7 +107,7 @@ body {
 .crumbs a:hover { text-decoration: underline; }
 
 /* 语言切换：两个按钮，状态由 aria-pressed 与 <html data-lang> 表达。 */
-.lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
 .lang-switch button {
   padding: 0.25rem 0.7rem;
   border: 0;
@@ -54,7 +118,7 @@ body {
   cursor: pointer;
 }
 .lang-switch button + button { border-left: 1px solid var(--line); }
-.lang-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.lang-switch button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* 两版文案同时存在，由根元素的状态决定显示哪一版；切换不重建页面。 */
@@ -76,13 +140,16 @@ h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 0.5rem; }
   padding: 1rem;
   background: var(--bg-muted);
   border: 1px solid var(--line);
-  border-radius: 6px;
+  /* 字段卡片是每页最显眼的实体：大圆角与投影都从皮肤 token 取，
+     换肤时它跟着变，里面的排版不动。 */
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 
 .field-meta dt { color: var(--muted); }
 .field-meta dd { margin: 0; }
 
-code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+code { font-family: var(--font-mono); }
 
 .lede { color: var(--muted); }
 
@@ -111,7 +178,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
 /* 字段内地址：16 个链接跟着字段名后面流排，用尽同一行的余量再折行；
    设成块级会把名字那一行的余量白白浪费掉，长字段平白多出一行。 */
 .byte-index .offsets {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.76rem;
   line-height: 1.5;
   color: var(--muted);
@@ -134,7 +201,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
   padding: 0.6rem 0.8rem;
   background: var(--bg-muted);
   border-left: 3px solid var(--line);
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 .bits,
@@ -158,7 +225,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
 .table-registry td:first-child,
 .table-registry th:first-child {
   width: 4rem;
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-family: var(--font-mono);
   white-space: nowrap;
 }
 .table-registry td:nth-child(2),
@@ -186,7 +253,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
   padding: 0.5rem 0.8rem;
   font: inherit;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
 }
@@ -201,7 +268,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
 #search-results li a { text-decoration: none; }
 #search-results li a:hover { text-decoration: underline; }
 #search-results .search-address {
-  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-family: var(--font-mono);
   color: var(--muted);
   white-space: nowrap;
 }
@@ -224,6 +291,10 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
 .table-detail td:first-child,
 .table-detail td:nth-child(2) { white-space: nowrap; }
 .table-detail td:nth-child(2) { width: 1%; }
+/* 宽表允许横滚，但滚动的必须是这张表，而不是整页（#10 验收：不出现整页
+   横向溢出）。.table-section 在桌面上已经是横向滚动容器（见上），这里让表格
+   自身撑到 36rem——比它窄时表格滚，比它宽时表格铺满；窄屏再把这条收回 0。 */
+.table-section > .table-detail { min-width: 36rem; }
 
 .table-note,
 .table-footnotes { color: var(--muted); margin-top: 1.5rem; }
@@ -235,7 +306,7 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
 .byte-tables h2 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
 .table-inline {
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   margin-top: 0.5rem;
   background: var(--bg);
 }
@@ -244,9 +315,9 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
   cursor: pointer;
   color: var(--accent);
   background: var(--bg-muted);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
-.table-inline[open] > summary { border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; }
+.table-inline[open] > summary { border-bottom: 1px solid var(--line); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
 .table-inline > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .table-inline .table-section { margin: 0; padding: 0 0.7rem 0.5rem; }
 
@@ -256,9 +327,9 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
   padding: 0.5rem 0.7rem;
   background: var(--bg-muted);
   border-left: 3px solid var(--line);
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
-.table-pending > .i18n { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+.table-pending > .i18n { font-family: var(--font-mono); }
 .table-pending-hint,
 .table-pending-reason { margin: 0.35rem 0 0; color: var(--muted); }
 .table-pending-reason { color: var(--ink); }
@@ -273,6 +344,23 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
   .field-meta dt { margin-top: 0.6rem; }
   .byte-index th:nth-child(3),
   .byte-index td:nth-child(3) { display: none; }
+  /* 表格清单在窄屏藏掉「章节」：表号、标题、状态才是查表时要的；章节号
+     在桌面上扫一眼就够，在窄屏占着位置会把标题挤成一条竖着的字。 */
+  .table-registry th:nth-child(2),
+  .table-registry td:nth-child(2) { display: none; }
+  .table-registry th:nth-child(3),
+  .table-registry td:nth-child(3) { width: 50%; }
+  .table-registry th:nth-child(4),
+  .table-registry td:nth-child(4) { width: 4.5rem; }
+
+  /* 表页在窄屏不横滚：横滚会把文字从中间截断、又没有提示能滚，读者只会
+     以为内容丢了。让取值与说明各自折行，整表就回到屏宽之内。 */
+  .table-section > .table-detail { min-width: 0; }
+  .table-detail th,
+  .table-detail td:first-child,
+  .table-detail td:nth-child(2) { white-space: normal; }
+  .table-detail td:nth-child(2) { width: auto; }
+
   /* 第三列隐藏后它那一格没有宽度可用，fixed 布局会把余量塞给没声明宽度的列；
      地址列只有 5 个字符，让名称列吃下这段余量，别把地址列撑到半屏。 */
   .byte-index th:nth-child(2),
