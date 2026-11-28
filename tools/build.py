@@ -25,6 +25,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import units  # noqa: E402  同目录脚本，按路径导入
 import validate as schema_check  # noqa: E402  同目录脚本，按路径导入
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -612,6 +613,134 @@ class Page(SitePage):
             bilingual(*copy.pair("byte.offset_value")),
         )
 
+    # 页面上的示例读数：温度那一对（6400 -> 25.000 °C）直接来自表 9-2，
+    # 其余四个取各自量程中点附近的整数；换算值现算，不手抄。
+    ENCODING_EXAMPLE_RAW = {
+        "temperature": 6400,
+        "voltage": 34272,
+        "bias-current": 4344,
+        "tx-power": 10000,
+        "rx-power": 10000,
+    }
+
+    def encoding_html(self, byte, address):
+        """「这个数怎么读」：位数与符号、LSB、换算公式、示例与 dBm 表示。
+
+        换算区块只挂在字段首地址上——多字节字段的每个地址各挂一遍同样的公式
+        没有信息量，反而把「这里是一个数」拆散。占位符只填纯文本：这里填的是
+        文案里的字，不能是已经成形的双语节点。
+        """
+        encoding = byte.get("encoding")
+        if not encoding or address != byte["address"]:
+            return ""
+        quantity = encoding["quantity"]
+        divisor = encoding["divisor"]
+
+        def plain_pair(key, **values):
+            return tuple(plain(text) for text in self.copy.with_values(**values).pair(key))
+
+        def split_pair(key, zh_values, en_values):
+            """同一句文案，中英两版各填自己的占位符——量程本来就是两种写法。"""
+            return (
+                plain_pair(key, **zh_values)[0],
+                plain_pair(key, **en_values)[1],
+            )
+
+        def dt(key, **values):
+            return "<dt>%s</dt>" % (bilingual(*plain_pair(key, **values)),)
+
+        def dd(pair):
+            return "<dd>%s</dd>" % (bilingual(*pair),)
+
+        range_zh, range_en = split_pair(
+            "encoding.range.%s" % (quantity,), {}, {}
+        )
+        lsb_zh, lsb_en = split_pair("encoding.lsb.%s" % (quantity,), {}, {})
+        unit = plain_pair("encoding.unit.%s" % (encoding["unit"],))
+
+        format_key = "encoding.format_%s" % (encoding["raw"],)
+        rows = [
+            dt("encoding.raw"),
+            dd(split_pair(format_key, {"lsb": lsb_zh}, {"lsb": lsb_en})),
+            dt("encoding.value"),
+        ]
+        if quantity == "rx-power":
+            rows.append(
+                dd(
+                    split_pair(
+                        "encoding.scale_polynomial",
+                        {"range": range_zh},
+                        {"range": range_en},
+                    )
+                )
+            )
+        else:
+            rows.append(
+                dd(
+                    split_pair(
+                        "encoding.scale_internal",
+                        {"divisor": divisor, "range": range_zh},
+                        {"divisor": divisor, "range": range_en},
+                    )
+                )
+            )
+            rows.append(dd(plain_pair("encoding.scale_external", divisor=divisor)))
+
+        rows.append(dd(plain_pair("encoding.calibration_mode")))
+
+        if encoding.get("dbm"):
+            rows.append(dt("encoding.dbm_label"))
+            rows.append(dd(plain_pair("encoding.dbm")))
+
+        raw_example = self.ENCODING_EXAMPLE_RAW.get(quantity)
+        if raw_example is not None:
+            value = units.scaled(raw_example, encoding["raw"], divisor)
+            if encoding.get("dbm"):
+                in_dbm = units.dbm(value)
+                rows.append(
+                    dd(
+                        split_pair(
+                            "encoding.example_value_dbm",
+                            {
+                                "raw": raw_example,
+                                "value": units.format_value(value),
+                                "unit": unit[0],
+                                "dbm": "—" if in_dbm is None else "%.2f" % (in_dbm,),
+                            },
+                            {
+                                "raw": raw_example,
+                                "value": units.format_value(value),
+                                "unit": unit[1],
+                                "dbm": "—" if in_dbm is None else "%.2f" % (in_dbm,),
+                            },
+                        )
+                    )
+                )
+            else:
+                rows.append(
+                    dd(
+                        split_pair(
+                            "encoding.example_value",
+                            {
+                                "raw": raw_example,
+                                "value": units.format_value(value),
+                                "unit": unit[0],
+                            },
+                            {
+                                "raw": raw_example,
+                                "value": units.format_value(value),
+                                "unit": unit[1],
+                            },
+                        )
+                    )
+                )
+
+        return '<section class="encoding"><h2>%s</h2><dl>%s</dl></section>' % (
+            bilingual(*plain_pair("encoding.title")),
+            "".join(rows),
+        )
+
+
     def reserved_html(self, byte):
         if not byte.get("reserved"):
             return ""
@@ -755,6 +884,7 @@ class Page(SitePage):
                 section=self.section_html(address),
                 field=self.field_html(byte),
                 offset=self.offset_html(byte, offset),
+                encoding=self.encoding_html(byte, address),
                 reserved=self.reserved_html(byte),
                 bits=self.bits_html(byte),
                 checksum=self.checksum_html(byte, address),

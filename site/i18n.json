@@ -351,6 +351,114 @@
     "zh": "表 {number}",
     "en": "Table {number}"
   },
+  "encoding.title": {
+    "zh": "换算",
+    "en": "Conversion"
+  },
+  "encoding.value": {
+    "zh": "换算值",
+    "en": "Converted value"
+  },
+  "encoding.raw": {
+    "zh": "原始 16 位读数",
+    "en": "Raw 16-bit reading"
+  },
+  "encoding.format_signed": {
+    "zh": "16 位有符号二进制补码，最低有效位 {lsb}；负温度按补码解释为负值。",
+    "en": "Signed 16-bit two's complement, LSB {lsb}; negative temperatures come out negative."
+  },
+  "encoding.format_unsigned": {
+    "zh": "16 位无符号整数，最低有效位 {lsb}。",
+    "en": "Unsigned 16-bit integer, LSB {lsb}."
+  },
+  "encoding.scale_internal": {
+    "zh": "内部校准器件：换算值 = 读数 ÷ {divisor}，量程 {range}。",
+    "en": "Internal calibration: value = reading ÷ {divisor}, spanning {range}."
+  },
+  "encoding.scale_external": {
+    "zh": "外部校准器件：换算值 = (斜率 × 读数 + 偏移) ÷ {divisor}。斜率是 8.8 定点、偏移是 16 位有符号数，两者都位于 A2h 字节 56–91（表 9-6），取自模块本身；只做除法会算错。",
+    "en": "External calibration instead uses value = (slope × reading + offset) ÷ {divisor}. The slope is 8.8 fixed point and the offset is signed 16-bit; both sit at A2h bytes 56–91 (Table 9-6) and come from the module itself, so plain division would be wrong."
+  },
+  "encoding.scale_polynomial": {
+    "zh": "接收光功率是 4 次多项式：Rx_PWR = Rx_PWR(4)×N⁴ + Rx_PWR(3)×N³ + … + Rx_PWR(0)，系数为 IEEE-754 单精度浮点（表 9-9），在 A2h 字节 56–75；量程 {range}。",
+    "en": "Received power is a quartic polynomial: Rx_PWR = Rx_PWR(4)×N⁴ + Rx_PWR(3)×N³ + … + Rx_PWR(0), with IEEE-754 single-precision coefficients (Table 9-9) at A2h bytes 56–75; range {range}."
+  },
+  "encoding.range.temperature": {
+    "zh": "−128 至 +128 °C",
+    "en": "-128 to +128 °C"
+  },
+  "encoding.range.voltage": {
+    "zh": "0 至 6.55 V",
+    "en": "0 to 6.55 V"
+  },
+  "encoding.range.bias-current": {
+    "zh": "0 至 131 mA",
+    "en": "0 to 131 mA"
+  },
+  "encoding.range.tx-power": {
+    "zh": "0 至 6.5 mW",
+    "en": "0 to 6.5 mW"
+  },
+  "encoding.range.rx-power": {
+    "zh": "0 至 6.5 mW",
+    "en": "0 to 6.5 mW"
+  },
+  "encoding.lsb.temperature": {
+    "zh": "1/256 °C",
+    "en": "1/256 °C"
+  },
+  "encoding.lsb.voltage": {
+    "zh": "100 µV",
+    "en": "100 uV"
+  },
+  "encoding.lsb.bias-current": {
+    "zh": "2 µA",
+    "en": "2 uA"
+  },
+  "encoding.lsb.tx-power": {
+    "zh": "0.1 µW",
+    "en": "0.1 uW"
+  },
+  "encoding.lsb.rx-power": {
+    "zh": "0.1 µW",
+    "en": "0.1 uW"
+  },
+  "encoding.unit.celsius": {
+    "zh": "°C",
+    "en": "°C"
+  },
+  "encoding.unit.volt": {
+    "zh": "V",
+    "en": "V"
+  },
+  "encoding.unit.milliampere": {
+    "zh": "mA",
+    "en": "mA"
+  },
+  "encoding.unit.milliwatt": {
+    "zh": "mW",
+    "en": "mW"
+  },
+  "encoding.calibration_mode": {
+    "zh": "该用哪一条，看模块自己的 A0h 字节 92 比特 4：置 0 是内部校准，置 1 是外部校准。本页给出的示例是内部校准的结果。",
+    "en": "Which one applies is set by the module itself: bit 4 of A0h byte 92 is 0 for internal calibration and 1 for external calibration. The example on this page is the internal-calibration result."
+  },
+  "encoding.example_value": {
+    "zh": "例：读数 {raw} 换算为 {value} {unit}。",
+    "en": "Example: a reading of {raw} converts to {value} {unit}."
+  },
+  "encoding.example_value_dbm": {
+    "zh": "例：读数 {raw} 换算为 {value} {unit}，即 {dbm} dBm。",
+    "en": "Example: a reading of {raw} converts to {value} {unit}, i.e. {dbm} dBm."
+  },
+  "encoding.dbm_label": {
+    "zh": "dBm 表示",
+    "en": "In dBm"
+  },
+  "encoding.dbm": {
+    "zh": "dBm：按 10 × log₁₀(毫瓦) 折算；0 毫瓦没有对数值，此时不给出 dBm。",
+    "en": "dBm: 10 × log₁₀(milliwatts); 0 mW has no logarithm, and no dBm is shown then."
+  },
   "tables.col.reason": {
     "zh": "未收录原因",
     "en": "Why it is not collected"
