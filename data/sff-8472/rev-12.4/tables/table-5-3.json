@@ -1,0 +1,1213 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "5-3",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "where": {
+    "zh": "地址 A0h，字节 3 至 10、36 与 62",
+    "en": "Address A0h, bytes 3-10, 36 and 62"
+  },
+  "footnotes": [
+    {
+      "zh": "比特 7 为最高位，在每个字节中首先传输。",
+      "en": "Bit 7 is the high order bit and is transmitted first in each byte."
+    },
+    {
+      "zh": "SONET 合规代码需要结合表 5-4 中的距离指示比特 3 和 4，才能完整指明收发器能力。",
+      "en": "SONET compliance codes require reach specifier bits 3 and 4 in Table 5-4 to completely specify transceiver capabilities."
+    },
+    {
+      "zh": "以太网 LX、PX 和 BX 合规代码需要配合标称信号速率（字节 12）、单模及两类多模光纤的链路长度（字节 14-17）以及激光波长（字节 60 和 61）——均按表 4-1 规定——才能完整指明收发器能力。这些参数取值示例见表 4-3 和表 5-6。",
+      "en": "Ethernet LX, PX and BX compliance codes require the use of the Signaling Rate, Nominal value (byte 12), link length values for single-mode and two types of multimode fiber (Bytes 14-17) and wavelength value for the laser (Bytes 60 and 61) as specified in Table 4-1 to completely specify transceiver capabilities. See Table 4-3 and Table 5-6 for examples of setting values for these parameters."
+    },
+    {
+      "zh": "开放式光纤控制（Open Fiber Control，OFC）是一种遗留的护眼安全电气互锁系统，实现在千兆链路模块（GLM）类收发器器件上，一般认为与 SFP 收发器无关。",
+      "en": "Open Fiber Control (OFC) is a legacy eye safety electrical interlock system implemented on Gigabit Link Module (GLM) type transceiver devices and is not considered relevant to SFP transceivers."
+    },
+    {
+      "zh": "激光器类型“LL”（long length，长距离）通常对应 1550 nm、窄光谱宽度的激光器，可实现极长链路距离。",
+      "en": "Laser type \"LL\" (long length) is usually associated with 1550 nm, narrow spectral width lasers capable of very long link lengths."
+    },
+    {
+      "zh": "激光器类型“LC”（low cost，低成本）通常对应 1310 nm 激光器，可实现中长链路距离。",
+      "en": "Laser type \"LC\" (low cost) is usually associated with 1310 nm lasers capable of medium to long link lengths."
+    },
+    {
+      "zh": "SN 与 SA 两类互斥，二者均不带 OFC。按 FC-PI-4，SN 具有限幅（limiting）接收输出，SA 具有线性（linear）接收输出。",
+      "en": "Classes SN and SA are mutually exclusive. Both are without OFC. SN has a limiting Rx output, SA has a linear Rx output, per FC-PI-4."
+    },
+    {
+      "zh": "关于应用铜缆标准规范的详细定义，请参见字节 60 和 61。",
+      "en": "See bytes 60 and 61 for detailed definition of the application copper standard compliance."
+    }
+  ],
+  "columns": [
+    {
+      "zh": "A0h 字节",
+      "en": "A0h"
+    },
+    {
+      "zh": "比特",
+      "en": "Bit"
+    },
+    {
+      "zh": "说明",
+      "en": "Description"
+    }
+  ],
+  "sections": [
+    {
+      "heading": {
+        "zh": "扩展规范合规代码",
+        "en": "Extended Specification Compliance Codes"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "36",
+              "en": "36"
+            },
+            {
+              "zh": "7-0",
+              "en": "7-0"
+            },
+            {
+              "zh": "见 SFF-8024 表 4-4",
+              "en": "See SFF-8024 Table 4-4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "10G 以太网合规代码",
+        "en": "10G Ethernet Compliance Codes"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "10GBASE-ER",
+              "en": "10GBASE-ER"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "10GBASE-LRM",
+              "en": "10GBASE-LRM"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "10GBASE-LR",
+              "en": "10GBASE-LR"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "10GBASE-SR",
+              "en": "10GBASE-SR"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "InfiniBand 合规代码",
+        "en": "Infiniband Compliance Codes"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "1X SX",
+              "en": "1X SX"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "1X LX",
+              "en": "1X LX"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "1X Copper Active（1X 铜缆有源）",
+              "en": "1X Copper Active"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "1X Copper Passive（1X 铜缆无源）",
+              "en": "1X Copper Passive"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "ESCON 合规代码",
+        "en": "ESCON Compliance Codes"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "ESCON 多模，1310 nm LED",
+              "en": "ESCON MMF, 1310nm LED"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "ESCON 单模，1310 nm 激光器",
+              "en": "ESCON SMF, 1310nm Laser"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "SONET 合规代码",
+        "en": "SONET Compliance Codes"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "OC-192，短距离（short reach）²",
+              "en": "OC-192, short reach 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "SONET 距离指示比特 1",
+              "en": "SONET reach specifier bit 1"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "SONET 距离指示比特 2",
+              "en": "SONET reach specifier bit 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "OC-48，长距离（long reach）²",
+              "en": "OC-48, long reach 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "OC-48，中距离（intermediate reach）²",
+              "en": "OC-48, intermediate reach 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "OC-48，短距离²",
+              "en": "OC-48, short reach 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "OC-12，单模，长距离²",
+              "en": "OC-12, single mode, long reach 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "OC-12，单模，中距离²",
+              "en": "OC-12, single mode, inter. reach 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "OC-12，短距离²",
+              "en": "OC-12, short reach 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "OC-3，单模，长距离²",
+              "en": "OC-3, single mode, long reach 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "OC-3，单模，中距离²",
+              "en": "OC-3, single mode, inter. reach 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "OC-3，短距离²",
+              "en": "OC-3, short reach 2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "以太网合规代码",
+        "en": "Ethernet Compliance Codes"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "BASE-PX³",
+              "en": "BASE-PX 3"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "BASE-BX10³",
+              "en": "BASE-BX10 3"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "100BASE-FX",
+              "en": "100BASE-FX"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "100BASE-LX/LX10",
+              "en": "100BASE-LX/LX10"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "1000BASE-T",
+              "en": "1000BASE-T"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "1000BASE-CX",
+              "en": "1000BASE-CX"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "1000BASE-LX³",
+              "en": "1000BASE-LX 3"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "1000BASE-SX",
+              "en": "1000BASE-SX"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "光纤通道链路长度",
+        "en": "Fibre Channel Link Length"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "超长距离（very long distance，V）",
+              "en": "very long distance (V)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "短距离（short distance，S）",
+              "en": "short distance (S)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "中距离（intermediate distance，I）",
+              "en": "intermediate distance (I)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "长距离（long distance，L）",
+              "en": "long distance (L)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "中等距离（medium distance，M）",
+              "en": "medium distance (M)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "光纤通道技术",
+        "en": "Fibre Channel Technology"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "短波长激光器，线性接收（SA）⁷",
+              "en": "Shortwave laser, linear Rx (SA) 7"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "长波长激光器（LC）⁶",
+              "en": "Longwave laser (LC) 6"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "机架间电气接口（Electrical inter-enclosure，EL）",
+              "en": "Electrical inter-enclosure (EL)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "8",
+              "en": "8"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "机架内电气接口（Electrical intra-enclosure，EL）",
+              "en": "Electrical intra-enclosure (EL)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "8",
+              "en": "8"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "无 OFC 的短波长激光器（SN）⁷",
+              "en": "Shortwave laser w/o OFC (SN) 7"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "8",
+              "en": "8"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "带 OFC 的短波长激光器（SL）⁴",
+              "en": "Shortwave laser with OFC (SL) 4"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "8",
+              "en": "8"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "长波长激光器（LL）⁵",
+              "en": "Longwave laser (LL) 5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "SFP+ 电缆技术",
+        "en": "SFP+ Cable Technology"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "8",
+              "en": "8"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "有源电缆（Active Cable）⁸",
+              "en": "Active Cable 8"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "8",
+              "en": "8"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "无源电缆（Passive Cable）⁸",
+              "en": "Passive Cable 8"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "8",
+              "en": "8"
+            },
+            {
+              "zh": "1-0",
+              "en": "1-0"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "光纤通道传输介质",
+        "en": "Fibre Channel Transmission Media"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "9",
+              "en": "9"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "双轴对（Twin Axial Pair，TW）",
+              "en": "Twin Axial Pair (TW)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "9",
+              "en": "9"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "双绞线（Twisted Pair，TP）",
+              "en": "Twisted Pair (TP)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "9",
+              "en": "9"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "微型同轴（Miniature Coax，MI）",
+              "en": "Miniature Coax (MI)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "9",
+              "en": "9"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "视频同轴（Video Coax，TV）",
+              "en": "Video Coax (TV)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "9",
+              "en": "9"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "多模 62.5 µm（M6）",
+              "en": "Multimode, 62.5um (M6)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "9",
+              "en": "9"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "多模 50 µm（M5、M5E）",
+              "en": "Multimode, 50um (M5, M5E)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "9",
+              "en": "9"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "9",
+              "en": "9"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "单模（Single Mode，SM）",
+              "en": "Single Mode (SM)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "光纤通道速率",
+        "en": "Fibre Channel Speed"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "10",
+              "en": "10"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "1200 MBytes/s",
+              "en": "1200 MBytes/sec"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "10",
+              "en": "10"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "800 MBytes/s",
+              "en": "800 MBytes/sec"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "10",
+              "en": "10"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "1600 MBytes/s",
+              "en": "1600 MBytes/sec"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "10",
+              "en": "10"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "400 MBytes/s",
+              "en": "400 MBytes/sec"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "10",
+              "en": "10"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "3200 MBytes/s",
+              "en": "3200 MBytes/sec"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "10",
+              "en": "10"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "200 MBytes/s",
+              "en": "200 MBytes/sec"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "10",
+              "en": "10"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "见字节 62“Fibre Channel Speed 2”",
+              "en": "See byte 62 “Fibre Channel Speed 2”"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "10",
+              "en": "10"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "100 MBytes/s",
+              "en": "100 MBytes/sec"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": {
+        "zh": "光纤通道速率 2",
+        "en": "Fibre Channel Speed 2"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "62",
+              "en": "62"
+            },
+            {
+              "zh": "7-1",
+              "en": "7-1"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "62",
+              "en": "62"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "64 GFC",
+              "en": "64 GFC"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

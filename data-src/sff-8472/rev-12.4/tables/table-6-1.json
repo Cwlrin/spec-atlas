@@ -1,0 +1,75 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "6-1",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "columns": [
+    {
+      "zh": "A0h 字节",
+      "en": "A0h"
+    },
+    {
+      "zh": "比特",
+      "en": "Bit"
+    },
+    {
+      "zh": "名称",
+      "en": "Name"
+    },
+    {
+      "zh": "说明",
+      "en": "Description"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "19",
+              "en": "19"
+            },
+            {
+              "zh": "7-6",
+              "en": "7-6"
+            },
+            {
+              "zh": "长度乘数字段（铜缆或有源电缆）",
+              "en": "Length multiplier field (copper or active cable)"
+            },
+            {
+              "zh": "比特 5-0 中数值的乘数：00b——乘数 0.1；01b——乘数 1；10b——乘数 10；11b——乘数 100",
+              "en": "Multiplier for value in bits 5-0. 00b – multiplier of 0.1 01b – multiplier of 1 10b - multiplier of 10 11b – multiplier of 100"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "19",
+              "en": "19"
+            },
+            {
+              "zh": "5-0",
+              "en": "5-0"
+            },
+            {
+              "zh": "基础长度字段（铜缆或有源电缆）",
+              "en": "Base length field (copper or active cable)"
+            },
+            {
+              "zh": "以米为单位的链路长度基值。实际链路长度 = 基值 × 比特 7-6 中的乘数",
+              "en": "Link length base value in meters. To calculate actual link length use multiplier in bits 7-6"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "where": {
+    "zh": "地址 A0h，字节 19",
+    "en": "Address A0h, byte 19"
+  }
+}

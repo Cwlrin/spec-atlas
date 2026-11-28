@@ -1,0 +1,51 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "block": "a0",
+  "size": 2,
+  "handEdited": true,
+  "handEditNote": "测试固定数据：两个字节各自引用不同状态的表，用来断言表引用就地展开与待补标注。",
+  "sections": [
+    {
+      "start": 0,
+      "end": 1,
+      "name": {
+        "zh": "测试分组",
+        "en": "Fixture section"
+      }
+    }
+  ],
+  "bytes": [
+    {
+      "address": 0,
+      "length": 1,
+      "name": {
+        "zh": "标识字节",
+        "en": "Identifier byte"
+      },
+      "description": {
+        "zh": "引用一张已收录表与一张生成表。",
+        "en": "References a collected and a generated table."
+      },
+      "tableRefs": [
+        "5-1",
+        "4-1"
+      ]
+    },
+    {
+      "address": 1,
+      "length": 1,
+      "name": {
+        "zh": "待补引用字节",
+        "en": "Pending-reference byte"
+      },
+      "description": {
+        "zh": "引用一张尚未收录的表。",
+        "en": "References a table that is not collected."
+      },
+      "tableRefs": [
+        "9-9"
+      ]
+    }
+  ]
+}

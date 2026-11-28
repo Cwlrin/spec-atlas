@@ -1,0 +1,75 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "8-4",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "where": {
+    "zh": "地址 A0h，字节 84-91",
+    "en": "Address A0h, bytes 84-91"
+  },
+  "columns": [
+    {
+      "zh": "A0h 字节",
+      "en": "A0h"
+    },
+    {
+      "zh": "说明",
+      "en": "Description"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "84-85",
+              "en": "84-85"
+            },
+            {
+              "zh": "ASCII 码，年份的低两位数字（00 = 2000 年）",
+              "en": "ASCII code, two low order digits of year. (00 = 2000)."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "86-87",
+              "en": "86-87"
+            },
+            {
+              "zh": "ASCII 码，月份数字（01 = 1 月，至 12 = 12 月）",
+              "en": "ASCII code, digits of month (01 = Jan through 12 = Dec)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "88-89",
+              "en": "88-89"
+            },
+            {
+              "zh": "ASCII 码，月内日期（01-31）",
+              "en": "ASCII code, day of month (01-31)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "90-91",
+              "en": "90-91"
+            },
+            {
+              "zh": "ASCII 码，厂商特定批次代码，可为空白",
+              "en": "ASCII code, vendor specific lot code, may be blank"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

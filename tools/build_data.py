@@ -37,6 +37,19 @@ TOP_ORDER = (
     "bytes",
     "tables",
 )
+# 表文件的顶层键顺序。表与寄存器块是两种文档，键不重合的就不该互相继承顺序。
+TABLE_FILE_ORDER = (
+    "spec",
+    "revision",
+    "number",
+    "handEdited",
+    "handEditNote",
+    "note",
+    "where",
+    "footnotes",
+    "columns",
+    "sections",
+)
 # 条目内部键顺序，同样只是为了让产物稳定可 diff。
 BYTE_ORDER = (
     "address",
@@ -50,7 +63,18 @@ BYTE_ORDER = (
     "bits",
 )
 BIT_ORDER = ("bit", "reserved", "name", "description")
-TABLE_ORDER = ("number", "section", "title", "status", "generatedFrom", "note")
+TABLE_ORDER = (
+    "number",
+    "section",
+    "title",
+    "status",
+    "generatedFrom",
+    "pendingReason",
+    "note",
+)
+# 表文件里的一行：kind 与 cells。cells 的数量由 columns 决定，顺序即列顺序。
+ROW_ORDER = ("kind", "cells")
+SECTION_ORDER = ("heading", "rows")
 
 
 def ordered(mapping, order):
@@ -62,8 +86,24 @@ def ordered(mapping, order):
     return result
 
 
+def normalize_table(document):
+    """表文件也是同样两件事：定顺序、不丢字段。"""
+    result = ordered(document, TABLE_FILE_ORDER)
+    if "sections" in result:
+        sections_out = []
+        for section in document["sections"]:
+            entry = ordered(section, SECTION_ORDER)
+            if "rows" in entry:
+                entry["rows"] = [ordered(row, ROW_ORDER) for row in entry["rows"]]
+            sections_out.append(entry)
+        result["sections"] = sections_out
+    return result
+
+
 def normalize(document):
     """把一份数据排成确定的样子；未知字段保留，避免静默丢数据。"""
+    if "columns" in document:
+        return normalize_table(document)
     result = ordered(document, TOP_ORDER)
     if "bytes" in result:
         bytes_out = []
@@ -82,6 +122,26 @@ def render(document):
     return json.dumps(normalize(document), ensure_ascii=False, indent=2) + "\n"
 
 
+# 目录布局只有一处定义：build_data 与 validate 都从这层判断「文件该在哪」。
+TABLE_DIR = "tables"
+
+
+def _well_placed(relative):
+    """<spec>/rev-<x.y>/<文件名>.json，或者 <spec>/rev-<x.y>/tables/table-<表号>.json。
+
+    表之所以多一层，是因为一个修订版有几十张表，平铺会淹没寄存器块。
+    """
+    parts = Path(relative).parts
+    if len(parts) == 3:
+        return True
+    return (
+        len(parts) == 4
+        and parts[2] == TABLE_DIR
+        and parts[3].endswith(".json")
+        and parts[3].startswith("table-")
+    )
+
+
 def plan(source_dir, data_dir):
     """返回 [(源文件, 目标文件, 目标内容)]，按相对路径排序。"""
     source = Path(source_dir)
@@ -90,9 +150,10 @@ def plan(source_dir, data_dir):
     jobs = []
     for path in sorted(source.rglob("*.json")):
         relative = path.relative_to(source)
-        if len(relative.parts) != 3:
+        if not _well_placed(relative):
             raise SystemExit(
-                "数据源位置不对：期望 <spec>/rev-<x.y>/<文件名>.json，实际是 %s"
+                "数据源位置不对：期望 <spec>/rev-<x.y>/<文件名>.json"
+                " 或 <spec>/rev-<x.y>/tables/table-<表号>.json，实际是 %s"
                 % (relative.as_posix(),)
             )
         document = json.loads(path.read_text(encoding="utf-8"))

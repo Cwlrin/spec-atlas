@@ -1,0 +1,135 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "5-2",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "where": {
+    "zh": "地址 A0h，字节 1",
+    "en": "Address A0h, byte 1"
+  },
+  "columns": [
+    {
+      "zh": "A0h 取值",
+      "en": "A0h value"
+    },
+    {
+      "zh": "连接器说明",
+      "en": "Description of connector"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "00h",
+              "en": "00h"
+            },
+            {
+              "zh": "未规定 GBIC 定义，或该 GBIC 定义不符合任何已定义的 MOD_DEF。详见产品规格书。",
+              "en": "GBIC definition is not specified or the GBIC definition is not compliant with a defined MOD_DEF. See product specification for details."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "01h",
+              "en": "01h"
+            },
+            {
+              "zh": "GBIC 符合 MOD_DEF 1",
+              "en": "GBIC is compliant with MOD_DEF 1"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "02h",
+              "en": "02h"
+            },
+            {
+              "zh": "GBIC 符合 MOD_DEF 2",
+              "en": "GBIC is compliant with MOD_DEF 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "03h",
+              "en": "03h"
+            },
+            {
+              "zh": "GBIC 符合 MOD_DEF 3",
+              "en": "GBIC is compliant with MOD_DEF 3"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "04h",
+              "en": "04h"
+            },
+            {
+              "zh": "GBIC/SFP 功能仅由双线接口 ID 定义",
+              "en": "GBIC/SFP function is defined by 2-wire interface ID only"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "05h",
+              "en": "05h"
+            },
+            {
+              "zh": "GBIC 符合 MOD_DEF 5",
+              "en": "GBIC is compliant with MOD_DEF 5"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "06h",
+              "en": "06h"
+            },
+            {
+              "zh": "GBIC 符合 MOD_DEF 6",
+              "en": "GBIC is compliant with MOD_DEF 6"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "07h",
+              "en": "07h"
+            },
+            {
+              "zh": "GBIC 符合 MOD_DEF 7",
+              "en": "GBIC is compliant with MOD_DEF 7"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "08h-FFh",
+              "en": "08-FFh"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

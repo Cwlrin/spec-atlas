@@ -1,0 +1,285 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "5-6",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "where": {
+    "zh": "地址 A0h，字节 13",
+    "en": "Address A0h, byte 13"
+  },
+  "footnotes": [
+    {
+      "zh": "为兼容旧有实现，最低有效位（LSB）保留用于表示“未规定”或 INF-8074（取值 0），或按 SFF-8079 进行 4/2/1G 选择（取值 1）。其他速率选择功能不得依赖该 LSB。",
+      "en": "To support legacy, the LSB is reserved for Unspecified or INF-8074 (value = 0) or 4/2/1G selection per SFF-8079 (value = 1). Other rate selection functionalities are not allowed to depend on the LSB."
+    }
+  ],
+  "columns": [
+    {
+      "zh": "A0h 取值",
+      "en": "A0h value"
+    },
+    {
+      "zh": "说明",
+      "en": "Description"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "00h",
+              "en": "00h"
+            },
+            {
+              "zh": "未规定",
+              "en": "Unspecified"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "01h",
+              "en": "01h"
+            },
+            {
+              "zh": "SFF-8079（4/2/1G Rate_Select 与 AS0/AS1）",
+              "en": "SFF-8079 (4/2/1G Rate_Select & AS0/AS1)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "02h",
+              "en": "02h"
+            },
+            {
+              "zh": "SFF-8431（8/4/2G 仅接收 Rate_Select）",
+              "en": "SFF-8431 (8/4/2G Rx Rate_Select only)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "03h",
+              "en": "03h"
+            },
+            {
+              "zh": "未规定*",
+              "en": "Unspecified *"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "04h",
+              "en": "04h"
+            },
+            {
+              "zh": "SFF-8431（8/4/2G 仅发送 Rate_Select）",
+              "en": "SFF-8431 (8/4/2G Tx Rate_Select only)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "05h",
+              "en": "05h"
+            },
+            {
+              "zh": "未规定*",
+              "en": "Unspecified *"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "06h",
+              "en": "06h"
+            },
+            {
+              "zh": "SFF-8431（8/4/2G 接收与发送独立 Rate_Select）",
+              "en": "SFF-8431 (8/4/2G Independent Rx & Tx Rate_select)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "07h",
+              "en": "07h"
+            },
+            {
+              "zh": "未规定*",
+              "en": "Unspecified *"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "08h",
+              "en": "08h"
+            },
+            {
+              "zh": "FC-PI-5（16/8/4G 仅接收 Rate_select）High=仅 16G，Low=8G/4G",
+              "en": "FC-PI-5 (16/8/4G Rx Rate_select only) High=16G only, Low=8G/4G"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "09h",
+              "en": "09h"
+            },
+            {
+              "zh": "未规定*",
+              "en": "Unspecified *"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "0Ah",
+              "en": "0Ah"
+            },
+            {
+              "zh": "FC-PI-5（16/8/4G 接收、发送独立 Rate_select）High=仅 16G，Low=8G/4G",
+              "en": "FC-PI-5 (16/8/4G Independent Rx, Tx Rate_select) High=16G only, Low=8G/4G"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "0Bh",
+              "en": "0Bh"
+            },
+            {
+              "zh": "未规定*",
+              "en": "Unspecified *"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "0Ch",
+              "en": "0Ch"
+            },
+            {
+              "zh": "FC-PI-6（32/16/8G 接收、发送独立 Rate_Select）High=仅 32G，Low=16G/8G",
+              "en": "FC-PI-6 (32/16/8G Independent Rx, Tx Rate_Select) High=32G only, Low = 16G/8G"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "0Dh",
+              "en": "0Dh"
+            },
+            {
+              "zh": "未规定*",
+              "en": "Unspecified *"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "0Eh",
+              "en": "0Eh"
+            },
+            {
+              "zh": "10/8G 接收与发送 Rate_Select，按表 10-2 定义的逻辑表控制内部信号调理器、retimer 或 CDR 的工作或锁定模式；高速率（10G）=9.95-11.3 Gb/s，低速率（8G）=8.5 Gb/s。此模式下，比特 110.3（软速率选择 RS(0)，表 9-16）和比特 118.3（软速率选择 RS(1)，表 10-1）的默认值为 1。",
+              "en": "10/8G Rx and Tx Rate_Select controlling the operation or locking modes of the internal signal conditioner, retimer or CDR, according to the logic table defined in Table 10-2, High Bit Rate (10G) =9.95-11.3 Gb/s; Low Bit Rate (8G) = 8.5 Gb/s. In this mode, the default value of bit 110.3 (Soft Rate Select RS(0), Table 9-16 ) and of bit 118.3 (Soft Rate Select RS(1), Table 10-1) is 1."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "0Fh",
+              "en": "0Fh"
+            },
+            {
+              "zh": "未规定*",
+              "en": "Unspecified *"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "10h",
+              "en": "10h"
+            },
+            {
+              "zh": "FC-PI-7（64/32/16G 接收、发送独立 Rate Select）High=32GFC 与 64GFC，Low=16GFC",
+              "en": "FC-PI-7 (64/32/16G Independent Rx, Tx Rate Select) High = 32GFC and 64GFC. Low = 16GFC."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "11h",
+              "en": "11h"
+            },
+            {
+              "zh": "未规定*",
+              "en": "Unspecified *"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "12h-1Fh",
+              "en": "12h -1Fh"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "20h",
+              "en": "20h"
+            },
+            {
+              "zh": "基于 PMD 的速率选择，由 A0h 字节 36 与 A2h 字节 67 定义（接收、发送 Rate Select）；High=A0h 字节 36 的 PMD，Low=A2h 字节 67 的 PMD",
+              "en": "Rate select based on PMDs as defined by A0h, byte 36 and A2h, byte 67 (Rx, Tx Rate Select) High = A0h, Byte 36 PMD, Low = A2h, Byte 67 PMD"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "21h-FFh",
+              "en": "21h-FFh"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

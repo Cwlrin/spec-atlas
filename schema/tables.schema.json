@@ -88,6 +88,9 @@
           "type": "string",
           "pattern": "^[a-z0-9]+$"
         },
+        "pendingReason": {
+          "$ref": "#/definitions/i18n"
+        },
         "note": {
           "$ref": "#/definitions/i18n"
         }

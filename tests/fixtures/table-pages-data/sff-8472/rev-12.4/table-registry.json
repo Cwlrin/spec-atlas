@@ -1,0 +1,49 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "handEdited": true,
+  "handEditNote": "测试固定数据：三种状态各一张，且每张都被 a0 的字节引用。",
+  "tables": [
+    {
+      "number": "4-1",
+      "section": "4.3",
+      "title": {
+        "zh": "数据字段——地址 A0h",
+        "en": "Data fields — address A0h"
+      },
+      "status": "generated",
+      "generatedFrom": "a0"
+    },
+    {
+      "number": "5-1",
+      "section": "5.1",
+      "title": {
+        "zh": "测试收录表",
+        "en": "Fixture collected table"
+      },
+      "status": "collected"
+    },
+    {
+      "number": "5-2",
+      "section": "5.2",
+      "title": {
+        "zh": "测试表注表",
+        "en": "Fixture footnote table"
+      },
+      "status": "collected"
+    },
+    {
+      "number": "9-9",
+      "section": "9.9",
+      "title": {
+        "zh": "测试待补表",
+        "en": "Fixture pending table"
+      },
+      "status": "pending",
+      "pendingReason": {
+        "zh": "测试固定数据：本表尚未收录，用来断言索引与字段页会标出原因。",
+        "en": "Fixture: not collected yet; used to assert the reason is shown."
+      }
+    }
+  ]
+}

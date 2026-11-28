@@ -1,0 +1,159 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "8-6",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "columns": [
+    {
+      "zh": "A0h 字节",
+      "en": "A0h"
+    },
+    {
+      "zh": "比特",
+      "en": "Bit"
+    },
+    {
+      "zh": "说明",
+      "en": "Description"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "93",
+              "en": "93"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "为所有监测量实现了可选告警/警告标志（见表 9-17）",
+              "en": "Optional Alarm/warning flags implemented for all monitored quantities (see Table 9-17 )"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "93",
+              "en": "93"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "实现了可选软 TX_DISABLE 控制与监测",
+              "en": "Optional soft TX_DISABLE control and monitoring implemented"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "93",
+              "en": "93"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "实现了可选软 TX_FAULT 监测",
+              "en": "Optional soft TX_FAULT monitoring implemented"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "93",
+              "en": "93"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "实现了可选软 RX_LOS 监测",
+              "en": "Optional soft RX_LOS monitoring implemented"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "93",
+              "en": "93"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "实现了可选软 RATE_SELECT 控制与监测",
+              "en": "Optional soft RATE_SELECT control and monitoring implemented"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "93",
+              "en": "93"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "按 SFF-8079 实现了可选 Application Select 控制",
+              "en": "Optional Application Select control implemented per SFF-8079"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "93",
+              "en": "93"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "按 SFF-8431 实现了可选软 Rate Select 控制",
+              "en": "Optional soft Rate Select control implemented per SFF-8431"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "93",
+              "en": "93"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "where": {
+    "zh": "地址 A0h，字节 93",
+    "en": "Address A0h, byte 93"
+  }
+}

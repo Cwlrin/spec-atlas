@@ -1,0 +1,147 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "8-8",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "where": {
+    "zh": "地址 A0h，字节 94",
+    "en": "Address A0h, byte 94"
+  },
+  "columns": [
+    {
+      "zh": "A0h 取值",
+      "en": "A0h value"
+    },
+    {
+      "zh": "解释",
+      "en": "Interpretation"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "01h",
+              "en": "01h"
+            },
+            {
+              "zh": "包含 SFF-8472 9.3 版所述功能",
+              "en": "Includes functionality described in Rev 9.3 of SFF-8472."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "02h",
+              "en": "02h"
+            },
+            {
+              "zh": "包含 SFF-8472 9.5 版所述功能",
+              "en": "Includes functionality described in Rev 9.5 of SFF-8472."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "03h",
+              "en": "03h"
+            },
+            {
+              "zh": "包含 SFF-8472 10.2 版所述功能",
+              "en": "Includes functionality described in Rev 10.2 of SFF-8472."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "04h",
+              "en": "04h"
+            },
+            {
+              "zh": "包含 SFF-8472 10.4 版所述功能",
+              "en": "Includes functionality described in Rev 10.4 of SFF-8472."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "05h",
+              "en": "05h"
+            },
+            {
+              "zh": "包含 SFF-8472 11.0 版所述功能",
+              "en": "Includes functionality described in Rev 11.0 of SFF-8472."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "06h",
+              "en": "06h"
+            },
+            {
+              "zh": "包含 SFF-8472 11.3 版所述功能",
+              "en": "Includes functionality described in Rev 11.3 of SFF-8472."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "07h",
+              "en": "07h"
+            },
+            {
+              "zh": "包含 SFF-8472 11.4 版所述功能",
+              "en": "Includes functionality described in Rev 11.4 of SFF-8472."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "08h",
+              "en": "08h"
+            },
+            {
+              "zh": "包含 SFF-8472 12.3 版所述功能",
+              "en": "Includes functionality described in Rev 12.3 of SFF-8472."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "09h",
+              "en": "09h"
+            },
+            {
+              "zh": "包含 SFF-8472 12.4 版所述功能",
+              "en": "Includes functionality described in Rev 12.4 of SFF-8472."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "0Ah-FFh",
+              "en": "0A - FFh"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

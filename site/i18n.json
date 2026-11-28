@@ -182,5 +182,37 @@
   "byte.table_ref": {
     "zh": "表 {number}",
     "en": "Table {number}"
+  },
+  "tables.col.reason": {
+    "zh": "未收录原因",
+    "en": "Why it is not collected"
+  },
+  "tables.pending_reason": {
+    "zh": "待补表示本站尚未收录，不代表该表不存在。",
+    "en": "Pending means this site has not collected the table yet; it does not mean the table does not exist."
+  },
+  "tables.where": {
+    "zh": "出处",
+    "en": "Where it appears"
+  },
+  "table.footnotes": {
+    "zh": "表注",
+    "en": "Table notes"
+  },
+  "tables.generated_from": {
+    "zh": "本表由寄存器数据在构建期生成，不单独维护。",
+    "en": "This table is generated from the register data at build time; it is not maintained separately."
+  },
+  "tables.pending_hint": {
+    "zh": "这张表尚未收录，原因见下。",
+    "en": "This table has not been collected yet; the reason follows."
+  },
+  "footer.table": {
+    "zh": "{spec} Rev {revision} · 表 {number}",
+    "en": "{spec} Rev {revision} · table {number}"
+  },
+  "tables.reasons": {
+    "zh": "未收录的表与原因",
+    "en": "Tables not collected, and why"
   }
 }

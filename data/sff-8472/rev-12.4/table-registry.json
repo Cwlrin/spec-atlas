@@ -2,7 +2,7 @@
   "spec": "sff-8472",
   "revision": "12.4",
   "handEdited": true,
-  "handEditNote": "字段定义按 SFF-8472 Rev 12.4 正文手工整理（地址、位号、取值），说明文字为本项目自写，不复制译文。data/ 下的同名文件由 tools/build_data.py 从本目录重新生成。",
+  "handEditNote": "字段定义与登记信息按 SFF-8472 Rev 12.4 正文人工整理（地址、位号、取值）；已收录的表逐张搬运原文表述，未改写措辞。",
   "note": {
     "zh": "规范本修订版正文中出现的全部表格。status 为 pending 的表尚未结构化，站点上标「待补」且不生成链接；generated 表示该表由寄存器数据直接渲染，不单独维护。",
     "en": "Every table that appears in this revision of the specification. A table whose status is pending has not been structured yet: the site marks it “pending” and links nowhere. generated means the table is rendered from register data and is not maintained separately."
@@ -35,7 +35,11 @@
         "zh": "数据字段——地址 A2h 页表",
         "en": "Data fields — address A2h page tables"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "本表列出 A2h 各页（页 0/1/2）的页内分配。页的完整分配与页切换不在 v1 范围内，因此本表不收录。",
+        "en": "This table lists how each A2h page (pages 0/1/2) is laid out. Full page allocation and page switching are out of scope for v1, so this table is not collected."
+      }
     },
     {
       "number": "4-4",
@@ -44,7 +48,11 @@
         "zh": "收发器标识与性能示例",
         "en": "Transceiver identification and performance examples"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "这是一张示例表，用几个具体模块举例说明字段取值的组合。示例不作为字段定义的事实来源，本版以字段页与取值表为准，故不收录。",
+        "en": "This is an example table: it shows field values for a few specific modules. Examples are not the source of truth for field definitions, so v1 relies on the byte pages and value tables instead."
+      }
     },
     {
       "number": "4-5",
@@ -53,7 +61,11 @@
         "zh": "铜缆标识与性能示例",
         "en": "Copper cable identification and performance examples"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "同上，这是铜缆模块的示例表；示例不是字段定义的事实来源，故不收录。",
+        "en": "Likewise an example table for copper cable modules. Examples are not the source of truth for field definitions, so it is not collected."
+      }
     },
     {
       "number": "5-1",
@@ -62,7 +74,7 @@
         "zh": "物理器件标识符取值",
         "en": "Physical device identifier values"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "5-2",
@@ -71,7 +83,7 @@
         "zh": "物理器件扩展标识符取值",
         "en": "Physical device extended identifier values"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "5-3",
@@ -80,7 +92,7 @@
         "zh": "收发器合规代码",
         "en": "Transceiver compliance codes"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "5-4",
@@ -89,7 +101,7 @@
         "zh": "SONET 距离指示比特",
         "en": "SONET distance indication bits"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "5-5",
@@ -98,7 +110,11 @@
         "zh": "收发器标识示例",
         "en": "Transceiver identification examples"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "这是一张示例表，举例列出收发器标识字段的取值组合；本版以取值表（表 5-1、5-2）和字段页为准，示例不重复收录。",
+        "en": "An example table showing transceiver identification values for specific modules. v1 uses the value tables (5-1, 5-2) and the byte pages; the example adds no definition of its own."
+      }
     },
     {
       "number": "5-6",
@@ -107,7 +123,7 @@
         "zh": "速率标识符",
         "en": "Rate identifier"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "6-1",
@@ -116,7 +132,7 @@
         "zh": "附加电缆长度",
         "en": "Additional cable length"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "8-1",
@@ -125,7 +141,7 @@
         "zh": "无源电缆规范合规",
         "en": "Passive cable specification compliance"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "8-2",
@@ -134,7 +150,7 @@
         "zh": "有源电缆规范合规",
         "en": "Active cable specification compliance"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "8-3",
@@ -143,7 +159,7 @@
         "zh": "选项值",
         "en": "Options"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "8-4",
@@ -152,7 +168,7 @@
         "zh": "日期代码",
         "en": "Date code"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "8-5",
@@ -161,7 +177,7 @@
         "zh": "诊断监测类型",
         "en": "Diagnostic monitoring type"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "8-6",
@@ -170,7 +186,7 @@
         "zh": "增强选项",
         "en": "Enhanced options"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "8-7",
@@ -179,7 +195,11 @@
         "zh": "软控制与状态功能的 I/O 时序",
         "en": "I/O timing for soft control and status functions"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "本表给出软控制与状态功能的 I/O 时序（纳秒级参数与波形图）。时序是电气参数，不属于本站收录的寄存器结构事实，故不收录。",
+        "en": "This table gives I/O timing (nanosecond parameters and waveform diagrams) for soft control and status functions. Timing is an electrical parameter, not register structure, so it is out of this site's scope."
+      }
     },
     {
       "number": "8-8",
@@ -188,7 +208,7 @@
         "zh": "SFF-8472 合规性",
         "en": "SFF-8472 compliance"
       },
-      "status": "pending"
+      "status": "collected"
     },
     {
       "number": "9-1",
@@ -197,7 +217,11 @@
         "zh": "温度报告寄存器的比特权值",
         "en": "Bit weights of the temperature reporting register"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "数字量的换算规则（比特权值与编码格式）尚未逐表核对入库。当前字段页只收录了字节与位的定义，未收录换算公式，因此本表标为待补。",
+        "en": "Conversion rules for digital quantities (bit weights and encoding formats) have not been verified table by table. Byte pages currently carry byte and bit definitions only, no conversion formulas, so this table is pending."
+      }
     },
     {
       "number": "9-2",
@@ -206,7 +230,11 @@
         "zh": "数字温度格式",
         "en": "Digital temperature format"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "本表定义数字温度的二进制格式与符号位约定。换算规则尚未与字段数据逐项核对，故暂不收录，避免与解码示例给出两套说法。",
+        "en": "This table defines the binary format and sign convention for digital temperature. Its conversion rule has not been reconciled with the field data yet, so it is not collected; two disagreeing sources would be worse than none."
+      }
     },
     {
       "number": "9-3",
@@ -215,7 +243,11 @@
         "zh": "TEC 电流报告寄存器的比特权值",
         "en": "Bit weights of the TEC current reporting register"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "数字量的换算规则（比特权值与编码格式）尚未逐表核对入库。当前字段页只收录了字节与位的定义，未收录换算公式，因此本表标为待补。",
+        "en": "Conversion rules for digital quantities (bit weights and encoding formats) have not been verified table by table. Byte pages currently carry byte and bit definitions only, no conversion formulas, so this table is pending."
+      }
     },
     {
       "number": "9-4",
@@ -224,7 +256,11 @@
         "zh": "TEC 电流格式",
         "en": "TEC current format"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "本表定义 TEC 电流的二进制格式。换算规则尚未与字段数据逐项核对，故暂不收录。",
+        "en": "This table defines the binary format for TEC current. Its conversion rule has not been reconciled with the field data yet, so it is not collected."
+      }
     },
     {
       "number": "9-5",
@@ -233,7 +269,11 @@
         "zh": "告警与警告阈值",
         "en": "Alarm and warning thresholds"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "阈值字节已按地址收录在字段页，但这张总表逐行对照量程与单位的工作尚未完成；未整理的表格不收录，免得与字段页各说一套。",
+        "en": "The threshold bytes are already collected as byte pages, but reconciling this table row by row with ranges and units is not finished. An unreconciled table would contradict the byte pages."
+      }
     },
     {
       "number": "9-6",
@@ -242,7 +282,11 @@
         "zh": "外部校准选项的校准常数",
         "en": "Calibration constants for the external calibration option"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "外部校准常数的取值与换算公式尚未核对入库；本版只收字段定义。",
+        "en": "Calibration constants for external calibration and their conversion formulas have not been verified. v1 collects field definitions only."
+      }
     },
     {
       "number": "9-7",
@@ -251,7 +295,11 @@
         "zh": "斜率用无符号定点二进制格式",
         "en": "Unsigned fixed-point binary format for slope"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "外部校准换算用到的定点格式尚未核对入库；本版只收字段定义。",
+        "en": "The fixed-point formats used by external calibration have not been verified. v1 collects field definitions only."
+      }
     },
     {
       "number": "9-8",
@@ -260,7 +308,11 @@
         "zh": "偏移量格式",
         "en": "Offset format"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "外部校准换算用到的偏移量格式尚未核对入库；本版只收字段定义。",
+        "en": "The offset formats used by external calibration have not been verified. v1 collects field definitions only."
+      }
     },
     {
       "number": "9-9",
@@ -269,7 +321,11 @@
         "zh": "IEEE-754 单精度浮点数格式",
         "en": "IEEE-754 single-precision floating point format"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "外部校准用到的 IEEE-754 表示法尚未核对入库；本版只收字段定义。",
+        "en": "The IEEE-754 representation used by external calibration has not been verified. v1 collects field definitions only."
+      }
     },
     {
       "number": "9-10",
@@ -278,7 +334,11 @@
         "zh": "浮点表示示例",
         "en": "Floating point representation examples"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "浮点表示法的示例表；示例不是换算规则的事实来源，故不收录。",
+        "en": "An example table for floating-point representation. Examples are not the source of truth for conversion rules, so it is not collected."
+      }
     },
     {
       "number": "9-11",
@@ -287,7 +347,11 @@
         "zh": "附加增强特性",
         "en": "Additional enhanced features"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
+        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+      }
     },
     {
       "number": "9-12",
@@ -296,7 +360,11 @@
         "zh": "增强控制声明",
         "en": "Enhanced control declarations"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
+        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+      }
     },
     {
       "number": "9-13",
@@ -305,7 +373,11 @@
         "zh": "增强标志声明",
         "en": "Enhanced flag declarations"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
+        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+      }
     },
     {
       "number": "9-14",
@@ -314,7 +386,11 @@
         "zh": "增强信号完整性控制声明",
         "en": "Enhanced signal integrity control declarations"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
+        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+      }
     },
     {
       "number": "9-15",
@@ -323,7 +399,11 @@
         "zh": "增强控制",
         "en": "Enhanced control"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
+        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+      }
     },
     {
       "number": "9-16",
@@ -332,7 +412,11 @@
         "zh": "A/D 值与状态比特",
         "en": "A/D values and status bits"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "A/D 值与状态比特的逐位清单尚未整理：实时量字节已按地址收录，位级含义与告警/警告标志的对应关系仍需核对。",
+        "en": "The bit list for A/D values and status bits is not organized yet: real-time bytes are collected as byte pages, but bit meanings and their links to alarm/warning flags still need verification."
+      }
     },
     {
       "number": "9-17",
@@ -341,7 +425,11 @@
         "zh": "告警与警告标志位",
         "en": "Alarm and warning flags"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "告警与警告标志位的逐位清单尚未整理：标志位字节已按区间收录，位级含义待与阈值表核对后一并入库。",
+        "en": "The bit list for alarm and warning flags is not organized yet: flag bytes are collected as ranges, and bit meanings wait on reconciliation with the threshold table."
+      }
     },
     {
       "number": "9-18",
@@ -350,7 +438,11 @@
         "zh": "输入均衡",
         "en": "Input equalization"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
+        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+      }
     },
     {
       "number": "9-19",
@@ -359,7 +451,11 @@
         "zh": "输出预加重控制",
         "en": "Output pre-emphasis control"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
+        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+      }
     },
     {
       "number": "10-1",
@@ -368,7 +464,11 @@
         "zh": "扩展模块控制与状态字节",
         "en": "Extended module control and status bytes"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "本表描述 A2h 页切换后的扩展模块控制；页切换与页分配不在 v1 范围内。",
+        "en": "This table describes extended module control reached after an A2h page switch. Page switching and page allocation are out of scope for v1."
+      }
     },
     {
       "number": "10-2",
@@ -377,7 +477,11 @@
         "zh": "Retimer/CDR 速率选择逻辑",
         "en": "Retimer/CDR rate select logic"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "本表描述 A2h 页切换后的扩展模块控制；页切换与页分配不在 v1 范围内。",
+        "en": "This table describes extended module control reached after an A2h page switch. Page switching and page allocation are out of scope for v1."
+      }
     },
     {
       "number": "10-3",
@@ -386,7 +490,11 @@
         "zh": "可选页选择字节",
         "en": "Optional page select byte"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "本表描述 A2h 页切换后的扩展模块控制；页切换与页分配不在 v1 范围内。",
+        "en": "This table describes extended module control reached after an A2h page switch. Page switching and page allocation are out of scope for v1."
+      }
     },
     {
       "number": "10-4",
@@ -395,7 +503,11 @@
         "zh": "用户可访问 EEPROM 位置",
         "en": "User accessible EEPROM locations"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "本表列出 A2h 用户可访问区在页切换后的位置；页分配不在 v1 范围内。",
+        "en": "This table lists where the user-accessible A2h area sits after a page switch. Page allocation is out of scope for v1."
+      }
     },
     {
       "number": "10-5",
@@ -404,7 +516,11 @@
         "zh": "厂商特定控制功能位置",
         "en": "Vendor specific control function locations"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "本表列出厂商特定控制功能的位置；厂商特定区不在 v1 范围内。",
+        "en": "This table lists vendor-specific control function locations. The vendor-specific area is out of scope for v1."
+      }
     },
     {
       "number": "10-6",
@@ -413,7 +529,11 @@
         "zh": "可变接收机判决阈值控制",
         "en": "Variable receiver decision threshold control"
       },
-      "status": "pending"
+      "status": "pending",
+      "pendingReason": {
+        "zh": "本表描述可变接收机判决阈值控制，属于页切换后的扩展控制；不在 v1 范围内。",
+        "en": "This table describes variable receiver decision threshold control, an extended control reached through a page switch. Out of scope for v1."
+      }
     }
   ]
 }

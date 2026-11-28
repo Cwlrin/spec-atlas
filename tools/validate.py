@@ -9,7 +9,9 @@
 - coverage_errors：每个地址必须恰好被一条定义覆盖，保留区也要显式写出来；
 - checksum_errors：校验和规则必须与字节布局自洽（区间不越界、不覆盖自身、
   目标字节确实声明了这条规则）；
-- table_errors：字段引用的表必须在该修订版的表登记里，登记的表也要有出处。
+- table_errors：字段引用的表必须在该修订版的表登记里，登记的表也要有出处；
+- table_file_errors：表登记与 tables/ 下的表文件必须互相说得出话（收录了的要有
+  文件，标为待补的不能有文件），行的格数必须等于列数。
 每个问题都带上地址，构建失败时才能定位到具体字节。
 """
 
@@ -26,9 +28,13 @@ DEFAULT_DATA = ROOT / "data"
 DEFAULT_SCHEMA = ROOT / "schema"
 REGISTER_SCHEMA = "register-block.schema.json"
 TABLES_SCHEMA = "tables.schema.json"
+TABLE_SCHEMA = "table.schema.json"
 TABLES_FILE = "table-registry.json"
+# 表文件藏在 tables/ 下多一层目录：一个修订版有几十张表，平铺会淹没寄存器块。
+TABLE_DIR = "tables"
+TABLE_PREFIX = "table-"
 
-# 文档种类只有一处定义：加新种类（例如表文件）时改这张表，不要在各处复制判断。
+# 文档种类只有一处定义：加新种类时改这张表，不要在各处复制判断。
 DOCUMENT_SCHEMAS = {TABLES_FILE: TABLES_SCHEMA}
 DEFAULT_SCHEMA_FILE = REGISTER_SCHEMA
 
@@ -41,6 +47,18 @@ def document_kind(path):
 def is_registry(path):
     """这个文件是不是表登记（与寄存器块共用一层目录）。"""
     return document_kind(path) in DOCUMENT_SCHEMAS
+
+
+def is_table_file(path):
+    """tables/table-<表号>.json 这种表文件。"""
+    path = Path(path)
+    return path.parent.name == TABLE_DIR and path.name.startswith(TABLE_PREFIX)
+
+
+def table_number_of(path):
+    """table-5-1.json -> 5-1。"""
+    stem = Path(path).stem
+    return stem[len(TABLE_PREFIX):] if stem.startswith(TABLE_PREFIX) else stem
 
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
@@ -190,8 +208,20 @@ def validate(instance, schema, root_schema=None, path="$"):
 
 
 def schema_for(data_file, data_dir, schema_dir):
-    """<spec>/rev-<x.y>/<block>.json -> register-block；同名目录下的 table-registry.json -> tables。"""
+    """按文件在目录里的位置决定用哪份 schema。
+
+    <spec>/rev-<x.y>/<block>.json -> register-block；
+    同名目录下的 table-registry.json -> tables；
+    <spec>/rev-<x.y>/tables/table-<表号>.json -> table。
+    """
     parts = Path(data_file).relative_to(data_dir).parts
+    if is_table_file(data_file):
+        if len(parts) != 4:
+            raise ValueError(
+                "位置不对：表文件必须是 <spec>/rev-<x.y>/tables/table-<表号>.json，实际是 %s"
+                % ("/".join(parts),)
+            )
+        return Path(schema_dir) / TABLE_SCHEMA
     if len(parts) != 3:
         raise ValueError(
             "位置不对：期望 <spec>/rev-<x.y>/<文件名>.json，实际是 %s" % ("/".join(parts),)
@@ -203,7 +233,12 @@ def schema_for(data_file, data_dir, schema_dir):
 
 def location_errors(document, file_path, data_dir):
     """schema 管形状，这里管「内容与所在位置对得上」。"""
-    spec_dir, revision_dir, filename = Path(file_path).relative_to(data_dir).parts
+    parts = Path(file_path).relative_to(data_dir).parts
+    if is_table_file(file_path):
+        # tables/ 里多一层，spec 与修订版目录仍是最外面两层。
+        spec_dir, revision_dir, _tables, filename = parts
+    else:
+        spec_dir, revision_dir, filename = parts
     expected_revision = revision_dir[4:] if revision_dir.startswith("rev-") else revision_dir
     errors = []
     if document.get("spec") != spec_dir:
@@ -213,6 +248,13 @@ def location_errors(document, file_path, data_dir):
             "revision 字段 %r 与目录名 %r 不一致" % (document.get("revision"), revision_dir)
         )
     if is_registry(file_path):
+        return errors
+    if is_table_file(file_path):
+        expected = table_number_of(file_path)
+        if document.get("number") != expected:
+            errors.append(
+                "number 字段 %r 与文件名 %r 不一致" % (document.get("number"), filename)
+            )
         return errors
     if document.get("block") != Path(filename).stem:
         errors.append(
@@ -374,17 +416,17 @@ def bit_errors(document):
                 % (index, byte.get("address"), byte.get("length", 1))
             )
         seen = {}
-        for jndex, bit in enumerate(byte.get("bits", [])):
+        for position, bit in enumerate(byte.get("bits", [])):
             if not isinstance(bit, dict):
                 continue
             number = bit.get("bit")
             if number in seen:
                 errors.append(
                     "地址 %r 的比特 %r 重复出现在 bits[%d] 与 bits[%d]"
-                    % (byte.get("address"), number, seen[number], jndex)
+                    % (byte.get("address"), number, seen[number], position)
                 )
             else:
-                seen[number] = jndex
+                seen[number] = position
     return errors
 
 
@@ -437,12 +479,95 @@ def registry_errors(registry, block_names):
                 )
         if table.get("status") == "generated" and not source:
             errors.append("tables[%d]: 表 %r 标为 generated，但没写 generatedFrom" % (index, number))
+        # 待补必须给出原因：索引上「为什么点不开」要有一句可读的话可显示（#5）。
+        # 只要求「有」不够——空对象或缺一版语言同样会让页面无话可说。
+        if table.get("status") == "pending":
+            reason = table.get("pendingReason")
+            if not isinstance(reason, dict):
+                errors.append(
+                    "tables[%d]: 表 %r 标为 pending，但没写 pendingReason，"
+                    "索引上就说不清为什么不收录" % (index, number)
+                )
+            else:
+                for lang in ("zh", "en"):
+                    text = reason.get(lang)
+                    if not isinstance(text, str) or not text.strip():
+                        errors.append(
+                            "tables[%d]: 表 %r 的 pendingReason 缺少 %s 版"
+                            % (index, number, lang)
+                        )
+    return errors
+
+
+def table_file_errors(document):
+    """一张表自身：行的格数必须等于列数，否则渲染时列会错位。
+
+    group 行是一句跨列的标题行（表 4-1 的粗体分组），它只带一格；
+    plain 行必须是完整的列数，缺格或多格都说明抄漏了。
+    """
+    errors = []
+    columns = document.get("columns")
+    width = len(columns) if isinstance(columns, list) else 0
+    for index, section in enumerate(document.get("sections", [])):
+        if not isinstance(section, dict):
+            continue
+        for position, row in enumerate(section.get("rows", [])):
+            if not isinstance(row, dict):
+                continue
+            cells = row.get("cells")
+            if not isinstance(cells, list):
+                continue
+            expected = 1 if row.get("kind") == "group" else width
+            if len(cells) != expected:
+                errors.append(
+                    "sections[%d].rows[%d]: 有 %d 格，但%s要求 %d 格"
+                    % (index, position, len(cells), "group 行" if expected == 1 else "表头", expected)
+                )
+    return errors
+
+
+def registry_table_errors(registry, table_files):
+    """表登记与 tables/ 下的表文件必须互相说得出话。
+
+    generated 的表由寄存器数据渲染，collected 的表由表文件提供，pending 的表
+    两者都没有；任何一个状态对不上，站点上就会出现「说有表却点不开」或
+    「有表却没人链」的死链。
+    """
+    errors = []
+    numbers = {table_number_of(path): path for path in table_files}
+    known = {}
+    for index, table in enumerate(registry.get("tables", [])):
+        if not isinstance(table, dict):
+            continue
+        number = table.get("number")
+        known[number] = table.get("status")
+        if table.get("status") == "collected" and number not in numbers:
+            errors.append(
+                "tables[%d]: 表 %r 标为 collected，但 tables/ 下没有 table-%s.json"
+                % (index, number, number)
+            )
+        if table.get("status") == "generated" and number in numbers:
+            errors.append(
+                "tables[%d]: 表 %r 标为 generated，但它由寄存器数据生成，不应再有表文件"
+                % (index, number)
+            )
+        if table.get("status") == "pending" and number in numbers:
+            errors.append(
+                "tables[%d]: 表 %r 标为 pending，但 tables/table-%s.json 已经存在"
+                % (index, number, number)
+            )
+    for number, path in sorted(numbers.items()):
+        if number not in known:
+            errors.append(
+                "%s: 表登记里没有表 %r" % (path.name, number)
+            )
     return errors
 
 
 def consistency_errors(document):
     """跨字段约束：这些不该靠 schema 的位置表达，也不该让构建静默吞掉。"""
     errors = []
+    errors.extend(table_file_errors(document))
     if document.get("handEdited") and not document.get("handEditNote"):
         errors.append("handEdited 为真时必须写 handEditNote，说明哪些字段是手改的")
     errors.extend(coverage_errors(document))
@@ -466,6 +591,7 @@ def validate_data_dir(data_dir, schema_dir):
 
     registries = {}
     documents = []
+    table_files = {}
     for file_path in files:
         label = file_path.relative_to(data_path.parent).as_posix()
         try:
@@ -497,6 +623,11 @@ def validate_data_dir(data_dir, schema_dir):
             errors.append("%s: %s" % (label, message))
         if is_registry(file_path):
             registries[file_path.parent] = (label, document)
+        elif is_table_file(file_path):
+            # 表文件比寄存器块多一层 tables/，统一按修订版目录归组。
+            table_files.setdefault(file_path.parent.parent, []).append(file_path)
+            for message in consistency_errors(document):
+                errors.append("%s: %s" % (label, message))
         else:
             documents.append((label, file_path, document))
             for message in consistency_errors(document):
@@ -509,6 +640,10 @@ def validate_data_dir(data_dir, schema_dir):
             if not is_registry(path)
         }
         for message in registry_errors(registry, blocks):
+            errors.append("%s: %s" % (_label, message))
+        for message in registry_table_errors(
+            registry, table_files.get(revision_dir, [])
+        ):
             errors.append("%s: %s" % (_label, message))
 
     for label, file_path, document in documents:

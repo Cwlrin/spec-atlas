@@ -1,0 +1,99 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "5-1",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "where": {
+    "zh": "地址 A0h，字节 0",
+    "en": "Address A0h, byte 0"
+  },
+  "columns": [
+    {
+      "zh": "A0h 取值",
+      "en": "A0h value"
+    },
+    {
+      "zh": "说明",
+      "en": "Description"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "00h",
+              "en": "00h"
+            },
+            {
+              "zh": "未知或未指定",
+              "en": "Unknown or unspecified"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "01h",
+              "en": "01h"
+            },
+            {
+              "zh": "GBIC",
+              "en": "GBIC"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "02h",
+              "en": "02h"
+            },
+            {
+              "zh": "焊接在主板上的模块（例如 SFF）",
+              "en": "Module soldered to motherboard (ex: SFF)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "03h",
+              "en": "03h"
+            },
+            {
+              "zh": "SFP 或 SFP+",
+              "en": "SFP or SFP+"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "04h-7Fh",
+              "en": "04-7Fh"
+            },
+            {
+              "zh": "本规范未使用。这些取值维护在 SFF-8024 的“收发器或电缆管理”章节中。",
+              "en": "Not used by this specification. These values are maintained in the Transceiver or Cable Management section of SFF-8024."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "80h-FFh",
+              "en": "80-FFh"
+            },
+            {
+              "zh": "厂商特定",
+              "en": "Vendor specific"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

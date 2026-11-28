@@ -1,0 +1,49 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "5-2",
+  "handEdited": true,
+  "handEditNote": "测试固定数据。",
+  "where": {
+    "zh": "地址 A0h，字节 1",
+    "en": "Address A0h, byte 1"
+  },
+  "columns": [
+    {
+      "zh": "位",
+      "en": "Bit"
+    },
+    {
+      "zh": "含义",
+      "en": "Meaning"
+    }
+  ],
+  "footnotes": [
+    {
+      "zh": "测试表注甲。",
+      "en": "Fixture footnote A."
+    }
+  ],
+  "sections": [
+    {
+      "heading": {
+        "zh": "测试分组甲",
+        "en": "Fixture group A"
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "预留位",
+              "en": "Reserved bit"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

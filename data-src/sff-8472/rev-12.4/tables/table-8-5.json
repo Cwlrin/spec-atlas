@@ -1,0 +1,143 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "8-5",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "columns": [
+    {
+      "zh": "A0h 字节",
+      "en": "A0h"
+    },
+    {
+      "zh": "比特",
+      "en": "Bit"
+    },
+    {
+      "zh": "说明",
+      "en": "Description"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "92",
+              "en": "92"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "为遗留诊断实现保留。要符合本文档，必须为‘0’。",
+              "en": "Reserved for legacy diagnostic implementations. Must be '0' for compliance with this document."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "92",
+              "en": "92"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "已实现数字诊断监测（按本文档所述）。",
+              "en": "Digital diagnostic monitoring implemented (described in this document)."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "92",
+              "en": "92"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "内部校准",
+              "en": "Internally calibrated"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "92",
+              "en": "92"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "外部校准",
+              "en": "Externally calibrated"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "92",
+              "en": "92"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "接收光功率测量类型：0 = OMA，1 = 平均功率",
+              "en": "Received power measurement type 0 = OMA, 1 = average power"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "92",
+              "en": "92"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "需要地址切换，见上文“寻址模式”一节",
+              "en": "Address change required see section above, \"addressing modes\""
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "92",
+              "en": "92"
+            },
+            {
+              "zh": "1-0",
+              "en": "1-0"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "where": {
+    "zh": "地址 A0h，字节 92",
+    "en": "Address A0h, byte 92"
+  }
+}

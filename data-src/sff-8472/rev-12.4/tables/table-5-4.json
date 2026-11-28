@@ -1,0 +1,213 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "5-4",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "columns": [
+    {
+      "zh": "速率",
+      "en": "Speed"
+    },
+    {
+      "zh": "距离",
+      "en": "Reach"
+    },
+    {
+      "zh": "指示比特 1（字节 4 比特 4）",
+      "en": "Specifier bit 1 (Byte 4 bit 4)"
+    },
+    {
+      "zh": "指示比特 2（字节 4 比特 3）",
+      "en": "Specifier bit 2 (Byte 4 bit 3)"
+    },
+    {
+      "zh": "说明",
+      "en": "Description"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "OC-3/OC-12/OC-48/OC-192",
+              "en": "OC 3/OC 12/OC 48/OC 192"
+            },
+            {
+              "zh": "短",
+              "en": "Short"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "符合 SONET SR¹",
+              "en": "SONET SR compliant 1"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "OC-3/OC-12/OC-48/OC-192",
+              "en": "OC 3/OC 12/OC 48/OC 192"
+            },
+            {
+              "zh": "短",
+              "en": "Short"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "符合 SONET SR-1²",
+              "en": "SONET SR-1 compliant 2"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "OC-3/OC-12/OC-48",
+              "en": "OC 3/OC 12/OC 48"
+            },
+            {
+              "zh": "中",
+              "en": "Intermediate"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "符合 SONET IR-1",
+              "en": "SONET IR-1 compliant"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "OC-3/OC-12/OC-48",
+              "en": "OC 3/OC 12/OC 48"
+            },
+            {
+              "zh": "中",
+              "en": "Intermediate"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "符合 SONET IR-2",
+              "en": "SONET IR-2 compliant"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "OC-3/OC-12/OC-48",
+              "en": "OC 3/OC 12/OC 48"
+            },
+            {
+              "zh": "长",
+              "en": "Long"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "符合 SONET LR-1",
+              "en": "SONET LR-1 compliant"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "OC-3/OC-12/OC-48",
+              "en": "OC 3/OC 12/OC 48"
+            },
+            {
+              "zh": "长",
+              "en": "Long"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "符合 SONET LR-2",
+              "en": "SONET LR-2 compliant"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "OC-3/OC-12/OC-48",
+              "en": "OC 3/OC 12/OC 48"
+            },
+            {
+              "zh": "长",
+              "en": "Long"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "符合 SONET LR-3",
+              "en": "SONET LR-3 compliant"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "where": {
+    "zh": "地址 A0h，字节 4，比特 3-4",
+    "en": "Address A0h, byte 4, bits 3-4"
+  },
+  "footnotes": [
+    {
+      "zh": "OC-3/OC-12 的 SR 为基于多模的短距离。\nOC-3/OC-12 的 SR-1 为基于单模的短距离。",
+      "en": "OC 3/OC 12 SR is multimode based short reach. OC 3/OC 12 SR-1 is single-mode based short reach."
+    }
+  ]
+}

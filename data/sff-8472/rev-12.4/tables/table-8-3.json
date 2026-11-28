@@ -1,0 +1,287 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "8-3",
+  "handEdited": true,
+  "handEditNote": "表格由规范正文人工转录：地址与位号取自中文译文一侧，英文按原文录入。",
+  "where": {
+    "zh": "地址 A0h，字节 64-65",
+    "en": "Address A0h, bytes 64-65"
+  },
+  "columns": [
+    {
+      "zh": "A0h 字节",
+      "en": "A0h"
+    },
+    {
+      "zh": "比特",
+      "en": "Bit"
+    },
+    {
+      "zh": "说明",
+      "en": "Description"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "64",
+              "en": "64"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "64",
+              "en": "64"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "高功率等级声明（见 SFF-8431 附录）。取值为 0 表示按比特 1 和 5 指示的标准功率等级 1、2 和 3；取值为 1 表示功率等级 4 要求。最大功率在 A2h 字节 66 中声明。",
+              "en": "High Power Level Declaration (see SFF-8431 Addendum) Value of zero identifies standard Power Levels 1 ,2 and 3 as indicated by bits 1 and 5. Value of one identifies Power Level 4 requirement. Maximum power is declared in A2h, byte 66."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "64",
+              "en": "64"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "高功率等级声明（见 SFF-8431 附录）。取值为 0 表示按比特 1 指示的标准功率等级 1 和 2；取值为 1 表示功率等级 3 或功率等级 4 要求。",
+              "en": "High Power Level Declaration (see SFF-8431 Addendum) Value of zero identifies standard Power Levels 1 and 2 as indicated by bit 1. Value of one identifies Power Level 3 or Power Level 4 requirement."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "64",
+              "en": "64"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "分页实现指示。取值为 1 表示实现了分页，器件地址 A2h 的字节 127（十进制）用于页选择。",
+              "en": "Paging implemented indicator. A value of 1 indicates that paging is implemented and byte 127d of device address A2h is used for page selection."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "64",
+              "en": "64"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "Retimer 或 CDR 指示。取值为 1 表示收发器内部具有 retimer 或时钟数据恢复（CDR）电路。",
+              "en": "Retimer or CDR indicator. A value of 1 indicates that the transceiver has an internal retimer or clock and data recovery (CDR) circuit."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "64",
+              "en": "64"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "制冷型收发器声明（见 SFF-8431）。取值为 0 表示常规非制冷（或未规定）激光器实现；取值为 1 表示制冷型激光发射机实现。",
+              "en": "Cooled Transceiver Declaration (see SFF-8431). Value of zero identifies a conventional uncooled (or unspecified) laser implementation. Value of one identifies a cooled laser transmitter implementation."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "64",
+              "en": "64"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "功率等级声明（见 SFF-8431）。取值为 0 表示功率等级 1（或未规定）要求；取值为 1 表示功率等级 2 要求。控制、状态与时序见表 8-7 和表 10-1。功率等级 3 的声明见比特 5，功率等级 4 的声明见比特 6。",
+              "en": "Power Level Declaration (see SFF-8431). Value of zero identifies Power Level 1 (or unspecified) requirements. Value of one identifies Power Level 2 requirement. See Table 8-7 and Table 10-1 for control, status, timing. See Bit 5 for Power Level 3 declaration. See Bit 6 for Power Level 4 declaration."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "64",
+              "en": "64"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "线性接收输出实现（见 SFF-8431）。取值为 0 表示常规限幅、PAM4 或未规定的接收输出；取值为 1 表示线性接收输出。",
+              "en": "Linear Receiver Output Implemented (see SFF-8431). Value of zero identifies a conventional limiting, PAM4 or unspecified receiver output. Value of one identifies a linear receiver output."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "65",
+              "en": "65"
+            },
+            {
+              "zh": "7",
+              "en": "7"
+            },
+            {
+              "zh": "接收机判决阈值已实现。取值为 1 表示实现了 RDT。",
+              "en": "Receiver decision threshold implemented. A value of 1 indicates that RDT is implemented."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "65",
+              "en": "65"
+            },
+            {
+              "zh": "6",
+              "en": "6"
+            },
+            {
+              "zh": "可调谐发射机技术。取值为 1 表示发射机波长/频率可按 SFF-8690 调谐。",
+              "en": "Tunable transmitter technology. A value of 1 indicates that the transmitter wavelength/frequency is tunable in accordance with SFF-8690."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "65",
+              "en": "65"
+            },
+            {
+              "zh": "5",
+              "en": "5"
+            },
+            {
+              "zh": "实现了 RATE_SELECT 功能。注：未实现并不表示不同时符合多种标准速率；对特定标准的合规性应根据收发器代码章节（表 5-3）确定。Rate_Select 功能类型标识符见表 5-6。",
+              "en": "RATE_SELECT functionality is implemented NOTE: Lack of implementation does not indicate lack of simultaneous compliance with multiple standard rates. Compliance with particular standards should be determined from Transceiver Code Section (Table 5-3). Refer to Table 5-6 for Rate_Select functionality type identifiers."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "65",
+              "en": "65"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "实现了 TX_DISABLE，且可禁用高速串行输出。",
+              "en": "TX_DISABLE is implemented and disables the high speed serial output."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "65",
+              "en": "65"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "实现了 TX_FAULT 信号（见 SFF-8419）。",
+              "en": "TX_FAULT signal implemented. (See SFF-8419)"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "65",
+              "en": "65"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "实现了信号丢失（Loss of Signal），信号极性与 SFP MSA 标准定义相反（常称为“Signal Detect”）。注：这不是 SFP/GBIC 的标准行为，应予避免，否则会导致互操作性异常。",
+              "en": "Loss of Signal implemented, signal inverted from standard definition in SFP MSA (often called \"Signal Detect\"). NOTE: This is not standard SFP/GBIC behavior and should be avoided, since non-interoperable behavior results."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "65",
+              "en": "65"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "实现了信号丢失，行为按 SFF-8419 定义（常称为“Rx_LOS”）。",
+              "en": "Loss of Signal implemented, behavior as defined in SFF-8419 (often called \"Rx_LOS\")."
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "65",
+              "en": "65"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

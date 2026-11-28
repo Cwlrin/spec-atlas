@@ -244,9 +244,210 @@ def load_blocks(data_dir):
     return blocks, registries
 
 
+def load_tables(data_dir):
+    """读出 tables/ 下的表文件：{(spec, revision): {表号: 表文档}}。
+
+    表与寄存器块是两种文档，但都从同一棵数据目录读；表多一层 tables/，
+    因此不能复用 load_blocks 的「三层路径」判据（#5）。
+    """
+    tables = {}
+    for path in sorted(Path(data_dir).rglob("*.json")):
+        if not schema_check.is_table_file(path):
+            continue
+        parts = path.relative_to(Path(data_dir)).parts
+        spec, revision = parts[0], revision_label(parts[1])
+        document = json.loads(path.read_text(encoding="utf-8"))
+        tables.setdefault((spec, revision), {})[schema_check.table_number_of(path)] = document
+    return tables
+
+
 def byte_pair(field):
     """数据里的 {zh, en} 字段 -> 已转义的 (zh, en)。"""
     return escape_data(field["zh"]), escape_data(field["en"])
+
+
+def hex_span(start, length):
+    """一个字段覆盖的地址：单字节给一个地址，多字节给范围。"""
+    if length == 1:
+        return hex_address(start)
+    return "%s-%s" % (hex_address(start), hex_address(start + length - 1))
+
+
+def generated_table_document(block_document, block, href_prefix=""):
+    """表 4-1 / 4-2：由寄存器数据现算，不另存一份表文件。
+
+    这两张表的每一行就是一个字节条目，分组就是块的分组。单独维护一份内容
+    只会与字段页打架：改一处地址要记得改两处，忘一次就出现互相矛盾的页面。
+    因此只在构建期生成，数据源里没有对应的 table-*.json（校验器也会拦住
+    给 generated 的表补文件这种重复维护）。
+
+    href_prefix 由调用方按页面位置给：表页在 table/ 下，字段页在 <块>/ 下，
+    两者对同一个地址的相对路径不同，这里不替调用方猜。
+    """
+    label = block_label(block)
+    columns = [
+        {"zh": "%s 地址" % label, "en": "%s address" % label},
+        {"zh": "字节数", "en": "Bytes"},
+        {"zh": "名称", "en": "Name"},
+        {"zh": "说明", "en": "Description"},
+    ]
+    sections = []
+    for section in block_document.get("sections", []):
+        rows = []
+        for byte in sorted(block_document["bytes"], key=lambda item: item["address"]):
+            if not section["start"] <= byte["address"] <= section["end"]:
+                continue
+            length = byte.get("length", 1)
+            rows.append(
+                {
+                    "cells": [
+                        {"zh": hex_span(byte["address"], length), "en": hex_span(byte["address"], length)},
+                        {"zh": str(length), "en": str(length)},
+                        byte["name"],
+                        byte["description"],
+                    ],
+                    # 第一格链到该字节的字段页；相对路径由调用方按页面位置给前缀。
+                    "href": href_prefix + "%d.html" % (byte["address"],),
+                }
+            )
+        sections.append({"heading": section["name"], "rows": rows})
+    return {
+        "columns": columns,
+        "sections": sections,
+        "where": {
+            "zh": "地址 %s，字节 0-%d（共 %d 个字节）"
+            % (label, block_document["size"] - 1, block_document["size"]),
+            "en": "Address %s, bytes 0-%d (%d bytes)"
+            % (label, block_document["size"] - 1, block_document["size"]),
+        },
+    }
+
+
+def cell_html(cell):
+    """表格的一格：数据里的 {zh, en}，转义后成对渲染。"""
+    return bilingual(*byte_pair(cell))
+
+
+def row_html(row, width):
+    """表的一行：group 行横跨整行，其余一行一列；带 href 的首格是链接。"""
+    if row.get("kind") == "group":
+        return '<tr class="group"><td colspan="%d">%s</td></tr>' % (
+            width,
+            cell_html(row["cells"][0]),
+        )
+    cells = []
+    for index, cell in enumerate(row["cells"]):
+        filled = cell_html(cell)
+        if index == 0 and row.get("href"):
+            filled = '<a href="%s">%s</a>' % (html.escape(row["href"], quote=True), filled)
+        cells.append("<td>%s</td>" % (filled,))
+    return "<tr>%s</tr>" % ("".join(cells),)
+
+
+def table_html(document):
+    """把一张表铺成 HTML：一个分组建一张表，分组标题用 h2。
+
+    表页与字段页里的就地展开都走这一个函数：同一份数据不该有两种读法，
+    也免得表页修好一处、字段页还留着旧样子。
+    """
+    width = len(document["columns"])
+    head = "<tr>%s</tr>" % "".join(
+        "<th>%s</th>" % (cell_html(cell),) for cell in document["columns"]
+    )
+    parts = []
+    for section in document.get("sections", []):
+        heading = section.get("heading")
+        title = "<h2>%s</h2>" % (cell_html(heading),) if heading else ""
+        rows = "\n        ".join(row_html(row, width) for row in section["rows"])
+        parts.append(
+            '<section class="table-section">%s\n      '
+            '<table class="byte-table table-detail"><thead>%s</thead><tbody>\n        '
+            "%s\n      </tbody></table></section>" % (title, head, rows)
+        )
+    return "\n    ".join(parts)
+
+
+def table_note_html(note, copy):
+    """表自己的说明（数据里有才渲染）：一处说清整张表的来历或约束。"""
+    if not note:
+        return ""
+    return '<p class="table-note">%s</p>' % (cell_html(note),)
+
+
+def table_footnotes_html(document, copy):
+    """表注：正文里的上标要靠它落地，字段页里就地展开时也必须带上。"""
+    notes = document.get("footnotes") or []
+    if not notes:
+        return ""
+    items = "\n        ".join("<li>%s</li>" % (cell_html(note),) for note in notes)
+    return (
+        '<section class="table-footnotes"><h2>%s</h2><ol>\n        %s\n      </ol></section>'
+        % (bilingual(*copy.pair("table.footnotes")), items)
+    )
+
+
+class TableSet:
+    """一个修订版的表：登记、表文件，以及由寄存器数据现算的那几张。
+
+    字段页的就地展开、表索引的链接、表页本身都从这里取文档：哪张表可读、
+    哪张表只有一句原因，只在这一处判断。三处各自猜一遍，就会出现
+    「索引给了链接、字段页却打不开」这种只有读者才发现的死链。
+    """
+
+    def __init__(self, spec, revision, registry, blocks, files):
+        self.spec = spec
+        self.revision = revision
+        self.registry = registry or {}
+        self.blocks = blocks
+        self.files = files or {}
+
+    def entry(self, number):
+        """登记里的一条；没有这张表就返回 None（调用方负责说清缺什么）。"""
+        for table in self.registry.get("tables", []):
+            if table.get("number") == number:
+                return table
+        return None
+
+    def document(self, number, href_prefix=""):
+        """一张表的内容。待补的表返回 None——它没有可比的内容，也不该有空壳页面。
+
+        collected 读表文件；generated 由寄存器数据现算。文件缺失时直接构建失败：
+        登记说「可读」而文件不在，是数据错，不是待补。
+        """
+        entry = self.entry(number)
+        if entry is None:
+            return None
+        status = table_status(entry)
+        if status == "collected":
+            document = self.files.get(number)
+            if document is None:
+                fail("表 %s 标为 collected，但没有对应的表文件" % (number,))
+            return document
+        if status == "generated":
+            source = entry.get("generatedFrom")
+            block_document = self.blocks.get(source)
+            if block_document is None:
+                fail("表 %s 声明由 %r 生成，但这个修订版没有该数据块" % (number, source))
+            return generated_table_document(block_document, source, href_prefix)
+        return None
+
+    def inline_prefix(self, number, current_block):
+        """就地展开时，生成表的行要链回它自己的字段页。
+
+        同块时目标就在相邻文件；跨块才要绕一层。猜错的话，展开出来的
+        表看起来正常，每一行却都指向别的块。
+        """
+        entry = self.entry(number)
+        source = entry.get("generatedFrom") if entry else None
+        if not source or source == current_block:
+            return ""
+        return "../%s/" % (source,)
+
+    def page_prefix(self, number):
+        """表页在 table/ 下：生成表的行从这里绕回块目录。"""
+        entry = self.entry(number)
+        source = entry.get("generatedFrom") if entry else None
+        return "../%s/" % (source,) if source else ""
 
 
 class SitePage:
@@ -299,11 +500,12 @@ class SitePage:
 class Page(SitePage):
     """一个寄存器块的一页：字段内容、地址定位、各类片段。"""
 
-    def __init__(self, entries, spec, revision, block, document, depth, registry):
+    def __init__(self, entries, spec, revision, block, document, depth, registry, tables=None):
         super().__init__(entries, spec, revision, depth)
         self.block = block
         self.document = document
         self.registry = registry
+        self.tables = tables
         self.values.update(
             {
                 "block": block_label(block),
@@ -456,16 +658,58 @@ class Page(SitePage):
         return '<section class="checksum">%s</section>' % ("".join(parts),)
 
     def tables_html(self, byte):
+        """正文里的「见表 X-Y」：可读的就地展开，未收录的给出原因。
+
+        展开用 <details>：不依赖脚本、不导航，浏览器原生就能开合；
+        这就满足了「点开就地显示，不离开当前页」，也不必为了它多写一份
+        前端状态。待补的表没有内容可展开，只把话说清楚——不能给一个
+        点下去什么都没发生的开关，更不能给一条死链。
+        """
         numbers = byte.get("tableRefs") or []
-        if not numbers:
+        if not numbers or self.tables is None:
             return ""
-        refs = []
+        blocks = []
         for number in numbers:
+            entry = self.tables.entry(number)
             copy = self.copy.with_values(number=number)
-            refs.append(bilingual(*copy.pair("byte.table_ref")))
-        return '<p class="byte-tables">%s：%s</p>' % (
+            label = bilingual(*copy.pair("byte.table_ref"))
+            if entry is None:
+                blocks.append(
+                    '<p class="table-pending">%s</p>' % (label,)
+                )
+                continue
+            status = table_status(entry)
+            if status == "pending":
+                blocks.append(self.pending_html(entry, label, copy))
+                continue
+            document = self.tables.document(
+                number, self.tables.inline_prefix(number, self.block)
+            )
+            blocks.append(
+                '<details class="table-inline" data-table-number="%s">'
+                '<summary>%s</summary>%s</details>'
+                % (
+                    html.escape(number, quote=True),
+                    label,
+                    table_html(document),
+                )
+            )
+        return '<section class="byte-tables"><h2>%s</h2>%s</section>' % (
             bilingual(*self.copy.pair("byte.tables")),
-            "、".join(refs),
+            "".join(blocks),
+        )
+
+    def pending_html(self, entry, label, copy):
+        """未收录的表：一段说明 + 那句原因，读者不用去别处找。"""
+        reason = entry.get("pendingReason") or {}
+        return (
+            '<div class="table-pending">%s<p class="table-pending-hint">%s</p>'
+            '<p class="table-pending-reason">%s</p></div>'
+            % (
+                label,
+                bilingual(*copy.pair("tables.pending_hint")),
+                bilingual(*byte_pair(reason)) if reason else "",
+            )
         )
 
     # ---- 整页 -----------------------------------------------------------
@@ -568,28 +812,6 @@ class Page(SitePage):
 def copy_with(values):
     """占位符取值：模板缺哪个键就在构建期失败，不留空位。"""
     return dict(values)
-
-
-def load_table_documents(data_dir):
-    """读 tables/ 下的表文件：{(spec, revision): {表号: 表文档}}。
-
-    搜索要索引表里的格值（取值命中字段）。表与寄存器块是两种文档，
-    这里只按目录位置识别（tables/table-<表号>.json），不依赖表清单
-    页的渲染逻辑——那页怎么展示是表页的事，搜索只取格值文本。
-    """
-    documents = {}
-    for path in sorted(Path(data_dir).rglob("*.json")):
-        parts = path.relative_to(Path(data_dir)).parts
-        if len(parts) != 4 or parts[2] != "tables":
-            continue
-        stem = parts[3][: -len(".json")]
-        if not stem.startswith("table-"):
-            continue
-        document = json.loads(path.read_text(encoding="utf-8"))
-        documents.setdefault((parts[0], revision_label(parts[1])), {})[
-            stem[len("table-"):]
-        ] = document
-    return documents
 
 
 def _value_text(value, meaning, lang):
@@ -766,13 +988,21 @@ class TablesPage(SitePage):
         rows = []
         for table in self.registry.get("tables", []):
             status = table_status(table)
+            number = table["number"]
+            label = bilingual(
+                *self.copy.with_values(number=number).pair("byte.table_ref")
+            )
+            # 待补的表不给链接：表页根本不会生成，链接就是死链。
+            if status != "pending":
+                label = '<a href="table/%s.html">%s</a>' % (
+                    html.escape(number, quote=True),
+                    label,
+                )
             rows.append(
                 '<tr class="%s"><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
                 % (
                     status,
-                    bilingual(
-                        *self.copy.with_values(number=table["number"]).pair("byte.table_ref")
-                    ),
+                    label,
                     escape_data(table["section"]),
                     bilingual(*byte_pair(table["title"])),
                     bilingual(*self.copy.pair(STATUS_COPY[status])),
@@ -780,13 +1010,126 @@ class TablesPage(SitePage):
             )
         return "\n      ".join(rows)
 
+    def reasons(self):
+        """未收录原因：单独一张表，按表号一行一句。
+
+        不塞进索引表的某一列——原因是整句，塞进去会把索引表撑成
+        「一行 193px」那样（#12）。分开列，读者要查原因时再看。
+        """
+        pending = [
+            table
+            for table in self.registry.get("tables", [])
+            if table_status(table) == "pending"
+        ]
+        if not pending:
+            return ""
+        rows = []
+        for table in pending:
+            reason = table.get("pendingReason") or {}
+            rows.append(
+                '<tr class="pending-reason"><td>%s</td><td>%s</td></tr>'
+                % (
+                    bilingual(
+                        *self.copy.with_values(number=table["number"]).pair("byte.table_ref")
+                    ),
+                    bilingual(*byte_pair(reason)) if reason else "",
+                )
+            )
+        return (
+            '<section class="table-reasons"><h2>%s</h2>'
+            "<p>%s</p>"
+            '<table class="byte-table table-registry"><thead><tr>'
+            "<th>%s</th><th>%s</th></tr></thead><tbody>\n      %s\n      </tbody></table></section>"
+            % (
+                bilingual(*self.copy.pair("tables.reasons")),
+                bilingual(*self.copy.pair("tables.pending_reason")),
+                bilingual(*self.copy.pair("tables.col.number")),
+                bilingual(*self.copy.pair("tables.col.reason")),
+                "\n      ".join(rows),
+            )
+        )
+
     def render(self, template, switch_template):
         title_zh, title_en = self.titles("tables.title")
         return self.finish(
             template,
             switch_template,
-            {"title_zh": title_zh, "title_en": title_en, "rows": self.rows()},
+            {
+                "title_zh": title_zh,
+                "title_en": title_en,
+                "rows": self.rows(),
+                "reasons": self.reasons(),
+            },
         )
+
+
+class TablePage(SitePage):
+    """一张表的独立页面：/sff-8472/12.4/table/5-1.html。
+
+    表页与字段页的就地展开调用同一个 table_html()，两处不可能长成两样；
+    表页多的只是外壳（出处、表说明、表注）。
+    """
+
+    def __init__(self, entries, spec, revision, registry_entry, document, depth):
+        super().__init__(entries, spec, revision, depth)
+        self.registry_entry = registry_entry
+        self.document = document
+        self.copy = Copy(entries, self.values)
+
+    def render(self, template, switch_template):
+        number = self.registry_entry["number"]
+        title = self.registry_entry["title"]
+        # 页面标题用表自己的标题（双语节点），<title> 用「表号 + 纯标题」。
+        heading = "%s %s" % (
+            bilingual(
+                *self.copy.with_values(number=number).pair("byte.table_ref")
+            ),
+            bilingual(*byte_pair(title)),
+        )
+        title_zh = "%s %s" % (plain_copy(self.copy, number, "zh"), title["zh"])
+        title_en = "%s %s" % (plain_copy(self.copy, number, "en"), title["en"])
+        origin = ""
+        where = self.document.get("where")
+        if where:
+            # 只用行内元素：这段会被放进 <p class="table-origin">。
+            origin = "<strong>%s</strong> · %s" % (
+                bilingual(*self.copy.pair("tables.where")),
+                bilingual(*byte_pair(where)),
+            )
+        # 由寄存器数据生成的表要说明来历，否则读者会以为它也是正文搬运来的。
+        # 「不单独维护」正是这类表存在的理由，说清楚比让人猜好。
+        source = self.registry_entry.get("generatedFrom")
+        generated = ""
+        if source:
+            generated = '<p class="table-generated">%s</p>' % (
+                bilingual(*self.copy.pair("tables.generated_from")),
+            )
+        return self.finish(
+            template,
+            switch_template,
+            {
+                "number": number,
+                "generated": generated,
+                "title_zh": title_zh,
+                "title_en": title_en,
+                "heading": heading,
+                "origin": origin,
+                "tables_href": "../tables.html",
+                "note": table_note_html(self.document.get("note"), self.copy),
+                "table": table_html(self.document),
+                "footnotes": table_footnotes_html(self.document, self.copy),
+            },
+        )
+
+
+def plain_copy(copy, number, lang):
+    """表页 <title> 里的「表 X-Y」：纯文本，不带双语标记。
+
+    两种语言必须各取各的：「表 5-1」出现在英文 data-title-en 里，
+    浏览器标签页和分享卡片都会把它当成英文标题。
+    """
+    zh, en = copy.with_values(number=number).pair("byte.table_ref")
+    return plain(zh if lang == "zh" else en)
 
 
 def build(data_dir, dist_dir, site_dir, schema_dir):
@@ -801,6 +1144,7 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
     byte_template = (templates / "byte.html").read_text(encoding="utf-8")
     index_template = (templates / "index.html").read_text(encoding="utf-8")
     tables_template = (templates / "tables.html").read_text(encoding="utf-8")
+    table_template = (templates / "table.html").read_text(encoding="utf-8")
     switch_template = (templates / "lang-switch.html").read_text(encoding="utf-8")
 
     dist = Path(dist_dir).resolve()
@@ -816,14 +1160,34 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
     shutil.copyfile(Path(site_dir) / "search.js", dist / "search.js")
 
     blocks, registries = load_blocks(data_dir)
-    table_documents = load_table_documents(data_dir)
+    table_files = load_tables(data_dir)
+    table_documents = table_files
     revisions = set()
+    table_sets = {}
     for spec, revision, block, document in blocks:
         registry = registries.get((spec, revision))
+        key = (spec, revision)
+        if key not in table_sets:
+            table_sets[key] = TableSet(
+                spec,
+                revision,
+                registry,
+                {name: doc for s, r, name, doc in blocks if (s, r) == key},
+                table_files.get(key, {}),
+            )
         out_dir = dist / spec / revision / block
         out_dir.mkdir(parents=True)
         depth = len(out_dir.relative_to(dist).parts)
-        page = Page(entries, spec, revision, block, document, depth, registry)
+        page = Page(
+            entries,
+            spec,
+            revision,
+            block,
+            document,
+            depth,
+            registry,
+            tables=table_sets[key],
+        )
         page.values["lang_switch"] = page.switcher(switch_template)
 
         # 每个地址一页：条目覆盖了哪些地址，就为哪些地址生成页面。
@@ -850,6 +1214,34 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
         (rev_dir / "tables.html").write_text(
             page.render(tables_template, switch_template), encoding="utf-8", newline="\n"
         )
+
+        # 表页：登记里说「可读」的每张表一页，按表号命名。
+        # 待补的表不生成页面——索引不给链接，字段页也不展开，三处同一份判断。
+        tables = table_sets.get((spec, revision))
+        if tables is None:
+            continue
+        table_dir = rev_dir / "table"
+        for entry in registry.get("tables", []):
+            number = entry["number"]
+            if table_status(entry) == "pending":
+                continue
+            document = tables.document(number, tables.page_prefix(number))
+            if document is None:
+                continue
+            table_dir.mkdir(parents=True, exist_ok=True)
+            table_page = TablePage(
+                entries,
+                spec,
+                revision,
+                entry,
+                document,
+                len(table_dir.relative_to(dist).parts),
+            )
+            (table_dir / ("%s.html" % (number,))).write_text(
+                table_page.render(table_template, switch_template),
+                encoding="utf-8",
+                newline="\n",
+            )
 
     print("构建完成：%d 个寄存器块，产物在 %s" % (len(blocks), dist))
     return 0

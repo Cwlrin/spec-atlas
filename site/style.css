@@ -156,9 +156,70 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
 }
 .search-empty { color: var(--muted); margin: 0.6rem 0 0; }
 
+/* 04 表系统：表页、字段页的就地展开、待补说明。
+
+   窄屏下表格横向滚动，而不是砍掉某一列：表页砍掉的可能是整张表唯一
+   有内容的列，那比要横着划一下糟得多。所以下面那条「窄屏隐藏第三列」
+   只留给索引页（.byte-index）——索引的第三列是说明，可以牺牲。 */
+.table-origin { color: var(--muted); margin: 0 0 1rem; }
+.table-generated { margin: 0.5rem 0 0; }
+
+.table-section { overflow-x: auto; margin-top: 1rem; }
+.table-section h2 { font-size: 1.05rem; margin: 1.5rem 0 0; }
+.table-detail { margin-top: 0.5rem; }
+/* 地址、字节数这类短列不该被挤成竖排单字：表头允许撑宽，横向滚动兜底。
+   「A2h 地/址」竖下来不仅难看，还让人以为是两个字段。 */
+.table-detail th,
+.table-detail td:first-child,
+.table-detail td:nth-child(2) { white-space: nowrap; }
+.table-detail td:nth-child(2) { width: 1%; }
+
+.table-note,
+.table-footnotes { color: var(--muted); margin-top: 1.5rem; }
+.table-footnotes h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+.table-footnotes ol { margin: 0; padding-left: 1.5rem; }
+
+/* 就地展开：<details> 自带开合，不依赖脚本，也不导航。
+   summary 做成一行可点的提示条，展开后正文接在下面。 */
+.byte-tables h2 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
+.table-inline {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-top: 0.5rem;
+  background: var(--bg);
+}
+.table-inline > summary {
+  padding: 0.45rem 0.7rem;
+  cursor: pointer;
+  color: var(--accent);
+  background: var(--bg-muted);
+  border-radius: 6px;
+}
+.table-inline[open] > summary { border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; }
+.table-inline > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.table-inline .table-section { margin: 0; padding: 0 0.7rem 0.5rem; }
+
+/* 未收录的表：说清「没有内容可展开」与原因，不给会落空的开关。 */
+.table-pending {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--bg-muted);
+  border-left: 3px solid var(--line);
+  border-radius: 0 6px 6px 0;
+}
+.table-pending > .i18n { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+.table-pending-hint,
+.table-pending-reason { margin: 0.35rem 0 0; color: var(--muted); }
+.table-pending-reason { color: var(--ink); }
+
+/* 未收录原因单独成表：整句排得开，不把索引行撑高（见 #12）。 */
+.table-reasons { margin-top: 2rem; }
+.table-reasons h2 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+.table-reasons > p { color: var(--muted); margin: 0; }
+
 @media (max-width: 40rem) {
   .field-meta { grid-template-columns: 1fr; gap: 0.15rem; }
   .field-meta dt { margin-top: 0.6rem; }
-  .byte-table th:nth-child(3),
-  .byte-table td:nth-child(3) { display: none; }
+  .byte-index th:nth-child(3),
+  .byte-index td:nth-child(3) { display: none; }
 }
