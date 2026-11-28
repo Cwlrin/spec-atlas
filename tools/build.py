@@ -37,6 +37,9 @@ COPY_FILE = "i18n.json"
 LANGS = ("zh", "en")
 DEFAULT_LANG = "zh"
 
+# 原样拷进产物的静态资源：页面只按相对路径引用它们。
+ASSETS = ("style.css", "lang.js", "notice.js")
+
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8", errors="replace")
@@ -467,6 +470,12 @@ class SitePage:
             "style_href": "../" * depth + "style.css",
             "lang_href": "../" * depth + "lang.js",
             "search_href": "../" * depth + "search.js",
+            "notice_href": "../" * depth + "notice.js",
+            # 深度就是当前目录到 dist/ 的层数，往上走这么多层正好落在站点根。
+            "home_href": "../" * depth + "index.html",
+            # 字段页与索引页同目录，索引导航就是相邻文件，不必绕回站点根。
+            "index_href": "index.html",
+
         }
 
     def finish(self, template, switch_template, values):
@@ -491,10 +500,25 @@ class SitePage:
             },
         )
 
-    def titles(self, key):
-        """<title> 与 data-title-*：纯文本，不带标签。"""
-        zh, en = self.copy.pair(key)
-        return plain(zh), plain(en)
+
+    def byte_copy(self, byte):
+        values = dict(self.values)
+        values.update(
+            {
+                "address": byte["address"],
+                "address_hex": hex_address(byte["address"]),
+                "length": byte.get("length", 1),
+                "name_zh": byte["name"]["zh"],
+                "name_en": byte["name"]["en"],
+                "name": byte["name"],
+                "description": byte["description"],
+            }
+        )
+        return Copy(self.entries, values)
+
+    def titles(self, copy, key):
+        return titles(copy, key)
+
 
 
 class Page(SitePage):
@@ -739,7 +763,7 @@ class Page(SitePage):
         )
 
     def render_index(self, template, tables_for_revision):
-        title_zh, title_en = self.titles("index.title")
+        title_zh, title_en = self.titles(self.copy, "index.title")
         return render(
             self.copy.expand(template),
             dict(
@@ -1053,7 +1077,7 @@ class TablesPage(SitePage):
         )
 
     def render(self, template, switch_template):
-        title_zh, title_en = self.titles("tables.title")
+        title_zh, title_en = self.titles(self.copy, "tables.title")
         return self.finish(
             template,
             switch_template,
@@ -1135,6 +1159,348 @@ def plain_copy(copy, number, lang):
     return plain(zh if lang == "zh" else en)
 
 
+def titles(copy, key):
+    """<title> 与 data-title-*：纯文本，不带标签。"""
+    zh, en = copy.pair(key)
+    return plain(zh), plain(en)
+
+
+# 图 4-1：双线地址与页选择。分区边界取自表 4-1（A0h）、表 4-2（A2h）与表 4-3 / §10.3（页），
+# 只在这里声明一次：框的位置、高度、字节数、区间文字都由它推出来，模板里不写任何一个数字。
+# 等 A0h 与 A2h 的寄存器数据收齐（#3、#5），这张分区表可以改成从 data/ 生成，图的形状不变。
+FIGURE_MARGIN = 10
+FIGURE_SCALE = 1.9       # 每字节多少像素：地址列共用一把尺子，框高才能跨列比较
+FIGURE_MIN_BAND = 24     # 窄到放不下一行字的分区抬到一行高（0.7rem 单行约 21）；图注写明了这条规则
+FIGURE_COMPACT = 34      # 低于这个高度改用紧凑单行，免得两行字被框裁掉
+FIGURE_TOP = 40
+FIGURE_HEAD = 28
+FIGURE_HEIGHT = 700
+FIGURE_A0 = (
+    ("home.figure.a0.id", 0, 95, ""),
+    ("home.figure.a0.vendor", 96, 127, ""),
+    ("home.figure.a0.reserved", 128, 255, "is-reserved"),
+)
+FIGURE_A2 = (
+    ("home.figure.a2.threshold", 0, 55, ""),
+    ("home.figure.a2.cal", 56, 91, ""),
+    ("home.figure.a2.reserved", 92, 95, "is-reserved"),
+    ("home.figure.a2.diag", 96, 119, ""),
+    ("home.figure.a2.vendor", 120, 126, ""),
+    ("home.figure.a2.select", 127, 127, "is-select"),
+)
+FIGURE_COLUMNS = (
+    ("home.figure.a0", 10, 300, FIGURE_A0),
+    ("home.figure.a2", 340, 330, FIGURE_A2),
+)
+FIGURE_PAGES = (
+    ("home.figure.page.00", 10, 210, ""),
+    ("home.figure.page.02", 230, 130, ""),
+    ("home.figure.page.reserved", 370, 130, "is-reserved"),
+    ("home.figure.page.vendor", 510, 160, ""),
+)
+FIGURE_PAGE_HEAD_Y = 566
+FIGURE_PAGE_TOP = 598
+FIGURE_PAGE_HEIGHT = 96
+# 页 00h 的 128-255 里，前半用户可写、后半厂商控制。厂商控制再窄也要留得下一行字，
+# 所以它的高度取「按字节算」与下限的较大者，剩下的全给用户区。
+FIGURE_PAGE00 = ("home.figure.page.00.user", "home.figure.page.00.vendor", 128, 255, 248)
+# 页的字节范围与切分点只写在 FIGURE_PAGE00 里，跨度算出来，不另抄一份。
+FIGURE_PAGE_BYTES = FIGURE_PAGE00[3] - FIGURE_PAGE00[2] + 1
+# 画布右缘由内容推出来：谁最靠右谁说了算，不手填一个和内容无关的宽度。
+FIGURE_WIDTH = max(
+    [x + width for _key, x, width, _bands in FIGURE_COLUMNS]
+    + [x + width for _key, x, width, _extra in FIGURE_PAGES]
+) + FIGURE_MARGIN
+
+
+def figure_class(*names):
+    """把基础类名与修饰类名拼成一个 class 属性：空格由这里管，表里只写类名。"""
+    return " ".join(name for name in names if name)
+
+
+def figure_range(begin, end):
+    """一字节的分区写成 "127"，不要写成 "127-127"。"""
+    return "%d" % (begin,) if begin == end else "%d-%d" % (begin, end)
+
+
+def figure_bands(bands):
+    """把分区表排成一列：高度按字节数算，窄到放不下一行字的才抬到下限。"""
+    laid, top = [], FIGURE_TOP
+    for key, begin, end, extra in bands:
+        size = end - begin + 1
+        height = max(FIGURE_MIN_BAND, int(round(size * FIGURE_SCALE)))
+        laid.append(
+            {
+                "key": key,
+                "begin": begin,
+                "end": end,
+                "extra": extra,
+                "size": size,
+                "top": top,
+                "height": height,
+            }
+        )
+        top += height
+    return laid
+
+
+def figure_text(x, y, width, height, lines):
+    """SVG 里的文字走 HTML：双语节点、换行、字号都由浏览器处理，缩放时跟着一起放大。"""
+    out = [
+        '      <foreignObject x="%d" y="%d" width="%d" height="%d">'
+        % (x, y, width, height)
+    ]
+    out.extend("        " + line for line in lines)
+    out.append("      </foreignObject>")
+    return out
+
+
+def figure_name(copy, key, size=None):
+    """分区名从文案表取；字节数由区间算出来再填进占位符，不写进文案。"""
+    values = dict(copy.values)
+    if size is not None:
+        values["size"] = size
+    return bilingual(*Copy(copy.entries, values).pair(key))
+
+
+def figure_label(copy, x, y, width, key):
+    return figure_text(
+        x,
+        y,
+        width,
+        FIGURE_HEAD,
+        ['<div class="band-head">', "  <p>%s</p>" % (figure_name(copy, key),), "</div>"],
+    )
+
+
+def figure_body(copy, name_key, begin, end, height):
+    """框里的字：够高就名字在上、区间在下，矮就并成一行，区间在前更好认。
+
+    begin 为 None 表示这个框不是字节区间（比如一整页）：只写名字，不编一个区间出来。
+    """
+    compact = height < FIGURE_COMPACT
+    span = None if begin is None else figure_range(begin, end)
+    size = None if begin is None else end - begin + 1
+    lines = ['<div class="band-body%s">' % (" is-compact" if compact else "")]
+    if compact and span is not None:
+        lines.append('  <p class="band-range">%s</p>' % (span,))
+        lines.append('  <p class="band-name">%s</p>' % (figure_name(copy, name_key),))
+    else:
+        lines.append('  <p class="band-name">%s</p>' % (figure_name(copy, name_key, size),))
+        if span is not None:
+            lines.append('  <p class="band-range">%s</p>' % (span,))
+    lines.append("</div>")
+    return lines
+
+
+def figure_band(copy, x, width, band):
+    """一个分区：一个框 + 里面的名字与区间。"""
+    out = [
+        '      <rect class="%s" x="%d" y="%d" width="%d" height="%d"'
+        ' data-bytes="%d"></rect>'
+        % (
+            figure_class("band-box", band["extra"]),
+            x,
+            band["top"],
+            width,
+            band["height"],
+            band["size"],
+        )
+    ]
+    out.extend(
+        figure_text(
+            x,
+            band["top"],
+            width,
+            band["height"],
+            figure_body(copy, band["key"], band["begin"], band["end"], band["height"]),
+        )
+    )
+    return out
+
+
+def render_figure_page00(copy, x, width):
+    """页 00h：一个页框，按字节切成用户区与厂商控制两块，切分位置算出来。"""
+    user_key, vendor_key, begin, end, cut = FIGURE_PAGE00
+    total = end - begin + 1
+    vendor_bytes = end - cut + 1
+    user_bytes = cut - begin
+    # 厂商控制太窄也要留得下一行字，抬起来的高度从用户区里让出来。
+    vendor = min(
+        FIGURE_PAGE_HEIGHT - FIGURE_COMPACT,
+        max(FIGURE_MIN_BAND, int(round(vendor_bytes * FIGURE_SCALE))),
+    )
+    user = FIGURE_PAGE_HEIGHT - vendor
+    out = [
+        '      <rect class="figure-group" x="%d" y="%d" width="%d" height="%d"'
+        ' data-bytes="%d"></rect>' % (x, FIGURE_PAGE_TOP, width, FIGURE_PAGE_HEIGHT, total),
+        '      <rect class="band-box" x="%d" y="%d" width="%d" height="%d"'
+        ' data-bytes="%d"></rect>' % (x, FIGURE_PAGE_TOP, width, user, user_bytes),
+        '      <line class="band-rule" x1="%d" y1="%d" x2="%d" y2="%d"></line>'
+        % (x, FIGURE_PAGE_TOP + user, x + width, FIGURE_PAGE_TOP + user),
+        '      <rect class="band-box" x="%d" y="%d" width="%d" height="%d"'
+        ' data-bytes="%d"></rect>'
+        % (x, FIGURE_PAGE_TOP + user, width, vendor, vendor_bytes),
+    ]
+    out.extend(
+        figure_text(
+            x,
+            FIGURE_PAGE_TOP,
+            width,
+            user,
+            figure_body(copy, user_key, begin, cut - 1, user),
+        )
+    )
+    out.extend(
+        figure_text(
+            x,
+            FIGURE_PAGE_TOP + user,
+            width,
+            vendor,
+            figure_body(copy, vendor_key, cut, end, vendor),
+        )
+    )
+    return out
+
+
+def render_figure(copy):
+    """图 4-1：两个地址块的分区，以及页选择字节扇出的四类页。
+
+    几何由上面的分区表推出来，文字全部来自文案表，不引用任何位图，
+    所以放大到任意比例都不会糊。两个地址列包在 <g class="bus-column"> 里，
+    页行包在 <g class="bus-pages"> 里：哪块是哪块由标记说清楚，不靠坐标猜。
+    """
+    out = [
+        '<figure class="bus-map">',
+        '  <svg class="bus-map-svg" viewBox="0 0 %d %d" role="img"'
+        ' aria-labelledby="bus-map-title">' % (FIGURE_WIDTH, FIGURE_HEIGHT),
+        "    <defs>",
+        '      <marker id="bus-map-arrow" viewBox="0 0 10 10" refX="9" refY="5"'
+        ' markerWidth="6" markerHeight="6" orient="auto">',
+        '        <path class="flow-arrow" d="M0 0 L10 5 L0 10 Z"></path>',
+        "      </marker>",
+        "    </defs>",
+    ]
+    select_bottom = FIGURE_TOP
+    for key, x, width, bands in FIGURE_COLUMNS:
+        out.append("    <g class=\"bus-column\">")
+        out.extend(figure_label(copy, x, 6, width, key))
+        laid = figure_bands(bands)
+        for band in laid:
+            out.extend(figure_band(copy, x, width, band))
+        out.append("    </g>")
+        select_bottom = laid[-1]["top"] + laid[-1]["height"]
+        select_x = x + width // 2
+
+    out.append("    <g class=\"bus-pages\">")
+    for key, x, width, _extra in FIGURE_PAGES:
+        out.extend(figure_label(copy, x, FIGURE_PAGE_HEAD_Y, width, key))
+    out.extend(render_figure_page00(copy, FIGURE_PAGES[0][1], FIGURE_PAGES[0][2]))
+    for key, x, width, extra in FIGURE_PAGES[1:]:
+        out.append(
+            '      <rect class="%s" x="%d" y="%d" width="%d"'
+            ' height="%d" data-bytes="%d"></rect>'
+            % (
+                figure_class("band-box", extra),
+                x,
+                FIGURE_PAGE_TOP,
+                width,
+                FIGURE_PAGE_HEIGHT,
+                FIGURE_PAGE_BYTES,
+            )
+        )
+        out.extend(
+            figure_text(
+                x,
+                FIGURE_PAGE_TOP,
+                width,
+                FIGURE_PAGE_HEIGHT,
+                figure_body(copy, key + ".body", None, None, FIGURE_PAGE_HEIGHT),
+            )
+        )
+    out.append("    </g>")
+
+    # 页选择在 A2h 的末尾：它往下一扇出，128-255 才落到具体的页里。
+    for _key, x, width, _extra in FIGURE_PAGES:
+        target = x + width // 2
+        out.append(
+            '      <path class="flow" d="M%d %d V500 C%d 542, %d 528, %d 558"'
+            ' marker-end="url(#bus-map-arrow)"></path>'
+            % (select_x, select_bottom, select_x, target, target)
+        )
+
+    out.append("  </svg>")
+    out.append(
+        '  <figcaption class="figure-caption" id="bus-map-title">%s</figcaption>'
+        % (bilingual(*copy.pair("home.figure.caption")),)
+    )
+    out.append("</figure>")
+    return "\n".join(out)
+def render_home(template, entries, blocks, switch_template, notice):
+    """站点首页：讲清这条总线的形状，再把已收录的映射列出去处。
+
+    首页不依赖任何单个寄存器映射，所以先渲染它；映射清单来自 data/，
+    收录了哪些就列哪些，不在这里写死。
+    """
+    # 协议名从 data/ 推出来，不在代码里另写一份（写两份迟早对不上）。
+    # 没有数据就没有首页可渲染：校验阶段已经拦下，这里只兜住不变量。
+    if not blocks:
+        fail("没有任何寄存器映射，首页无从渲染")
+    spec = blocks[0][0]
+    values = {
+        "default_lang": DEFAULT_LANG,
+        "spec": spec.upper(),
+        "style_href": "style.css",
+        "lang_href": "lang.js",
+        "notice_href": "notice.js",
+        "notice": notice,
+    }
+    copy = Copy(entries, values)
+    title_zh, title_en = titles(copy, "home.title")
+    values["lang_switch"] = render(
+        copy.expand(switch_template),
+        {
+            "pressed_zh": "true" if DEFAULT_LANG == "zh" else "false",
+            "pressed_en": "true" if DEFAULT_LANG == "en" else "false",
+        },
+    )
+    values["blocks"] = render_home_blocks(copy, blocks)
+    values["figure"] = render_figure(copy)
+    return render(
+        copy.expand(template),
+        dict(values, title_zh=title_zh, title_en=title_en),
+    )
+
+
+def render_home_blocks(copy, blocks):
+    """已收录的映射：一个一行，链接到它自己的索引页。
+
+    字节数取自 document["size"]，不写进文案：数据变了文案不该跟着错。
+    """
+    items = []
+    for spec, revision, block, document in blocks:
+        key = "home.block.%s" % (block,)
+        blurb = copy.pair(key) if key in copy.entries else copy.pair("home.block.other")
+        size = Copy(copy.entries, dict(copy.values, size=document["size"])).pair(
+            "home.block.size"
+        )
+        items.append(
+            '<li><a href="%s/%s/%s/index.html"><code>%s</code> '
+            '<span class="block-go">%s</span></a>'
+            '<span class="block-meta">%s · %s</span></li>'
+            % (
+                html.escape(spec),
+                html.escape(revision),
+                html.escape(block),
+                block_label(block),
+                bilingual(*copy.pair("home.open")),
+                bilingual(*blurb),
+                bilingual(*size),
+            )
+        )
+    return "\n    ".join(items)
+
+
 def build(data_dir, dist_dir, site_dir, schema_dir):
     _, errors = schema_check.validate_data_dir(data_dir, schema_dir)
     if errors:
@@ -1149,6 +1515,8 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
     tables_template = (templates / "tables.html").read_text(encoding="utf-8")
     table_template = (templates / "table.html").read_text(encoding="utf-8")
     switch_template = (templates / "lang-switch.html").read_text(encoding="utf-8")
+    home_template = (templates / "home.html").read_text(encoding="utf-8")
+    notice_template = (templates / "notice.html").read_text(encoding="utf-8")
 
     dist = Path(dist_dir).resolve()
     root = ROOT.resolve()
@@ -1158,9 +1526,12 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
         shutil.rmtree(dist)
     dist.mkdir(parents=True)
 
-    shutil.copyfile(Path(site_dir) / "style.css", dist / "style.css")
-    shutil.copyfile(Path(site_dir) / "lang.js", dist / "lang.js")
+    for asset in ASSETS:
+        shutil.copyfile(Path(site_dir) / asset, dist / asset)
     shutil.copyfile(Path(site_dir) / "search.js", dist / "search.js")
+
+    notice = render(Copy(entries, {"default_lang": DEFAULT_LANG}).expand(notice_template), {})
+
 
     blocks, registries = load_blocks(data_dir)
     table_files = load_tables(data_dir)
@@ -1192,6 +1563,7 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
             tables=table_sets[key],
         )
         page.values["lang_switch"] = page.switcher(switch_template)
+        page.values["notice"] = notice
 
         # 每个地址一页：条目覆盖了哪些地址，就为哪些地址生成页面。
         for address in range(document["size"]):
@@ -1214,6 +1586,7 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
         rev_dir.mkdir(parents=True, exist_ok=True)
         depth = len(rev_dir.relative_to(dist).parts)
         page = TablesPage(entries, spec, revision, registry, depth)
+        page.values["notice"] = notice
         (rev_dir / "tables.html").write_text(
             page.render(tables_template, switch_template), encoding="utf-8", newline="\n"
         )
@@ -1240,13 +1613,20 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
                 document,
                 len(table_dir.relative_to(dist).parts),
             )
+            table_page.values["notice"] = notice
             (table_dir / ("%s.html" % (number,))).write_text(
                 table_page.render(table_template, switch_template),
                 encoding="utf-8",
                 newline="\n",
             )
 
-    print("构建完成：%d 个寄存器块，产物在 %s" % (len(blocks), dist))
+    (dist / "index.html").write_text(
+        render_home(home_template, entries, blocks, switch_template, notice),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    print("构建完成：%d 个寄存器映射，产物在 %s" % (len(blocks), dist))
     return 0
 
 
