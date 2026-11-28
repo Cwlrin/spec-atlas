@@ -802,7 +802,10 @@ class Page(SitePage):
         if length == 1:
             return ""
         start = byte["address"]
-        links = "".join(
+        # 链接之间必须留断点：16 个地址首尾相接会变成一个约 1000px 的不可断长词，
+        # 把「名称」列的 min-content 撑破容器（#12）。空格比任何换行策略都可靠——
+        # 它同时提供了断点与折叠后的间隙，不依赖 CJK 行内断行规则。
+        links = " ".join(
             '<a href="%d.html">%s</a>' % (address, hex_address(address))
             for address in range(start + 1, start + length)
         )
@@ -1038,7 +1041,7 @@ class TablesPage(SitePage):
         return (
             '<section class="table-reasons"><h2>%s</h2>'
             "<p>%s</p>"
-            '<table class="byte-table table-registry"><thead><tr>'
+            '<table class="byte-table table-reasons-table"><thead><tr>'
             "<th>%s</th><th>%s</th></tr></thead><tbody>\n      %s\n      </tbody></table></section>"
             % (
                 bilingual(*self.copy.pair("tables.reasons")),

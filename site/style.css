@@ -94,6 +94,31 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
 .byte-table a { color: var(--accent); text-decoration: none; }
 .byte-table a:hover { text-decoration: underline; }
 
+/* 索引表的列宽必须由声明决定，不能由内容决定（#12）。
+
+   auto 布局下，任一单元格里的不可断长词都会变成整列的 min-content，
+   列宽一路被撑到超出容器，剩下的列只能拿到最小值。改成 fixed 布局后，
+   列宽只看下面这三条声明，内容再长也只在本列内换行。 */
+.byte-index { table-layout: fixed; }
+.byte-index th:nth-child(1),
+.byte-index td:nth-child(1) { width: 5.5rem; white-space: nowrap; }
+/* 名称列封顶三分之一：它是短标签加地址串，说明才是主列，剩下的宽度都归说明。 */
+.byte-index th:nth-child(2),
+.byte-index td:nth-child(2) { width: 33%; }
+.byte-index th:nth-child(3),
+.byte-index td:nth-child(3) { width: auto; }
+
+/* 字段内地址：16 个链接跟着字段名后面流排，用尽同一行的余量再折行；
+   设成块级会把名字那一行的余量白白浪费掉，长字段平白多出一行。 */
+.byte-index .offsets {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.byte-index .offsets a { color: var(--muted); }
+.byte-index .offsets a:hover { color: var(--accent); }
+
 /* 索引里的保留区：不给链接，用弱化色与左侧细线标出，别和「待补」混淆。 */
 .byte-table tr.reserved td { color: var(--muted); }
 .byte-table tr.reserved td:first-child { border-left: 3px solid var(--line); }
@@ -124,9 +149,35 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
 .bit-table td:first-child { width: 4rem; }
 .bit-table tr.reserved td { color: var(--muted); }
 
-/* 表格清单：表号用等宽字体便于竖向扫读。 */
-.table-registry td:first-child { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; white-space: nowrap; }
-.table-registry td:nth-child(2) { color: var(--muted); white-space: nowrap; }
+/* 表格清单：表号用等宽字体便于竖向扫读。
+
+   四列的 min-content 加起来会超过窄屏容器（表标题是最长的那列），auto 布局
+   于是撑破视口。fixed 布局把宽度锁在下面几条声明上，长标题只在本列内换行；
+   表格清单不砍列——每一列都是清单的全部信息。 */
+.table-registry { table-layout: fixed; }
+.table-registry td:first-child,
+.table-registry th:first-child {
+  width: 4rem;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  white-space: nowrap;
+}
+.table-registry td:nth-child(2),
+.table-registry th:nth-child(2) { width: 4.5rem; color: var(--muted); white-space: nowrap; }
+.table-registry td:nth-child(3),
+.table-registry th:nth-child(3) { width: auto; }
+.table-registry td:nth-child(4),
+.table-registry th:nth-child(4) { width: 6.5rem; }
+
+/* 未收录原因表只有两列，第二列是整句解释。
+
+   它不带 table-registry、也不带任何清单类名：那些类名里有「第二列不换行」与
+   「窄屏藏第二列」，用在整句解释上一个把表撑破容器、一个把内容整列藏没。
+   所以它只自带两列声明：表号定宽不换行，原因占剩余宽度并正常换行。 */
+.table-reasons-table { table-layout: fixed; }
+.table-reasons-table td:first-child,
+.table-reasons-table th:first-child { width: 5rem; white-space: nowrap; }
+.table-reasons-table td:nth-child(2),
+.table-reasons-table th:nth-child(2) { width: auto; white-space: normal; }
 
 /* 07 搜索：索引随页面内嵌，这里只管样式。结果行沿用表格行的扫读节奏。 */
 .site-search { margin: 1rem 0 1.5rem; }
@@ -222,4 +273,8 @@ code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
   .field-meta dt { margin-top: 0.6rem; }
   .byte-index th:nth-child(3),
   .byte-index td:nth-child(3) { display: none; }
+  /* 第三列隐藏后它那一格没有宽度可用，fixed 布局会把余量塞给没声明宽度的列；
+     地址列只有 5 个字符，让名称列吃下这段余量，别把地址列撑到半屏。 */
+  .byte-index th:nth-child(2),
+  .byte-index td:nth-child(2) { width: auto; }
 }
