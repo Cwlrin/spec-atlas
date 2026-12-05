@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="{{style_href}}">
 <!-- 同步加载：在首次绘制之前就把语言定下来，免得英文读者看到一闪而过的中文。 -->
 <script src="{{lang_href}}"></script>
+<!-- 皮肤同语言一样在首次绘制前定下来，否则刷新后会先闪一下默认配色。 -->
+<script src="{{skin_href}}"></script>
 <script src="{{search_href}}"></script>
 <script src="{{notice_href}}" defer></script>
 </head>
@@ -14,7 +16,10 @@
 {{notice:raw}}
 <header class="site-header">
   <nav class="crumbs"><a href="{{home_href}}">{{bi:nav.home}}</a> / {{bi:index.title}}</nav>
-  {{lang_switch:raw}}
+  <div class="header-controls">
+    {{lang_switch:raw}}
+    {{skin_switch:raw}}
+  </div>
 </header>
 <main class="page">
   <h1>{{bi:index.h1}}</h1>

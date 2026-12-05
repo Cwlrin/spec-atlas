@@ -37,9 +37,14 @@ COPY_FILE = "i18n.json"
 
 LANGS = ("zh", "en")
 DEFAULT_LANG = "zh"
+# 默认皮肤是「没有 data-skin 属性」的 E：它由 style.css 的 :root 定义，
+# 所以这里的默认值只用于切换器的初始 aria-pressed，不进任何 HTML 属性。
+DEFAULT_SKIN = "e"
+# 皮肤标识与 style.css 的 [data-skin] 块、页面按钮的 data-skin-set 同序同值。
+SKINS = ("e", "b", "j", "m")
 
 # 原样拷进产物的静态资源：页面只按相对路径引用它们。
-ASSETS = ("style.css", "lang.js", "notice.js")
+ASSETS = ("style.css", "lang.js", "notice.js", "skin.js")
 
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
@@ -80,6 +85,31 @@ def escape_copy(text):
 def escape_data(text):
     """数据里的字符串一律当纯文本：数据不该夹带 HTML，尖括号全部转义。"""
     return html.escape(text, quote=False)
+
+
+def switch_values(copy, switch_templates):
+    """页头两种切换器的初始渲染。模板从哪来由调用方给，算法只留这一份。"""
+    lang_template, skin_template = switch_templates
+    return {
+        "lang_switch": switcher(copy, lang_template, DEFAULT_LANG, LANGS),
+        "skin_switch": switcher(copy, skin_template, DEFAULT_SKIN, SKINS),
+    }
+
+
+def switcher(copy, template, current, options):
+    """渲染一个切换器：当前项 aria-pressed=true，其余 false。
+
+    语言两态、皮肤四态，形状一样、只有选项集不同，所以算法只留这一份。
+    两边各写一遍的话，改一处漏一处，页头会一半按新规则、一半按旧规则渲染。
+    页面加载后脚本会按 localStorage 重新标一次，因此这里只要构建期的默认值。
+    """
+    return render(
+        copy.expand(template),
+        {
+            "pressed_" + option: "true" if current == option else "false"
+            for option in options
+        },
+    )
 
 
 def plain(text):
@@ -470,6 +500,7 @@ class SitePage:
             "revision": revision,
             "style_href": "../" * depth + "style.css",
             "lang_href": "../" * depth + "lang.js",
+            "skin_href": "../" * depth + "skin.js",
             "search_href": "../" * depth + "search.js",
             "notice_href": "../" * depth + "notice.js",
             # 深度就是当前目录到 dist/ 的层数，往上走这么多层正好落在站点根。
@@ -479,28 +510,17 @@ class SitePage:
 
         }
 
-    def finish(self, template, switch_template, values):
-        """填模板：先补语言切换器，再渲染。子类把自己的内容块放进 values。"""
+    def finish(self, template, switch_templates, values):
+        """填模板：先补语言与皮肤切换器，再渲染。子类把自己的内容块放进 values。"""
         self.copy = Copy(self.entries, dict(self.values, **values))
         return render(
             self.copy.expand(template),
             dict(
                 self.values,
                 **values,
-                lang_switch=self.switcher(switch_template),
+                **switch_values(self.copy, switch_templates),
             ),
         )
-
-    def switcher(self, template):
-        """语言切换器：两个状态按钮，当前状态由 aria-pressed 表达。"""
-        return render(
-            self.copy.expand(template),
-            {
-                "pressed_zh": "true" if DEFAULT_LANG == "zh" else "false",
-                "pressed_en": "true" if DEFAULT_LANG == "en" else "false",
-            },
-        )
-
 
     def byte_copy(self, byte):
         values = dict(self.values)
@@ -1206,11 +1226,11 @@ class TablesPage(SitePage):
             )
         )
 
-    def render(self, template, switch_template):
+    def render(self, template, switch_templates):
         title_zh, title_en = self.titles(self.copy, "tables.title")
         return self.finish(
             template,
-            switch_template,
+            switch_templates,
             {
                 "title_zh": title_zh,
                 "title_en": title_en,
@@ -1233,7 +1253,7 @@ class TablePage(SitePage):
         self.document = document
         self.copy = Copy(entries, self.values)
 
-    def render(self, template, switch_template):
+    def render(self, template, switch_templates):
         number = self.registry_entry["number"]
         title = self.registry_entry["title"]
         # 页面标题用表自己的标题（双语节点），<title> 用「表号 + 纯标题」。
@@ -1263,7 +1283,7 @@ class TablePage(SitePage):
             )
         return self.finish(
             template,
-            switch_template,
+            switch_templates,
             {
                 "number": number,
                 "generated": generated,
@@ -1566,7 +1586,7 @@ def render_figure(copy):
     )
     out.append("</figure>")
     return "\n".join(out)
-def render_home(template, entries, blocks, switch_template, notice):
+def render_home(template, entries, blocks, switch_templates, notice):
     """站点首页：讲清这条总线的形状，再把已收录的映射列出去处。
 
     首页不依赖任何单个寄存器映射，所以先渲染它；映射清单来自 data/，
@@ -1582,18 +1602,13 @@ def render_home(template, entries, blocks, switch_template, notice):
         "spec": spec.upper(),
         "style_href": "style.css",
         "lang_href": "lang.js",
+        "skin_href": "skin.js",
         "notice_href": "notice.js",
         "notice": notice,
     }
     copy = Copy(entries, values)
     title_zh, title_en = titles(copy, "home.title")
-    values["lang_switch"] = render(
-        copy.expand(switch_template),
-        {
-            "pressed_zh": "true" if DEFAULT_LANG == "zh" else "false",
-            "pressed_en": "true" if DEFAULT_LANG == "en" else "false",
-        },
-    )
+    values.update(switch_values(copy, switch_templates))
     values["blocks"] = render_home_blocks(copy, blocks)
     values["figure"] = render_figure(copy)
     return render(
@@ -1645,6 +1660,8 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
     tables_template = (templates / "tables.html").read_text(encoding="utf-8")
     table_template = (templates / "table.html").read_text(encoding="utf-8")
     switch_template = (templates / "lang-switch.html").read_text(encoding="utf-8")
+    skin_template = (templates / "skin-switch.html").read_text(encoding="utf-8")
+    switch_templates = (switch_template, skin_template)
     home_template = (templates / "home.html").read_text(encoding="utf-8")
     notice_template = (templates / "notice.html").read_text(encoding="utf-8")
 
@@ -1692,7 +1709,8 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
             registry,
             tables=table_sets[key],
         )
-        page.values["lang_switch"] = page.switcher(switch_template)
+        # 字段页与索引页直接填，不经过 finish()：两者共用同一个 Page 对象。
+        page.values.update(switch_values(page.copy, switch_templates))
         page.values["notice"] = notice
 
         # 每个地址一页：条目覆盖了哪些地址，就为哪些地址生成页面。
@@ -1718,7 +1736,7 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
         page = TablesPage(entries, spec, revision, registry, depth)
         page.values["notice"] = notice
         (rev_dir / "tables.html").write_text(
-            page.render(tables_template, switch_template), encoding="utf-8", newline="\n"
+            page.render(tables_template, switch_templates), encoding="utf-8", newline="\n"
         )
 
         # 表页：登记里说「可读」的每张表一页，按表号命名。
@@ -1745,13 +1763,13 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
             )
             table_page.values["notice"] = notice
             (table_dir / ("%s.html" % (number,))).write_text(
-                table_page.render(table_template, switch_template),
+                table_page.render(table_template, switch_templates),
                 encoding="utf-8",
                 newline="\n",
             )
 
     (dist / "index.html").write_text(
-        render_home(home_template, entries, blocks, switch_template, notice),
+        render_home(home_template, entries, blocks, switch_templates, notice),
         encoding="utf-8",
         newline="\n",
     )
@@ -1764,7 +1782,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="把 data/ 渲染成静态站点 dist/")
     parser.add_argument("--data", default=str(DEFAULT_DATA), help="数据目录，默认 data/")
     parser.add_argument("--dist", default=str(DEFAULT_DIST), help="产物目录，默认 dist/")
-    parser.add_argument("--site", default=str(DEFAULT_SITE), help="站点源目录（templates/、style.css、lang.js、i18n.json），默认 site/")
+    parser.add_argument("--site", default=str(DEFAULT_SITE), help="站点源目录（templates/、style.css、lang.js、skin.js、i18n.json），默认 site/")
     parser.add_argument("--schema", default=str(DEFAULT_SCHEMA), help="schema 目录，默认 schema/")
     args = parser.parse_args(argv)
     return build(args.data, args.dist, args.site, args.schema)

@@ -4,12 +4,19 @@
    三套备选皮肤用 data-skin 属性覆盖同一批 token，选择器只碰 :root 那一层，
    因此结构必然一致。
 
-   怎么启用备选皮肤：给根元素加属性即可，站点不加载脚本、不重建页面——
-     模板根元素 <html ... data-skin="j">             J 水彩静蓝
-     <html ... data-skin="b">                        B 软糖卡片
-     <html ... data-skin="m">                        M 初音未来
-   不写 data-skin 就是默认皮肤 E「极简萌」。三块留着，是因为它们本身就是
-   「换肤不改结构」的活证据：删了只剩一句自述，没有可执行的反例。
+   读者怎么切：页头那个下拉菜单点一下即可。skin.js 与语言脚本一起同步放进
+   <head>，在首次绘制之前读 localStorage（键 spec-atlas.skin），据此给根元素
+   加或摘 data-skin——加的是 [data-skin="j"]（水彩静蓝）、"b"（软糖卡片）、
+   "m"（初音未来）三者之一；摘掉就是默认皮肤 E「极简萌」。
+   默认态是「没有属性」，不是「属性等于 e」，所以切回 E 要把属性摘掉，
+   而不是写成 data-skin="e"。
+   读者不需要改模板：手改根元素上的 data-skin 仍然是手工覆盖的办法，但那是
+   交付者的事，不是读者的切换路径。
+
+   这条曾经写作「不加载脚本」，现已改成运行期切换，理由记在 DECISIONS.md 的
+   2026-11-29 一行。改的理由不是妥协：脚本只动根元素上一个属性，结构规则一行
+   未挪，同一个 DOM 直接换 token，「换肤不改结构」因此证明得更彻底。三块留着，
+   是因为它们本身就是这条结论的活证据：删了只剩一句自述，没有可执行的反例。
 
    只有结构真正消费的 token 才定义在这里：没人读的变量和写死的颜色一样，
    都是下一个改皮肤的人要先读一遍才知道能不能动的重量。 */
@@ -109,7 +116,10 @@ body {
 .crumbs a { color: var(--accent); text-decoration: none; }
 .crumbs a:hover { text-decoration: underline; }
 
-/* 语言切换：两个按钮，状态由 aria-pressed 与 <html data-lang> 表达。 */
+/* 页头右侧的控件组：语言与皮肤并排，窄屏时整组换行，不挤掉面包屑。 */
+.header-controls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+/* 语言是两态，直接并排：两态摆得下，也没有需要收起来的东西。 */
 .lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
 .lang-switch button {
   padding: 0.25rem 0.7rem;
@@ -123,6 +133,68 @@ body {
 .lang-switch button + button { border-left: 1px solid var(--line); }
 .lang-switch button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 .lang-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 皮肤是四态，摊开占的宽度与语言不成比例，所以收进一个 <details> 下拉：
+   收起时只占一个触发条，展开才是四项。
+   收起态怎么看出当前是哪一套，只有一个圆点——它取 --accent，随皮肤变色。
+   这是提示，不是标签：四套的 accent 分别是蓝紫、洋红、蓝灰、青绿，扫一眼
+   能分出来，但分不出名字。要写名字就得让 [data-skin="x"] 去挑结构元素显示，
+   而那正是「换肤不改结构」这条验收禁止的；可及名也就固定成「Skin / 皮肤」。
+   拿不准当前是哪套的读者，展开看一眼即可——这不比多挂一行文字差多少。 */
+.skin-switch { position: relative; }
+.skin-switch > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  list-style: none;
+}
+.skin-switch > summary::-webkit-details-marker { display: none; }
+.skin-switch > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.skin-switch[open] > summary { border-color: var(--accent); color: var(--ink); }
+.skin-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.skin-menu {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 8rem;
+  margin-top: 0.35rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  box-shadow: var(--shadow);
+}
+.skin-menu button {
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+.skin-menu button:hover { background: var(--accent-soft); }
+.skin-menu button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* 选中项靠 --accent 底压 --bg 字来读，与语言切换的选中态是同一对声明：
+   测试校的正是这两个 token 的对比度；换成另一种写法会让那条断言失去依据。 */
+.skin-menu button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
 
 /* 两版文案同时存在，由根元素的状态决定显示哪一版；切换不重建页面。 */
 [data-lang="zh"] .i18n > .i18n-en,
@@ -356,6 +428,10 @@ code { font-family: var(--font-mono); }
   .table-registry td:nth-child(3) { width: 50%; }
   .table-registry th:nth-child(4),
   .table-registry td:nth-child(4) { width: 4.5rem; }
+
+  /* 页头控件在窄屏独占一行：语言两个按钮加皮肤触发条，和面包屑挤在
+     同一条线上会把任何一边压成一条竖着的字。换行比让读者横滚更划算。 */
+  .header-controls { flex: 1 1 100%; justify-content: flex-end; }
 
   /* 表页在窄屏不横滚：横滚会把文字从中间截断、又没有提示能滚，读者只会
      以为内容丢了。让取值与说明各自折行，整表就回到屏宽之内。 */

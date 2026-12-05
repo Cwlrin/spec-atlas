@@ -1,0 +1,16 @@
+<!-- 皮肤是下拉菜单：<details> 自带开合，不依赖脚本，页头也不必长期摆着四个按钮。
+     触发条上的圆点取 var(--accent)，颜色随当前皮肤变，收起时也认得出选的是哪一套；
+     若改用文字写当前皮肤名，就得让 [data-skin="x"] 去挑一个结构元素显示，而那正是
+     「换肤不改结构」这条验收禁止的。
+     可及名写成两种语言：这个控件本身就是给两种语言的读者用的，aria-label 只有一个值，
+     只能一条写全，不能拆成两版。
+     四项的顺序按皮肤字母排，与 style.css 里的皮肤块同序，找起来对得上。 -->
+<details class="skin-switch">
+  <summary aria-label="Skin / 皮肤"><span class="skin-dot" aria-hidden="true"></span>{{bi_plain:skin.label}}</summary>
+  <div class="skin-menu">
+    <button type="button" data-skin-set="e" aria-pressed="{{pressed_e}}">{{bi_plain:skin.e}}</button>
+    <button type="button" data-skin-set="b" aria-pressed="{{pressed_b}}">{{bi_plain:skin.b}}</button>
+    <button type="button" data-skin-set="j" aria-pressed="{{pressed_j}}">{{bi_plain:skin.j}}</button>
+    <button type="button" data-skin-set="m" aria-pressed="{{pressed_m}}">{{bi_plain:skin.m}}</button>
+  </div>
+</details>

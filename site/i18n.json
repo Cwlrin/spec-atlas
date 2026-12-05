@@ -347,6 +347,26 @@
     "zh": "English",
     "en": "English"
   },
+  "skin.label": {
+    "zh": "皮肤",
+    "en": "Skin"
+  },
+  "skin.e": {
+    "zh": "极简萌",
+    "en": "Minimal"
+  },
+  "skin.b": {
+    "zh": "软糖卡片",
+    "en": "Gummy cards"
+  },
+  "skin.j": {
+    "zh": "水彩静蓝",
+    "en": "Watercolour blue"
+  },
+  "skin.m": {
+    "zh": "初音未来",
+    "en": "Miku green"
+  },
   "byte.table_ref": {
     "zh": "表 {number}",
     "en": "Table {number}"
