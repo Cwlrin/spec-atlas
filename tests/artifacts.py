@@ -85,6 +85,20 @@ def pages():
     return sorted(DIST.rglob("*.html"))
 
 
+# 页脚正则：test_footer_layout.py 与 test_footer_attribution.py 共用一份，
+# 页脚标记的形状一改只动这里。
+FOOTER = re.compile(r"<footer\b[^>]*>(.*?)</footer>", re.S)
+
+
+def footer(source):
+    """页面源码 → 页脚内部 HTML；没有 footer 时给 None，由调用方判失败。
+
+    收在这里是为了让「先判存在、再取内容」只有一种写法：直接 .group(1) 的
+    版本在缺页脚时抛 AttributeError，报错说的是 NoneType 而不是「缺 footer」。"""
+    found = FOOTER.search(source)
+    return found.group(1) if found else None
+
+
 # 图 4-1 相关的产物路径与正则：test_figure.py 与 test_a2h_figure.py 共用一份，
 # 路径或标记形状一改只动这里。
 A2_INDEX = DIST / "sff-8472" / "12.4" / "a2" / "index.html"

@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import DIST, pages  # noqa: E402
+from artifacts import footer  # noqa: E402
 from support import declared, paddings, px, read, sides, STYLE_CSS, build  # noqa: E402
 
 # 根字号：style.css 只给 body 定了 16px，html 上没写字号，所以 1rem = 16px。
@@ -35,7 +36,6 @@ REM = 16.0
 VIEWPORT = 1280
 EXPECTED_TEXT_X = 180
 
-FOOTER = re.compile(r"<footer\b[^>]*>(.*?)</footer>", re.S)
 INNER = re.compile(r'<div class="site-footer-inner">(.*?)</div>', re.S)
 
 
@@ -60,10 +60,10 @@ class FooterMarkupTest(unittest.TestCase):
         for page in pages():
             source = page.read_text(encoding="utf-8")
             relative = page.relative_to(DIST).as_posix()
-            footer = FOOTER.search(source)
-            self.assertIsNotNone(footer, "%s 没有 footer" % (relative,))
+            body = footer(source)
+            self.assertIsNotNone(body, "%s 没有 footer" % (relative,))
             self.assertEqual(
-                footer.group(1).count("site-footer-inner"), 1,
+                body.count("site-footer-inner"), 1,
                 "%s 的页脚内层容器应当恰好一个" % (relative,),
             )
 
@@ -72,16 +72,17 @@ class FooterMarkupTest(unittest.TestCase):
         for page in pages():
             source = page.read_text(encoding="utf-8")
             relative = page.relative_to(DIST).as_posix()
-            footer = FOOTER.search(source).group(1)
-            inner = INNER.search(footer)
+            body = footer(source)
+            self.assertIsNotNone(body, "%s 没有 footer" % (relative,))
+            inner = INNER.search(body)
             self.assertIsNotNone(
                 inner, "%s 的页脚没有 <div class=\"site-footer-inner\">" % (relative,),
             )
             self.assertGreater(
-                footer.count("<p"), 0, "%s 的页脚一个段落都没有" % (relative,),
+                body.count("<p"), 0, "%s 的页脚一个段落都没有" % (relative,),
             )
             self.assertEqual(
-                footer.count("<p"), inner.group(1).count("<p"),
+                body.count("<p"), inner.group(1).count("<p"),
                 "%s 有段落跑到页脚内层容器外面去了" % (relative,),
             )
 
