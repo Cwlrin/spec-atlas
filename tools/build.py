@@ -44,7 +44,7 @@ DEFAULT_SKIN = "e"
 SKINS = ("e", "b", "j", "m")
 
 # 原样拷进产物的静态资源：页面只按相对路径引用它们。
-ASSETS = ("style.css", "lang.js", "notice.js", "skin.js")
+ASSETS = ("style.css", "lang.js", "notice.js", "skin.js", "tray.js")
 
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
@@ -780,9 +780,11 @@ class Page(SitePage):
         rows = []
         for bit in sorted(bits, key=lambda item: -item["bit"]):
             rows.append(
-                '<tr class="%s"><td><code>%d</code></td><td>%s</td><td>%s</td></tr>'
+                '<tr class="%s"><td id="bit%d"><code>%d</code></td>'
+                "<td>%s</td><td>%s</td></tr>"
                 % (
                     "reserved" if bit.get("reserved") else "defined",
+                    bit["bit"],
                     bit["bit"],
                     bilingual(*byte_pair(bit["name"])),
                     bilingual(*byte_pair(bit["description"])),
@@ -899,6 +901,7 @@ class Page(SitePage):
                 self.values,
                 title_zh=title_zh,
                 title_en=title_en,
+                address=address,
                 address_hex=hex_address(address),
                 length=byte.get("length", 1),
                 section=self.section_html(address),
@@ -1586,7 +1589,351 @@ def render_figure(copy):
     )
     out.append("</figure>")
     return "\n".join(out)
-def render_home(template, entries, blocks, switch_templates, notice):
+# 首页托盘：一格一字节的可视图。
+#
+# 图 4-1 讲地址与页选择，托盘把两块的全部字节按 16 列排开：行是地址高位、
+# 列是低位，格面就是两位十六进制地址。点一格在盘下展开这一字节的名称、
+# 说明、表号与位定义；悬停给一份同样的摘要。键盘、触屏与深链都要能用，
+# 所以格的选中态只由 data-selected 表达，脚本不重建任何标记。
+#
+# 数据只来一份。字段说明在 A0h / A2h 里分别有 5.6 KB 与 39 KB，逐格写进
+# 标记会重复二十遍（首页多出约 74 KB）；因此去重后的字段表随页面下发一次
+# （script#tray-fields），格上只留指向它的序号，浮层与详情条在运行期拼。
+TRAY_COLUMNS = 16
+TRAY_ROWS = 8
+# 分区底色只靠 --mix 深浅区分：皮肤 token 不新增（#20 的约定）。
+TRAY_ZONE_MIX = (14, 24, 34, 44)
+
+
+def tray_cells(document):
+    """地址 -> 字节条目；多字节字段覆盖的每个地址都指回同一条。"""
+    cells = [None] * document["size"]
+    for byte in document["bytes"]:
+        for offset in range(byte.get("length", 1)):
+            index = byte["address"] + offset
+            if 0 <= index < len(cells):
+                cells[index] = byte
+    return cells
+
+
+def tray_zone(sections, address):
+    """地址落在第几个分区；一个分区都没有时归 0，不编一个假分区出来。"""
+    for index, section in enumerate(sections):
+        if section["start"] <= address <= section["end"]:
+            return index
+    return 0
+
+
+def tray_mix(zone):
+    return TRAY_ZONE_MIX[zone % len(TRAY_ZONE_MIX)]
+
+
+def tray_refs(byte, table_set):
+    """表号带上「打不打得开」：待补的表没有页面，链过去就是死链。
+
+    待补的表号照样要出现——读者在别处看到「见表 9-5」会回来找，盘里若
+    悄悄吞掉它，就成了一份看起来完整、实际缺料的索引。
+    """
+    refs = []
+    for number in byte.get("tableRefs") or []:
+        entry = None if table_set is None else table_set.entry(number)
+        opened = entry is not None and table_status(entry) != "pending"
+        refs.append([number, 1 if opened else 0])
+    return refs
+
+
+def tray_field(byte, table_set):
+    """下发一条字段记录：脚本按格上的序号取它，拼浮层与详情条。"""
+    record = {
+        # a 是条目起点、l 是字节数：脚本据此说清「这是 0x28-0x37 的第 3 字节」。
+        "a": byte["address"],
+        "l": byte.get("length", 1),
+        "n": [byte["name"]["zh"], byte["name"]["en"]],
+        "d": [byte["description"]["zh"], byte["description"]["en"]],
+        "t": tray_refs(byte, table_set),
+    }
+    bits = byte.get("bits")
+    if bits:
+        record["b"] = [
+            [
+                bit["bit"],
+                bit["name"]["zh"],
+                bit["name"]["en"],
+                bit["description"]["zh"],
+                bit["description"]["en"],
+                1 if bit.get("reserved") else 0,
+            ]
+            for bit in sorted(bits, key=lambda item: -item["bit"])
+        ]
+    return record
+
+
+def tray_note(copy, key, **values):
+    """一条降级文案：占位符留到运行期再填，所以这里先填回占位符本身。"""
+    zh, en = copy.with_values(**values).pair(key)
+    return plain(zh), plain(en)
+
+
+def tray_table(copy, spec, revision, block, document, field_index):
+    """一块的整盘：8 行 × 16 格，行带写分区名，格面是两位十六进制地址。"""
+    cells = tray_cells(document)
+    sections = document.get("sections") or []
+    span = len(TRAY_ZONE_MIX)
+    # 行的数量跟着数据走：整盘固定 8 行只对 128 字节的块成立，
+    # 测试用的极小数据集若照 8 行铺，就会数到根本不存在的地址上。
+    rows = max(1, (len(cells) + TRAY_COLUMNS - 1) // TRAY_COLUMNS)
+
+    def cell_html(address):
+        byte = cells[address] if address < len(cells) else None
+        if byte is None:
+            # 数据有缺口时也留一个格：地址连续，读者才不会以为少了半行。
+            return '<td class="tray-cell is-empty" id="cell-%s-%d"></td>' % (
+                html.escape(block),
+                address,
+            )
+        zone = tray_zone(sections, address)
+        length = byte.get("length", 1)
+        bits = sorted((bit["bit"] for bit in byte.get("bits") or []), reverse=True)
+        classes = ["tray-cell", "z%d" % (zone % span)]
+        if byte.get("reserved"):
+            classes.append("is-reserved")
+        if length > 1:
+            classes.append("is-multi" if address == byte["address"] else "is-cont")
+            # 字段的最后一格单独标出来：跨字节字段要读成一整块，两端得封口。
+            if address == byte["address"] + length - 1:
+                classes.append("is-end")
+        if bits:
+            classes.append("has-bits")
+        href = "%s/%s/%s/%d.html#byte-%d" % (spec, revision, block, address, address)
+        return (
+            '<td class="%s" id="cell-%s-%d" tabindex="-1" data-a="%d" data-f="%d"'
+            ' data-len="%d" data-bits="%s" data-href="%s">%02X</td>'
+            % (
+                " ".join(classes),
+                html.escape(block),
+                address,
+                address,
+                field_index[id(byte)],
+                length,
+                ",".join(str(bit) for bit in bits),
+                html.escape(href, quote=True),
+                address,
+            )
+        )
+
+    # 分区名只写在整个盘子的第一行（分区首次出现处），往下都是同色条：
+    # 每行都重写一遍「基本 ID 字段」，读者会以为换区了。
+    named = set()
+
+    def band_html(row):
+        """行带：只在分区首次出现的那一行写字，同一行内换区补一道色条。"""
+        zones = []
+        for column in range(TRAY_COLUMNS):
+            address = row * TRAY_COLUMNS + column
+            if address >= len(cells) or cells[address] is None:
+                continue
+            zone = tray_zone(sections, address)
+            if zone not in zones:
+                zones.append(zone)
+        if not zones:
+            return '<th scope="row" class="tray-band"><span class="tray-row">%02Xh</span></th>' % (
+                row * TRAY_COLUMNS,
+            )
+        # 左沿一条竖轨，颜色跟着这一行的分区走：连成一条就是逐行的分区边界。
+        rails = "".join(
+            '<span class="tray-rail z%d" aria-hidden="true"></span>' % (zone % span,)
+            for zone in zones
+        )
+        # 名字只写一次（分区首次出现的那一行），往下靠轨道颜色接着说。
+        labels = []
+        for zone in zones:
+            if zone in named:
+                continue
+            named.add(zone)
+            if zone < len(sections):
+                labels.append(
+                    '<span class="tray-zone z%d">%s</span>'
+                    % (zone % span, bilingual(*byte_pair(sections[zone]["name"])))
+                )
+        return (
+            '<th scope="row" class="tray-band"><span class="tray-band-inner">%s'
+            '<span class="tray-marks"><span class="tray-row">%02Xh</span>'
+            '<span class="tray-labels">%s</span></span></span></th>'
+            % (rails, row * TRAY_COLUMNS, "".join(labels))
+        )
+
+    head = "".join(
+        '<th scope="col" class="tray-col">%X</th>' % (column,)
+        for column in range(TRAY_COLUMNS)
+    )
+    body = []
+    for row in range(rows):
+        cells_html = "".join(
+            cell_html(row * TRAY_COLUMNS + column) for column in range(TRAY_COLUMNS)
+        )
+        body.append("      <tr>%s%s</tr>" % (band_html(row), cells_html))
+    return "\n".join(
+        [
+            '<table class="tray-table">',
+            '  <caption class="sr">%s</caption>'
+            % bilingual(
+                *copy.with_values(block=block_label(block)).pair("home.tray.table")
+            ),
+            "  <thead>",
+            '    <tr><th class="tray-band"></th>%s</tr>' % (head,),
+            "  </thead>",
+            "  <tbody>",
+        ]
+        + body
+        + ["  </tbody>", "</table>"]
+    )
+
+
+def tray_legend(copy, sections):
+    """图例：分区色块、保留字节、有位定义的格，三种读者会问的记号。"""
+    items = []
+    span = len(TRAY_ZONE_MIX)
+    for index, section in enumerate(sections):
+        items.append(
+            '<span class="tray-key"><i class="tray-swatch z%d"></i>%s</span>'
+            % (index % span, bilingual(*byte_pair(section["name"])))
+        )
+    items.append(
+        '<span class="tray-key"><i class="tray-swatch is-reserved"></i>%s</span>'
+        % (bilingual(*copy.pair("home.tray.reserved")),)
+    )
+    items.append(
+        '<span class="tray-key"><i class="tray-swatch has-bits"></i>%s</span>'
+        % (bilingual(*copy.pair("home.tray.bits")),)
+    )
+    items.append(
+        '<span class="tray-key"><i class="tray-swatch is-span"></i>%s</span>'
+        % (bilingual(*copy.pair("home.tray.span")),)
+    )
+    return '<p class="tray-legend">%s</p>' % ("".join(items),)
+
+
+def render_tray(copy, blocks, table_sets=None):
+    """首页托盘：两块各一盘，切页签换来换去，深链落到某一格。
+
+    降级文案（地址越界、位不存在、片段认不出）在这里一次性写进 figure 的
+    data-note-*：脚本只管挑语言，不必再认识任何一句中文。
+    """
+    if not blocks:
+        fail("没有任何寄存器映射，托盘无从渲染")
+    notes = (
+        ("range", "home.tray.note.range", {"label": "{label}", "address": "{address}"}),
+        ("bit", "home.tray.note.bit", {"bit": "{bit}"}),
+        ("hash", "home.tray.note.hash", {"hash": "{hash}"}),
+        (
+            "span",
+            "home.tray.note.span",
+            {"field": "{field}", "offset": "{offset}", "length": "{length}"},
+        ),
+        ("table", "home.tray.note.table", {"number": "{number}"}),
+        ("meta", "home.tray.meta", {"address": "{address}", "length": "{length}"}),
+        ("ref", "byte.table_ref", {"number": "{number}"}),
+    )
+    attributes = []
+    for name, key, values in notes:
+        zh, en = tray_note(copy, key, **values)
+        attributes.append('data-note-%s-zh="%s"' % (name, html.escape(zh, quote=True)))
+        attributes.append('data-note-%s-en="%s"' % (name, html.escape(en, quote=True)))
+
+    payload, tabs, panes = {}, [], []
+    for index, (spec, revision, block, document) in enumerate(blocks):
+        table_set = (table_sets or {}).get((spec, revision))
+        fields = [tray_field(byte, table_set) for byte in document["bytes"]]
+        field_index = {
+            id(byte): position for position, byte in enumerate(document["bytes"])
+        }
+        payload[block] = {"size": document["size"], "fields": fields}
+        label = block_label(block)
+        tabs.append(
+            '    <button type="button" class="tray-tab" role="tab" id="tray-tab-%s"'
+            ' data-tray-tab="%s" aria-selected="%s" aria-controls="tray-pane-%s">%s</button>'
+            % (
+                html.escape(block),
+                html.escape(block),
+                "true" if index == 0 else "false",
+                html.escape(block),
+                label,
+            )
+        )
+        panes.append(
+            '<div class="tray-pane" id="tray-pane-%s" role="tabpanel"'
+            ' aria-labelledby="tray-tab-%s" data-tray-pane="%s" data-block="%s"'
+            ' data-label="%s" data-spec="%s" data-revision="%s" data-size="%d"'
+            ' tabindex="0"%s>'
+            % (
+                html.escape(block),
+                html.escape(block),
+                html.escape(block),
+                html.escape(block),
+                html.escape(label),
+                html.escape(spec, quote=True),
+                html.escape(revision, quote=True),
+                document["size"],
+                "" if index == 0 else " hidden",
+            )
+            + "\n"
+            + '  <div class="tray-board">%s</div>' % (
+                tray_table(copy, spec, revision, block, document, field_index),
+            )
+            + "\n"
+            + "  %s" % (tray_legend(copy, document.get("sections") or []),)
+            + "\n</div>"
+        )
+
+    bits = "".join(
+        '<span class="tray-bit" data-bit="%d">%d</span>' % (bit, bit)
+        for bit in range(TRAY_COLUMNS // 2 - 1, -1, -1)
+    )
+    out = [
+        '<section class="tray" id="tray-figure" data-tray %s>'
+        % (" ".join(attributes),),
+        '  <p class="tray-hint">%s</p>' % (bilingual(*copy.pair("home.tray.hint")),),
+        '  <div class="tray-tabs" role="tablist">',
+        "\n".join(tabs),
+        "  </div>",
+        '  <div class="tray-panes">',
+        "\n".join(panes),
+        "  </div>",
+        '  <script id="tray-fields" type="application/json">%s</script>'
+        % (
+            json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace(
+                "</", "<\\/"
+            ),
+        ),
+        '  <div class="tray-tip" id="tray-tip" role="tooltip" hidden>',
+        '    <p class="tray-tip-name" id="tray-tip-name"></p>',
+        '    <p class="tray-tip-desc" id="tray-tip-desc"></p>',
+        '    <p class="tray-tip-tables" id="tray-tip-tables"></p>',
+        "  </div>",
+        '  <div class="tray-detail" id="tray-detail" aria-live="polite">',
+        '    <p class="tray-detail-idle" id="tray-detail-idle">%s</p>'
+        % (bilingual(*copy.pair("home.tray.detail")),),
+        '    <button type="button" class="tray-detail-toggle" id="tray-detail-toggle"'
+        ' aria-expanded="false" aria-controls="tray-detail-body" hidden>%s</button>'
+        % (bilingual(*copy.pair("home.tray.collapse")),),
+        '    <div class="tray-detail-body" id="tray-detail-body" hidden>',
+        '      <h3 class="tray-detail-name" id="tray-detail-name"></h3>',
+        '      <p class="tray-detail-meta" id="tray-detail-meta"></p>',
+        '      <p class="tray-detail-desc" id="tray-detail-desc"></p>',
+        '      <p class="tray-detail-bits" id="tray-detail-bits">%s</p>' % (bits,),
+        '      <p class="tray-detail-tables" id="tray-detail-tables"></p>',
+        '      <p class="tray-detail-link">'
+        '<a class="tray-detail-open" id="tray-detail-link" href="#">%s</a></p>'
+        % (bilingual(*copy.pair("home.tray.byte_link")),),
+        "    </div>",
+        '    <p class="tray-detail-note" id="tray-detail-note" hidden></p>',
+        "  </div>",
+        "</section>",
+    ]
+    return "\n".join(out)
+
+
+def render_home(template, entries, blocks, switch_templates, notice, table_sets=None):
     """站点首页：讲清这条总线的形状，再把已收录的映射列出去处。
 
     首页不依赖任何单个寄存器映射，所以先渲染它；映射清单来自 data/，
@@ -1604,6 +1951,7 @@ def render_home(template, entries, blocks, switch_templates, notice):
         "lang_href": "lang.js",
         "skin_href": "skin.js",
         "notice_href": "notice.js",
+        "tray_href": "tray.js",
         "notice": notice,
     }
     copy = Copy(entries, values)
@@ -1611,6 +1959,7 @@ def render_home(template, entries, blocks, switch_templates, notice):
     values.update(switch_values(copy, switch_templates))
     values["blocks"] = render_home_blocks(copy, blocks)
     values["figure"] = render_figure(copy)
+    values["tray"] = render_tray(copy, blocks, table_sets)
     return render(
         copy.expand(template),
         dict(values, title_zh=title_zh, title_en=title_en),
@@ -1769,7 +2118,9 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
             )
 
     (dist / "index.html").write_text(
-        render_home(home_template, entries, blocks, switch_templates, notice),
+        render_home(
+            home_template, entries, blocks, switch_templates, notice, table_sets
+        ),
         encoding="utf-8",
         newline="\n",
     )

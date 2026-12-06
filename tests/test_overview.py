@@ -18,8 +18,16 @@ HOME = DIST / "index.html"
 PROBE = ROOT / "tests" / "fixtures" / "notice-probe.js"
 
 
+EMBEDDED_DATA = re.compile(r'<script id="[^"]*" type="application/json">.*?</script>', re.S)
+
+
 def notice(scenario):
     return node(PROBE, scenario)
+
+
+def visible(html):
+    """去掉内嵌的 JSON 数据块：那是字段原文，不是写给人看的首页文案。"""
+    return EMBEDDED_DATA.sub("", html)
 
 
 class OverviewPageTest(unittest.TestCase):
@@ -51,7 +59,7 @@ class OverviewPageTest(unittest.TestCase):
     def test_uses_the_glossary_words_not_synonyms(self):
         """术语表定过的词不许换说法（门限/警告 之类）。"""
         for banned in ("门限", "警告标志", "校正"):
-            self.assertNotIn(banned, self.html, "首页用了术语表不认的说法：%r" % (banned,))
+            self.assertNotIn(banned, visible(self.html), "首页用了术语表不认的说法：%r" % (banned,))
 
     def test_links_to_collected_register_blocks(self):
         self.assertIn('href="sff-8472/12.4/a0/index.html"', self.html)
@@ -91,7 +99,10 @@ class OverviewPageTest(unittest.TestCase):
         for link in home_links:
             if link.startswith(("http", "#")):
                 continue
-            target = (DIST / link).resolve()
+            path = link.split("#", 1)[0].split("?", 1)[0]
+            if not path:
+                continue
+            target = (DIST / path).resolve()
             self.assertTrue(
                 target.is_file(),
                 "首页链到了不存在的东西：%s" % (link,),

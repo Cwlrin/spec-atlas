@@ -10,6 +10,8 @@
 <!-- 皮肤同语言一样在首次绘制前定下来，否则刷新后会先闪一下默认配色。 -->
 <script src="{{skin_href}}"></script>
 <script src="{{notice_href}}" defer></script>
+<!-- 托盘的交互全部渐进增强：脚本不到场时，格与详情条仍是一份可读的静态表。 -->
+<script src="{{tray_href}}" defer></script>
 </head>
 <body>
 {{notice:raw}}
@@ -41,6 +43,9 @@
 
   <h2 class="section-title">{{bi:home.figure.title}}</h2>
   {{figure:raw}}
+
+  <h2 class="section-title">{{bi:home.tray.title}}</h2>
+  {{tray:raw}}
 
   <h2 class="section-title">{{bi:home.blocks.title}}</h2>
   <ul class="block-list">

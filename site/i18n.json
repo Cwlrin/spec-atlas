@@ -323,6 +323,66 @@
     "zh": "{spec} 概览",
     "en": "{spec} overview"
   },
+  "home.tray.bits": {
+    "zh": "有位定义",
+    "en": "Bits defined"
+  },
+  "home.tray.byte_link": {
+    "zh": "查看这一字节的详情",
+    "en": "Open this byte"
+  },
+  "home.tray.collapse": {
+    "zh": "收起这一格",
+    "en": "Collapse this cell"
+  },
+  "home.tray.detail": {
+    "zh": "还没有选中任何字节。点一格，或者用键盘走进盘面再按回车。",
+    "en": "No byte selected yet. Click a cell, or step into the grid with the keyboard and press Enter."
+  },
+  "home.tray.hint": {
+    "zh": "每格一个字节，格面是它的地址。悬停看摘要，点一格在下面展开；键盘进来后可以用方向键走、回车展开、Esc 收起。",
+    "en": "Each cell is one byte and shows its address. Hover for a summary, click to open it below; with the keyboard, arrow keys move, Enter opens, Esc closes."
+  },
+  "home.tray.note.bit": {
+    "zh": "这一字节没有第 {bit} 位：位从 0 数到 7。盘面保留在原处，没有替你改选。",
+    "en": "This byte has no bit {bit}: bits run from 0 to 7. The grid stays where it was rather than guessing a neighbour."
+  },
+  "home.tray.note.hash": {
+    "zh": "看不懂片段「{hash}」，只把盘面展开到这里。",
+    "en": "The fragment “{hash}” means nothing here, so only the grid was opened."
+  },
+  "home.tray.note.range": {
+    "zh": "{label} 没有地址 {address}：两块各 128 字节，地址从 0 到 127，越界的地址不会被挪进范围里。",
+    "en": "{label} has no address {address}: each block holds 128 bytes at addresses 0 to 127, and an out-of-range address is not pulled back into the grid."
+  },
+  "home.tray.note.span": {
+    "zh": "{field} 占 {length} 个字节，这是它的第 {offset} 个。",
+    "en": "{field} spans {length} bytes; this is byte {offset} of it."
+  },
+  "home.tray.meta": {
+    "zh": "{address}，共 {length} 字节",
+    "en": "{address}, {length} bytes"
+  },
+  "home.tray.note.table": {
+    "zh": "虚线的表号还没收录，暂时打不开。",
+    "en": "Dashed table numbers are not collected yet and cannot be opened."
+  },
+  "home.tray.reserved": {
+    "zh": "保留",
+    "en": "Reserved"
+  },
+  "home.tray.span": {
+    "zh": "跨字节字段",
+    "en": "Multi-byte field"
+  },
+  "home.tray.table": {
+    "zh": "{block} 的 128 个字节，按地址排开",
+    "en": "The 128 bytes of {block}, laid out by address"
+  },
+  "home.tray.title": {
+    "zh": "一格一字节：把 256 个字节摊开看",
+    "en": "One cell per byte: all 256 bytes at a glance"
+  },
   "footer.disclaimer": {
     "zh": "本站为非官方文档站，内容版权归 SNIA 所有；中文译文仅供参考，如有出入以英文原文为准。",
     "en": "This is an unofficial site. Content is copyright SNIA; Chinese translations are for reference only, and the English original prevails."

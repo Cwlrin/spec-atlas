@@ -532,3 +532,313 @@ code { font-family: var(--font-mono); }
   color: var(--muted);
 
 }
+
+/* 15 首页托盘：一格一字节的可视图。
+
+   盘面是一张 16 列 × 8 行的表：行是地址高位、列是低位，格面就是两位十六进制。
+   几何全部写死成 44px，不随容器收缩——#20 的验收条件是「可点击区 ≥44 CSS px」，
+   缩格等于把它作废。窄屏宁可让盘内横向滚动，也不缩格。
+
+   颜色只用 token 与 color-mix：结构规则里出现任何 #hex / rgb() / hsl()，
+   tests/test_skin.py 就会判定换肤漏了一处。 */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tray { position: relative; margin: 1.5rem 0 0; }
+.tray-hint { margin: 0 0 0.75rem; color: var(--muted); font-size: 0.9rem; }
+
+/* 页签：两块各一盘，标签始终可见——A2h 的 92 与 A0h 的 92 是两件事。 */
+.tray-tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--line); }
+.tray-tab {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.4rem 1rem;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: pointer;
+}
+.tray-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+  background: var(--bg-muted);
+  border-color: var(--line);
+}
+.tray-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 盘面外框：托盘是一整块，不是 128 个孤立的方块。外框连续、格与格之间
+   只留 2px 缝，缝里透出的是盘的底色，读起来才像嵌在同一块板上。 */
+.tray-panes { overflow-x: auto; padding: 0.6rem 0 0.25rem; }
+.tray-pane { border-radius: var(--radius); }
+.tray-pane:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.tray-pane[hidden] { display: none; }
+.tray-board {
+  display: inline-block;
+  padding: 6px;
+  background: var(--bg-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.tray-table { border-collapse: separate; border-spacing: 2px; table-layout: fixed; width: max-content; }
+.tray-col {
+  width: 44px;
+  padding: 0 0 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: center;
+}
+.tray-band {
+  width: 124px;
+  min-width: 124px;
+  padding: 0 8px 0 0;
+  text-align: right;
+  vertical-align: middle;
+}
+/* 行带右侧是地址与分区名，左沿一条竖轨跟着分区走：竖轨连成一条，
+   分区边界就长在盘面上，比每行重写一遍分区名安静得多。 */
+.tray-band-inner {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.tray-rail {
+  display: block;
+  align-self: stretch;
+  width: 5px;
+  min-height: 44px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) var(--mix, 12%), var(--bg-muted));
+}
+.tray-marks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.tray-row {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.tray-labels { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.tray-labels:empty { display: none; }
+
+/* 分区色：分区名只写在它首次出现的那一行，其余行留一道同色条。
+   底色深浅只靠 --mix 一个变量，皮肤不加新 token（#20 的约定）。 */
+.tray .z1 { --mix: 26%; }
+.tray .z2 { --mix: 42%; }
+.tray .z3 { --mix: 58%; }
+.tray-zone {
+  display: block;
+  padding: 1px 5px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) var(--mix, 12%), var(--bg-muted));
+  border-radius: 3px;
+}
+/* 分区名只写在它首次出现的那一行；往下每行只留一道同色条，颜色自己会说话。 */
+.tray-zone.is-cont { height: 9px; padding: 0; margin: 0 0 0 auto; width: 72px; }
+
+/* 格：44px 见方、字在正中。上沿一道亮边、下沿一道暗边，做出「一块块嵌在
+   板子里」的高度差——这是 #21 实测里缺的那三成材质感。 */
+.tray-cell {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+  text-align: center;
+  vertical-align: middle;
+  background: color-mix(in srgb, var(--accent) var(--mix, 12%), var(--bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--bg) 85%, transparent),
+    inset 0 -3px 0 color-mix(in srgb, var(--ink) 14%, transparent);
+  cursor: pointer;
+}
+.tray-cell.is-empty {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+  cursor: default;
+}
+.tray-cell.is-reserved {
+  color: var(--muted);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--bg-muted) 0 4px,
+    var(--line) 4px 8px
+  );
+}
+.tray-cell.has-bits::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--bg) 75%, transparent);
+}
+/* 多字节字段：整段下沿连成一道括线，首格与末格把两端封住——
+   读起来是「这几格说的是同一个字段」，而不是几个碰巧相邻的字节。
+   括线走在下沿而不是上沿：上沿会横穿格里的地址，下沿只压住留白。 */
+.tray-cell.is-multi,
+.tray-cell.is-cont,
+.tray-cell.is-end {
+  border-bottom: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+/* 两端各竖一道短边，连起来是一个 ⊔ 形括线：看得出「从这里到哪里是同一个字段」。 */
+.tray-cell.is-multi {
+  border-left: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-bottom-left-radius: 0;
+}
+.tray-cell.is-end {
+  border-right: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-bottom-right-radius: 0;
+}
+.tray-cell.is-multi.is-end {
+  border-left: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
+  border-right: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
+}
+.tray-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tray-cell[data-selected="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.tray-cell[data-selected="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  border-radius: calc(var(--radius-sm) - 2px);
+}
+
+.tray-legend { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.5rem 0 0; font-size: 0.8rem; color: var(--muted); }
+.tray-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.35rem;
+  vertical-align: -1px;
+  background: color-mix(in srgb, var(--accent) var(--mix, 14%), var(--bg));
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.tray-swatch.is-reserved {
+  background: repeating-linear-gradient(45deg, var(--bg-muted) 0 4px, var(--line) 4px 8px);
+}
+.tray-swatch.has-bits { border-color: var(--accent); }
+.tray-swatch.is-span {
+  border: 2px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-top: 0;
+}
+
+/* 悬停摘要：贴指针但不遮住格，近底边时由脚本翻到上面。 */
+.tray-tip {
+  position: absolute;
+  z-index: 9;
+  max-width: 20rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.85rem;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.tray-tip[hidden] { display: none; }
+.tray-tip p { margin: 0; }
+.tray-tip-name { font-weight: 600; margin-bottom: 0.15rem; }
+.tray-tip-desc { color: var(--muted); }
+.tray-tip-tables { margin-top: 0.15rem; font-family: var(--font-mono); color: var(--accent); }
+
+/* 详情条：选中才展开，位置固定在盘下，读者不必追着指针看。 */
+.tray-detail {
+  position: relative;
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  min-height: 3.5rem;
+  background: var(--bg-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.tray-detail-idle { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.tray-detail-body[hidden] { display: none; }
+.tray-detail-name { margin: 0 0 0.25rem; font-size: 1rem; }
+.tray-detail-meta { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.tray-detail-desc { margin: 0.4rem 0 0; }
+.tray-detail-tables,
+.tray-detail-note { margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--muted); }
+.tray-detail-tables a { color: var(--accent); }
+/* 待补的表号用虚线下划：它和能点开的表号排在一起，不能看起来一样。 */
+.tray-ref.is-pending {
+  color: var(--muted);
+  border-bottom: 1px dashed var(--line);
+}
+.tray-detail-bits { display: flex; gap: 2px; margin: 0.5rem 0 0; }
+.tray-detail-bits[hidden] { display: none; }
+.tray-bit {
+  min-width: 1.9rem;
+  padding: 0 0.2rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.8;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+/* 保留位与已定义位必须一眼分得开：#18 的验收条件就是「不假装每一位都有定义」。 */
+.tray-bit.is-reserved {
+  color: var(--muted);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--bg-muted) 0 3px,
+    var(--line) 3px 6px
+  );
+  border-style: dashed;
+}
+.tray-bit.is-defined {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+.tray-bit.is-current { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.tray-detail-link { margin: 0.5rem 0 0; }
+.tray-detail-link a { color: var(--accent); }
+/* 收起按钮浮在详情条右上角：它是这一块的出口，不该挤在标题前面。 */
+.tray-detail-toggle {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.75rem;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 0.15rem 0.7rem;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.tray-detail-toggle:hover { border-color: var(--accent); }
+.tray-detail-toggle[hidden] { display: none; }
