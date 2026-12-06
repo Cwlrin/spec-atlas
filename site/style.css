@@ -39,6 +39,16 @@
   --font-body: "Noto Sans SC", system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 
+  /* 下面两个是形状，不是皮肤旋钮：它们决定文字落在哪条竖线上，换肤不该动，
+     所以皮肤块里不许再写一遍（tests/test_footer_layout.py 会查）。
+
+     内容列的宽度只在这里写一次：正文列与页脚文字都从它取宽度。谁要改版心，
+     改这一处就够了——各写各的 60rem，迟早有一处被漏掉，然后竖线就对不上。
+     页眉仍是通栏，那是另一个决定（见 #23 的非目标）。 */
+  --column: 60rem;
+  /* 内容列左右留白：正文与页脚文字共用同一个值，否则两边各改各的就又错开。 */
+  --gutter: 1.25rem;
+
   color-scheme: light;
 }
 
@@ -91,14 +101,10 @@ body {
   font: 16px/1.6 var(--font-body);
 }
 
-.site-header,
-.site-footer {
+.site-header {
   padding: 0.75rem 1.25rem;
   background: var(--bg-muted);
   border-bottom: 1px solid var(--line);
-}
-
-.site-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -106,11 +112,23 @@ body {
   gap: 0.5rem 1rem;
 }
 
+/* 页脚外层只管底色、分隔线和上下留白，左右内边距一律为 0：它一留内边距，
+   内层就被再内缩一次，页脚文字和正文列就又错开了。 */
 .site-footer {
+  padding: 0.75rem 0;
+  background: var(--bg-muted);
   border-top: 1px solid var(--line);
-  border-bottom: 0;
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+/* 页脚文字的盒子：与 .page 同宽（--column）、同左右留白（--gutter）、
+   同样以 auto 居中。三样都取自同一处，所以两条竖线在任意视口宽度下都重合。
+   上下留白由外层 .site-footer 给，这里只管左右。 */
+.site-footer-inner {
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
 }
 
 .crumbs a { color: var(--accent); text-decoration: none; }
@@ -201,7 +219,7 @@ body {
 [data-lang="en"] .i18n > .i18n-zh { display: none; }
 [data-lang="en"] .i18n > .i18n-en { display: inline; }
 
-.page { max-width: 60rem; margin: 0 auto; padding: 1.25rem; }
+.page { max-width: var(--column); margin: 0 auto; padding: var(--gutter); }
 
 h1 { font-size: 1.5rem; line-height: 1.3; margin: 0 0 0.5rem; }
 
