@@ -1329,34 +1329,34 @@ FIGURE_TOP = 40
 FIGURE_HEAD = 28
 FIGURE_HEIGHT = 700
 FIGURE_A0 = (
-    ("home.figure.a0.id", 0, 95, ""),
-    ("home.figure.a0.vendor", 96, 127, ""),
-    ("home.figure.a0.reserved", 128, 255, "is-reserved"),
+    ("a2.figure.a0.id", 0, 95, ""),
+    ("a2.figure.a0.vendor", 96, 127, ""),
+    ("a2.figure.a0.reserved", 128, 255, "is-reserved"),
 )
 FIGURE_A2 = (
-    ("home.figure.a2.threshold", 0, 55, ""),
-    ("home.figure.a2.cal", 56, 91, ""),
-    ("home.figure.a2.reserved", 92, 95, "is-reserved"),
-    ("home.figure.a2.diag", 96, 119, ""),
-    ("home.figure.a2.vendor", 120, 126, ""),
-    ("home.figure.a2.select", 127, 127, "is-select"),
+    ("a2.figure.a2.threshold", 0, 55, ""),
+    ("a2.figure.a2.cal", 56, 91, ""),
+    ("a2.figure.a2.reserved", 92, 95, "is-reserved"),
+    ("a2.figure.a2.diag", 96, 119, ""),
+    ("a2.figure.a2.vendor", 120, 126, ""),
+    ("a2.figure.a2.select", 127, 127, "is-select"),
 )
 FIGURE_COLUMNS = (
-    ("home.figure.a0", 10, 300, FIGURE_A0),
-    ("home.figure.a2", 340, 330, FIGURE_A2),
+    ("a2.figure.a0", 10, 300, FIGURE_A0),
+    ("a2.figure.a2", 340, 330, FIGURE_A2),
 )
 FIGURE_PAGES = (
-    ("home.figure.page.00", 10, 210, ""),
-    ("home.figure.page.02", 230, 130, ""),
-    ("home.figure.page.reserved", 370, 130, "is-reserved"),
-    ("home.figure.page.vendor", 510, 160, ""),
+    ("a2.figure.page.00", 10, 210, ""),
+    ("a2.figure.page.02", 230, 130, ""),
+    ("a2.figure.page.reserved", 370, 130, "is-reserved"),
+    ("a2.figure.page.vendor", 510, 160, ""),
 )
 FIGURE_PAGE_HEAD_Y = 566
 FIGURE_PAGE_TOP = 598
 FIGURE_PAGE_HEIGHT = 96
 # 页 00h 的 128-255 里，前半用户可写、后半厂商控制。厂商控制再窄也要留得下一行字，
 # 所以它的高度取「按字节算」与下限的较大者，剩下的全给用户区。
-FIGURE_PAGE00 = ("home.figure.page.00.user", "home.figure.page.00.vendor", 128, 255, 248)
+FIGURE_PAGE00 = ("a2.figure.page.00.user", "a2.figure.page.00.vendor", 128, 255, 248)
 # 页的字节范围与切分点只写在 FIGURE_PAGE00 里，跨度算出来，不另抄一份。
 FIGURE_PAGE_BYTES = FIGURE_PAGE00[3] - FIGURE_PAGE00[2] + 1
 # 画布右缘由内容推出来：谁最靠右谁说了算，不手填一个和内容无关的宽度。
@@ -1585,7 +1585,7 @@ def render_figure(copy):
     out.append("  </svg>")
     out.append(
         '  <figcaption class="figure-caption" id="bus-map-title">%s</figcaption>'
-        % (bilingual(*copy.pair("home.figure.caption")),)
+        % (bilingual(*copy.pair("a2.figure.caption")),)
     )
     out.append("</figure>")
     return "\n".join(out)

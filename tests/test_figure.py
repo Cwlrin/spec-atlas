@@ -13,10 +13,11 @@ AC4「不依赖位图资源」在图内禁掉一切位图引用。
 哪块是哪块由图自己的 <g class="bus-column"> / <g class="bus-pages"> 说明。
 """
 
+import json
 import re
 import unittest
 
-from artifacts import DIST, build
+from artifacts import DIST, ROOT, build
 
 HOME = DIST / "index.html"
 FIGURE = re.compile(r'<figure\b[^>]*class="bus-map"[^>]*>.*?</figure>', re.S)
@@ -95,6 +96,20 @@ class FigureFourOneTest(unittest.TestCase):
 
     def test_overview_embeds_the_figure(self):
         self.assertTrue(self.figure, '首页没有 <figure class="bus-map">')
+
+    def test_figure_copy_is_namespaced_under_a2h(self):
+        """图归 A2h 后，旧命名空间既不能留在文案表，也不能泄进任何产物。"""
+        copy = json.loads((ROOT / "site" / "i18n.json").read_text(encoding="utf-8"))
+        self.assertFalse(
+            [key for key in copy if key.startswith("home.figure.")],
+            "文案表仍有归在概览页名下的图文案键",
+        )
+        for path in sorted(DIST.rglob("*.html")):
+            self.assertNotIn(
+                "home.figure.",
+                path.read_text(encoding="utf-8"),
+                "%s 仍含旧图文案前缀" % (path.relative_to(DIST),),
+            )
 
     def test_figure_is_drawn_with_svg(self):
         self.assertRegex(
