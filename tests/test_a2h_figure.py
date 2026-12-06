@@ -65,9 +65,23 @@ class A2hFigureFoldTest(unittest.TestCase):
         self.assertNotIn("bus-map", self.a0, "A0h 索引页出现了图或折叠块")
 
     def test_home_keeps_no_empty_fold_shell(self):
-        """首页撤图后不能留下空的 <details class="bus-map-fold"> 壳。"""
+        """首页撤图后不能留下空的 <details class="bus-map-fold"> 壳。
+
+        判据是容器标记本身（折叠块的开始标签、图的开始标签），不是裸字符串
+        bus-map：#31 之后首页有一条指向 A2h 页 #bus-map-fold 的入口链接，锚名
+        里含这串字符，但那是链接不是容器。
+        """
         home = read(HOME)
-        self.assertNotIn("bus-map", home, "首页仍有图 4-1 的容器（#29 已把图搬进 A2h 索引页，不留壳）")
+        for marker, problem in (
+            ('<details class="bus-map-fold"', "首页仍有图 4-1 的折叠块壳"),
+            ("<figure", "首页仍有图容器"),
+            ('class="bus-map"', "首页仍有图 4-1 的容器标记"),
+        ):
+            self.assertNotIn(
+                marker,
+                home,
+                "%s（#29 已把图搬进 A2h 索引页，首页不留壳）" % problem,
+            )
 
     def test_home_prose_still_explains_the_page_select(self):
         """撤图之后首页正文仍要先讲页选择：读者到了 A2h 页才看图，概念在首页已经交代。"""

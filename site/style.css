@@ -514,6 +514,20 @@ code { font-family: var(--font-mono); }
 
 .section-title { margin-top: 2rem; font-size: 1.1rem; }
 
+/* 概览页的过渡小节（#31）：图已经在 A2h 页，这里只留两行小结、一句图注短话
+   和去 A2h 页看图的入口。两行小结是同一个键里的换行，默认会被折叠成空格，
+   所以这里必须 pre-line 才能真的分成两行。 */
+.figure-transition p { margin: 0.5rem 0 0; }
+.figure-brief {
+  color: var(--muted);
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.figure-note { font-size: 0.85rem; color: var(--muted); }
+.figure-way { font-size: 0.9rem; }
+.figure-way a { color: var(--accent); text-decoration: none; }
+.figure-way a:hover { text-decoration: underline; }
+
 .block-list { list-style: none; margin: 0.75rem 0 0; padding: 0; }
 .block-list li {
   display: flex;

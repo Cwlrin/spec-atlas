@@ -41,6 +41,17 @@
     </section>
   </div>
 
+  <!-- #31：图 4-1 已搬进 A2h 索引页，原位只留一个过渡小节：
+       标题照旧，内容换成两行小结 + 一句图注短话 + 去 A2h 页看图的入口。
+       这四段文案仍挂在 a2.figure.* 名下：它们讲的还是图 4-1，只是落脚在
+       概览页；另开一个概览页前缀会让同一张图的文案分居两处。 -->
+  <section class="figure-transition">
+    <h2 class="section-title">{{bi:a2.figure.title}}</h2>
+    <p class="figure-brief">{{bi:a2.figure.brief}}</p>
+    <p class="figure-note">{{bi:a2.figure.note}}</p>
+    <p class="figure-way"><a class="figure-go" href="sff-8472/12.4/a2/index.html#bus-map-fold">{{bi:a2.figure.see}}</a></p>
+  </section>
+
   <h2 class="section-title">{{bi:home.tray.title}}</h2>
   {{tray:raw}}
 
