@@ -2017,6 +2017,9 @@ def render_home(template, entries, blocks, switch_templates, notice, table_sets=
         "tray_href": "tray.js",
         "notice": notice,
     }
+    # 图 4-1 的入口指向 A2h 索引页的折叠块：地址与锚名都由这里拼，
+    # 模板里不手写站点结构，锚名也只此一处（折叠块的 id 用同一个常量）。
+    values["figure_url"] = figure_url(spec, blocks[0][1])
     copy = Copy(entries, values)
     title_zh, title_en = titles(copy, "home.title")
     values.update(switch_values(copy, switch_templates))
@@ -2025,6 +2028,20 @@ def render_home(template, entries, blocks, switch_templates, notice, table_sets=
     return render(
         copy.expand(template),
         dict(values, title_zh=title_zh, title_en=title_en),
+    )
+
+
+def figure_url(spec, revision):
+    """概览页「去 A2h 页看图」的落点：A2h 索引页 + 折叠块的页内锚点。
+
+    页面结构（哪块有图、锚叫什么）只有 build.py 知道，模板不该复制一份；
+    站点根到 A2h 索引页的深度固定为三层，与 SitePage 的 depth 同一套算法。
+    """
+    return "%s/%s/%s/index.html#%s" % (
+        html.escape(spec),
+        html.escape(revision),
+        FIGURE_BLOCK,
+        FIGURE_FOLD_ID,
     )
 
 

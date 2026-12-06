@@ -20,14 +20,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from artifacts import A2_INDEX, HOME, ROOT, bilingual_nodes, build, normalized  # noqa: E402
+from support import clean  # noqa: E402
 
 COPY_FILE = ROOT / "site" / "i18n.json"
 STYLE_CSS = ROOT / "site" / "style.css"
 
 BRIEF = re.compile(r'<p class="figure-brief">(.*?)</p>', re.S)
 NOTE = re.compile(r'<p class="figure-note">(.*?)</p>', re.S)
-GO = re.compile(
-    r'<a class="figure-go" href="(sff-8472/12\.4/a2/index\.html#[^"]+)">(.*?)</a>',
+ENTRY = re.compile(
+    r'<p class="figure-entry"><a href="([^"]+#[^"]+)">(.*?)</a></p>',
     re.S,
 )
 TITLE = re.compile(r'<h2 class="section-title">(.*?)</h2>', re.S)
@@ -107,10 +108,10 @@ class HomeFigureTransitionTest(unittest.TestCase):
         note = NOTE.search(self.home)
         self.assertIsNotNone(note, "概览页没有图注短话")
         self.assertIn("127", normalized(note.group(1)), "图注短话没有说收录范围")
-        way = GO.search(self.home)
-        self.assertIsNotNone(way, "概览页没有去 A2h 页看图的入口")
+        entry = ENTRY.search(self.home)
+        self.assertIsNotNone(entry, "概览页没有去 A2h 页看图的入口")
         self.assertLess(brief.start(), note.start(), "小结与图注的先后不对")
-        self.assertLess(note.start(), way.start(), "入口没有摆在小结之后")
+        self.assertLess(note.start(), entry.start(), "入口没有摆在小结之后")
 
     def test_brief_is_one_key_with_a_newline_between_its_two_lines(self):
         """AC5：两行在同一条键里（换行分隔），中英成对，没有拆成两个键。"""
@@ -148,7 +149,7 @@ class HomeFigureTransitionTest(unittest.TestCase):
     def test_brief_takes_its_line_breaks_from_the_stylesheet(self):
         """换行要真的看得见：样式里有一条规则，且小结这段用了它。"""
         self.assertIn('class="figure-brief"', self.home, "小结段没有可挂钩的类名")
-        css = re.sub(r"/\*.*?\*/", "", read(STYLE_CSS), flags=re.S)
+        css = clean(read(STYLE_CSS))
         rule = re.search(r"\.figure-brief\s*\{([^}]*)\}", css, re.S)
         self.assertIsNotNone(rule, "样式里没有 .figure-brief")
         self.assertRegex(
@@ -159,9 +160,9 @@ class HomeFigureTransitionTest(unittest.TestCase):
 
     def test_the_way_in_lands_on_a_real_anchor(self):
         """入口指向 A2h 索引页里真实存在的折叠块 id：点进去不是死链。"""
-        way = GO.search(self.home)
-        self.assertIsNotNone(way, "概览页没有去 A2h 页看图的入口")
-        href, inner = way.group(1), way.group(2)
+        entry = ENTRY.search(self.home)
+        self.assertIsNotNone(entry, "概览页没有去 A2h 页看图的入口")
+        href, inner = entry.group(1), entry.group(2)
         self.assertFalse(href.startswith("/"), "站点根的页面不该用绝对路径：%r" % (href,))
         path, _, anchor = href.partition("#")
         self.assertTrue(anchor, "入口没有锚点：点进去落不到图上")

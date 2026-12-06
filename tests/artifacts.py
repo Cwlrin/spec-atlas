@@ -54,6 +54,23 @@ def node(probe, scenario):
     return json.loads(result.stdout)
 
 
+# 图 4-1 的容器标记：首页、A0h 页都不许出现其中任何一个。
+# 刻意用开始标签而不是裸字符串 bus-map：入口链接的锚名含这串字符，
+# 那是链接不是容器，拿裸字符串判会把正确的链接判成残留。
+FIGURE_CONTAINERS = (
+    ('<details class="bus-map-fold"', "折叠块"),
+    ("<figure", "figure 容器"),
+    ('class="bus-map"', "图本体"),
+)
+
+
+def figure_containers(source):
+    """返回该页面里出现的图容器标记（空列表 = 没有图）。"""
+    return [
+        problem for marker, problem in FIGURE_CONTAINERS if marker in source
+    ]
+
+
 class TagCollector(html.parser.HTMLParser):
     """只收开始标签及其属性；不看文本内容。"""
 

@@ -312,8 +312,8 @@
     "en": "Figure 4-1: the two addresses and the page select"
   },
   "a2.figure.brief": {
-    "zh": "A0h 与 A2h 各 128 个字节，地址 0 到 127。\nA2h 的 127 号字节是页选择：它决定 128 到 255 落在哪一页。",
-    "en": "A0h and A2h hold 128 bytes each, at addresses 0 to 127.\nByte 127 in A2h is the page select: it decides which page bytes 128 to 255 land in."
+    "zh": "A0h 与 A2h 各 256 个字节，地址 0 到 255。\nA2h 的 127 号字节是页选择：它决定 128 到 255 落在哪一页。",
+    "en": "A0h and A2h hold 256 bytes each, at addresses 0 to 255.\nByte 127 in A2h is the page select: it decides which page bytes 128-255 land in."
   },
   "a2.figure.note": {
     "zh": "本站只收录到 127，页内字节不在收录范围。",

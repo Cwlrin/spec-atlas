@@ -524,9 +524,10 @@ code { font-family: var(--font-mono); }
   white-space: pre-line;
 }
 .figure-note { font-size: 0.85rem; color: var(--muted); }
-.figure-way { font-size: 0.9rem; }
-.figure-way a { color: var(--accent); text-decoration: none; }
-.figure-way a:hover { text-decoration: underline; }
+/* 入口链接与页内其他上下文链接同形：accent 色、悬停才出下划线。 */
+.figure-entry { font-size: 0.9rem; }
+.figure-entry a { color: var(--accent); text-decoration: none; }
+.figure-entry a:hover { text-decoration: underline; }
 
 .block-list { list-style: none; margin: 0.75rem 0 0; padding: 0; }
 .block-list li {
