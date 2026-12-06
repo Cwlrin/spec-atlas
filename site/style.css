@@ -398,21 +398,21 @@ code { font-family: var(--font-mono); }
 /* 就地展开：<details> 自带开合，不依赖脚本，也不导航。
    summary 做成一行可点的提示条，展开后正文接在下面。 */
 .byte-tables h2 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem; }
-.table-inline {
+.table-inline, .bus-map-fold {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  margin-top: 0.5rem;
   background: var(--bg);
 }
-.table-inline > summary {
-  padding: 0.45rem 0.7rem;
+.table-inline > summary, .bus-map-fold > summary {
   cursor: pointer;
   color: var(--accent);
   background: var(--bg-muted);
   border-radius: var(--radius-sm);
 }
-.table-inline[open] > summary { border-bottom: 1px solid var(--line); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
-.table-inline > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.table-inline[open] > summary, .bus-map-fold[open] > summary { border-bottom: 1px solid var(--line); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.table-inline > summary:focus-visible, .bus-map-fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.table-inline { margin-top: 0.5rem; }
+.table-inline > summary { padding: 0.45rem 0.7rem; }
 .table-inline .table-section { margin: 0; padding: 0 0.7rem 0.5rem; }
 
 /* 未收录的表：说清「没有内容可展开」与原因，不给会落空的开关。 */
@@ -550,6 +550,13 @@ code { font-family: var(--font-mono); }
   color: var(--muted);
 
 }
+
+/* 图 4-1 的折叠块（#29）：默认收起，展开才是图。
+   与就地展开的表同一张脸：summary 是一条可点的提示条，开合全交给
+   <details>，不依赖脚本。 */
+.bus-map-fold { margin-top: 1.25rem; }
+.bus-map-fold > summary { padding: 0.6rem 0.9rem; }
+.bus-map-fold .bus-map { margin: 1rem 0.9rem 0.9rem; }
 
 /* 15 首页托盘：一格一字节的可视图。
 

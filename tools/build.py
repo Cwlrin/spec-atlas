@@ -924,6 +924,9 @@ class Page(SitePage):
                 title_zh=title_zh,
                 title_en=title_en,
                 rows=self.rows(),
+                # 图 4-1 归 A2h：两个块共用同一份索引模板，A2h 传折叠块、
+                # A0h 传空串，空值时模板里什么都不留（#29）。
+                figure=self.figure_html(),
                 tables_link=self.tables_link(),
                 search_index=search_index_script(
                     search_index_of(self.document, tables_for_revision)
@@ -937,6 +940,15 @@ class Page(SitePage):
                 ),
             ),
         )
+
+    def figure_html(self):
+        """图 4-1 只归 A2h：A0h 索引页既没有图也没有折叠块（#29）。
+
+        哪块带图只在 FIGURE_BLOCK 一处声明，不在方法里比较块标识。
+        """
+        if self.block != FIGURE_BLOCK:
+            return ""
+        return render_figure_fold(self.copy)
 
     def tables_link(self):
         if not self.registry:
@@ -1321,6 +1333,7 @@ def titles(copy, key):
 # 图 4-1：双线地址与页选择。分区边界取自表 4-1（A0h）、表 4-2（A2h）与表 4-3 / §10.3（页），
 # 只在这里声明一次：框的位置、高度、字节数、区间文字都由它推出来，模板里不写任何一个数字。
 # 等 A0h 与 A2h 的寄存器数据收齐（#3、#5），这张分区表可以改成从 data/ 生成，图的形状不变。
+FIGURE_BLOCK = "a2"     # 图 4-1 归 A2h 索引页（#29）：A0h 不出图，也不出折叠块
 FIGURE_MARGIN = 10
 FIGURE_SCALE = 1.9       # 每字节多少像素：地址列共用一把尺子，框高才能跨列比较
 FIGURE_MIN_BAND = 24     # 窄到放不下一行字的分区抬到一行高（0.7rem 单行约 21）；图注写明了这条规则
@@ -1589,6 +1602,24 @@ def render_figure(copy):
     )
     out.append("</figure>")
     return "\n".join(out)
+
+
+def render_figure_fold(copy):
+    """图 4-1 的折叠块：默认收起，展开才看图。
+
+    收起的开关是原生 <details>，不依赖脚本；摘要条交代页选择要点，
+    读者不展开也知道这一节讲什么。图本体与图注仍由 render_figure 给出。
+    """
+    return "\n".join(
+        [
+            '<details class="bus-map-fold">',
+            "  <summary>%s</summary>" % (bilingual(*copy.pair("a2.figure.fold.summary")),),
+            render_figure(copy),
+            "</details>",
+        ]
+    )
+
+
 # 首页托盘：一格一字节的可视图。
 #
 # 图 4-1 讲地址与页选择，托盘把两块的全部字节按 16 列排开：行是地址高位、
@@ -1958,7 +1989,6 @@ def render_home(template, entries, blocks, switch_templates, notice, table_sets=
     title_zh, title_en = titles(copy, "home.title")
     values.update(switch_values(copy, switch_templates))
     values["blocks"] = render_home_blocks(copy, blocks)
-    values["figure"] = render_figure(copy)
     values["tray"] = render_tray(copy, blocks, table_sets)
     return render(
         copy.expand(template),

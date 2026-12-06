@@ -4,7 +4,8 @@ AC1「SVG 绘制、缩放不糊」看内联 <svg> 与 viewBox，不看有没有�
 AC2「标出 A0h 与 A2h 的分区与页选择」按表 4-1/4-2/4-3 的地址边界判定，
     分区的字节数由地址区间算出来（data-bytes），不是另写一份；
     PDF 截图里的刻度是 55/95/119/126（差一个字节），照抄就不算过；
-AC3「嵌入概览页并与正文对应」按图在首页中的位置与正文用词判定；
+AC3「嵌入索引页」：#29 之后图归 A2h 索引页，收在默认收起的折叠块里
+    （位置与折叠断言在 test_a2h_figure.py），这里只看图本体的性质；
 AC4「不依赖位图资源」在图内禁掉一切位图引用。
 
 图里的分区表是唯一声明处（tools/build.py 的 FIGURE_A0 / FIGURE_A2 / FIGURE_PAGES），
@@ -17,10 +18,8 @@ import json
 import re
 import unittest
 
-from artifacts import DIST, ROOT, build
+from artifacts import A2_INDEX, DIST, FIGURE, ROOT, build, normalized
 
-HOME = DIST / "index.html"
-FIGURE = re.compile(r'<figure\b[^>]*class="bus-map"[^>]*>.*?</figure>', re.S)
 SVG_TAG = re.compile(r"<svg\b[^>]*>")
 BAND_RANGE = re.compile(r'<p class="band-range">([^<]*)</p>')
 BAND_LABEL = re.compile(r'<p class="band-(?:name|head)">(.*?)</p>', re.S)
@@ -41,16 +40,6 @@ PAGES = re.compile(r'<g class="bus-pages">(.*?)</g>', re.S)
 FLOW = re.compile(r'<path class="flow"[^>]*marker-end="url\(#[^)]+\)"')
 
 
-def normalized(text):
-    """连接号与空白归一：连字符、短破折号、全角半角在断言里当成同一个。
-
-    PDF 与表格里同一个区间可能写成 en dash，逐字比对会把正确的写法判成错的。
-    """
-    for dash in ("\u2013", "\u2014", "\u2011", "\u2012"):
-        text = text.replace(dash, "-")
-    return re.sub(r"\s+", " ", text)
-
-
 def spans(ranges):
     """把写出的区间还原成字节数：「127」是一字节，「92-95」是四字节。"""
     counts = []
@@ -64,7 +53,7 @@ class FigureFourOneTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         build()
-        cls.html = HOME.read_text(encoding="utf-8") if HOME.is_file() else ""
+        cls.html = A2_INDEX.read_text(encoding="utf-8") if A2_INDEX.is_file() else ""
         found = FIGURE.search(cls.html)
         cls.figure = normalized(found.group(0)) if found else ""
         cls.columns = [normalized(part) for part in COLUMN.findall(cls.figure)]
@@ -94,8 +83,8 @@ class FigureFourOneTest(unittest.TestCase):
                 "%d-%d 与下一段 %d 之间断开或重叠" % (begin, end, next_begin),
             )
 
-    def test_overview_embeds_the_figure(self):
-        self.assertTrue(self.figure, '首页没有 <figure class="bus-map">')
+    def test_a2h_index_embeds_the_figure(self):
+        self.assertTrue(self.figure, 'A2h 索引页没有 <figure class="bus-map">')
 
     def test_figure_copy_is_namespaced_under_a2h(self):
         """图归 A2h 后，旧命名空间既不能留在文案表，也不能泄进任何产物。"""
@@ -138,7 +127,7 @@ class FigureFourOneTest(unittest.TestCase):
         for term in ("1010000X", "1010001X", "A0h", "A2h"):
             self.assertIn(term, self.figure, "图里缺少总线地址 %r" % (term,))
         self.assertNotIn(
-            "1010000x", self.html, "首页把地址写成了小写 x，与规范的 1010000X 不一致"
+            "1010000x", self.html, "A2h 索引页把地址写成了小写 x，与规范的 1010000X 不一致"
         )
 
     def test_a0h_partitions_match_table_4_1(self):
@@ -250,29 +239,6 @@ class FigureFourOneTest(unittest.TestCase):
         for label in labels:
             self.assertIn('class="i18n"', label, "图里有不走文案表的裸文字：%r" % (label[:40],))
             self.assertIn('data-zh="', label, "图里的文字缺中文")
-
-    def position(self, marker):
-        """某个锚在首页里的位置；锚不见了就直接说清楚，不抛 ValueError。"""
-        self.assertIn(marker, self.html, "首页缺少锚 %r" % (marker,))
-        return self.html.index(marker)
-
-    def test_figure_sits_between_the_prose_and_the_block_list(self):
-        """AC3：图放在概念卡之后、块清单之前，读者按顺序读下来就是「先看图再看去处」。"""
-        self.assertLess(
-            self.position('class="card-grid"'),
-            self.position('class="bus-map"'),
-            "图没有放在概念卡之后",
-        )
-        self.assertLess(
-            self.position('class="bus-map"'),
-            self.position('class="block-list"'),
-            "图插在了块清单之后",
-        )
-
-    def test_prose_explains_the_page_select(self):
-        """AC3 的另一半：正文要先说清页选择，读者才看得懂图为什么扇出四类页。"""
-        prose = re.split(r'<figure class="bus-map">', self.html)[0]
-        self.assertIn("页选择", prose, "正文没有提前讲页选择，图里的扇出对读者是凭空出现的")
 
     def test_figure_speaks_the_same_vocabulary_as_the_prose(self):
         for term in ("校准", "阈值", "页"):

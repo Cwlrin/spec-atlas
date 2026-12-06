@@ -6,6 +6,7 @@
 
 import html.parser
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -82,3 +83,23 @@ def bilingual_nodes(source):
 def pages():
     """dist/ 下所有页面：以后新增页面自动纳入全站断言。"""
     return sorted(DIST.rglob("*.html"))
+
+
+# 图 4-1 相关的产物路径与正则：test_figure.py 与 test_a2h_figure.py 共用一份，
+# 路径或标记形状一改只动这里。
+A2_INDEX = DIST / "sff-8472" / "12.4" / "a2" / "index.html"
+A0_INDEX = DIST / "sff-8472" / "12.4" / "a0" / "index.html"
+HOME = DIST / "index.html"
+FIGURE = re.compile(r'<figure\b[^>]*class="bus-map"[^>]*>.*?</figure>', re.S)
+FOLD = re.compile(r'<details\b[^>]*class="bus-map-fold"[^>]*>(.*?)</details>', re.S)
+CAPTION = re.compile(r'<figcaption class="figure-caption"[^>]*>(.*?)</figcaption>', re.S)
+
+
+def normalized(text):
+    """data-zh 里的连接号与空白与界面语言无关，比对前一律归一。
+
+    PDF 与表格里同一个区间可能写成 en dash，逐字比对会把正确的写法判成错的。
+    """
+    for dash in ("\u2013", "\u2014", "\u2011", "\u2012"):
+        text = text.replace(dash, "-")
+    return re.sub(r"\s+", " ", text)

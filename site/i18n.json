@@ -260,8 +260,12 @@
     "en": "Vendor specific"
   },
   "a2.figure.caption": {
-    "zh": "图 4-1 把两块地址空间按字节区间摊开：两个地址列共用一把尺子，框高与字节数成比例，太窄的分区抬到一行字的高度。A0h 从 0 一直铺到 255；A2h 的 0-127 是固定字段，127 处的页选择决定 128-255 落在下面四类页里的哪一类。页是互斥的备选，所以并排画，高度不与上面的字节比例对应。",
-    "en": "Figure 4-1 lays both address spaces out by byte range: the two address columns share one scale, so box height is proportional to byte count, and bands too thin for a label are raised to one line. A0h runs from 0 through 255; in A2h, 0-127 are fixed fields, and the page select at 127 decides which of the four pages below bytes 128-255 land in. Pages are alternatives, not stacked regions, so they sit side by side and their heights are not on that byte scale."
+    "zh": "图 4-1 把两块地址空间按字节区间摊开：两个地址列共用一把尺子，框高与字节数成比例，太窄的分区抬到一行字的高度。A0h 从 0 一直铺到 255；A2h 的 0-127 是固定字段，127 处的页选择决定 128-255 落在下面四类页里的哪一类。页是互斥的备选，所以并排画，高度不与上面的字节比例对应；本站只收录到 127，页内字节不在收录范围。",
+    "en": "Figure 4-1 lays both address spaces out by byte range: the two address columns share one scale, so box height is proportional to byte count, and bands too thin for a label are raised to one line. A0h runs from 0 through 255; in A2h, 0-127 are fixed fields, and the page select at 127 decides which of the four pages below bytes 128-255 land in. Pages are alternatives, not stacked regions, so they sit side by side and their heights are not on that byte scale; this site collects only bytes 0-127, so paged bytes are out of scope."
+  },
+  "a2.figure.fold.summary": {
+    "zh": "图 4-1：两块地址怎么分区——127 号页选择字节决定 128-255 落在哪一页。点开看全图。",
+    "en": "Figure 4-1: how the two address spaces are laid out — the page-select byte at 127 decides which page bytes 128-255 land in. Expand for the full diagram."
   },
   "a2.figure.page.00": {
     "zh": "页 00h/01h",
@@ -298,10 +302,6 @@
   "a2.figure.page.vendor.body": {
     "zh": "厂商特定",
     "en": "Vendor specific"
-  },
-  "a2.figure.title": {
-    "zh": "图 4-1：双线地址与页选择",
-    "en": "Figure 4-1: the two addresses and the page select"
   },
   "home.h1": {
     "zh": "三分钟看懂 SFF-8472",

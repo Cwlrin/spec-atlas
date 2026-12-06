@@ -110,13 +110,19 @@ class TrayMarkupTest(unittest.TestCase):
         cls.cells = cells_of(cls.markup)
         cls.expected = expectations()
 
-    def test_overview_embeds_the_tray_between_the_figure_and_the_index(self):
-        """#15 的位置：图 4-1 之后、已收录清单之前。"""
+    def test_overview_embeds_the_tray_between_the_cards_and_the_index(self):
+        """#15 的位置：概念卡之后、已收录清单之前。
+
+        图 4-1 已搬进 A2h 索引页（#29），首页的前锚换成概念卡；
+        锚找不到时直接失败，不再让 find() 的 -1 把断言静默放过去。
+        """
         start = self.html.find('<section class="tray"')
         self.assertGreaterEqual(start, 0, "首页没有托盘")
-        figure = self.html.find('class="bus-map"')
+        cards = self.html.find('class="card-grid"')
         listing = self.html.find('class="block-list"')
-        self.assertLess(figure, start, "托盘跑到图 4-1 前面去了")
+        self.assertGreaterEqual(cards, 0, "首页没有概念卡")
+        self.assertGreaterEqual(listing, 0, "首页没有已收录清单")
+        self.assertLess(cards, start, "托盘跑到概念卡前面去了")
         self.assertLess(start, listing, "托盘跑到已收录清单后面去了")
 
     def test_one_cell_per_byte_and_nothing_else(self):
