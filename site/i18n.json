@@ -267,6 +267,10 @@
     "zh": "图 4-1：两块地址怎么分区——127 号页选择字节决定 128-255 落在哪一页。点开看全图。",
     "en": "Figure 4-1: how the two address spaces are laid out — the page-select byte at 127 decides which page bytes 128-255 land in. Expand for the full diagram."
   },
+  "a2.figure.link": {
+    "zh": "见图 4-1",
+    "en": "See Figure 4-1"
+  },
   "a2.figure.page.00": {
     "zh": "页 00h/01h",
     "en": "Pages 00h/01h"

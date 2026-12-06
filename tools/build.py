@@ -44,7 +44,7 @@ DEFAULT_SKIN = "e"
 SKINS = ("e", "b", "j", "m")
 
 # 原样拷进产物的静态资源：页面只按相对路径引用它们。
-ASSETS = ("style.css", "lang.js", "notice.js", "skin.js", "tray.js")
+ASSETS = ("style.css", "lang.js", "notice.js", "skin.js", "tray.js", "figure-link.js")
 
 for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
@@ -503,6 +503,9 @@ class SitePage:
             "skin_href": "../" * depth + "skin.js",
             "search_href": "../" * depth + "search.js",
             "notice_href": "../" * depth + "notice.js",
+            "figure_link_href": "../" * depth + "figure-link.js",
+            # 「见图 4-1」的脚本只随折叠块一起出现：没有图的页面不下载它（#30）。
+            "figure_link_script": "",
             # 深度就是当前目录到 dist/ 的层数，往上走这么多层正好落在站点根。
             "home_href": "../" * depth + "index.html",
             # 字段页与索引页同目录，索引导航就是相邻文件，不必绕回站点根。
@@ -917,6 +920,7 @@ class Page(SitePage):
 
     def render_index(self, template, tables_for_revision):
         title_zh, title_en = self.titles(self.copy, "index.title")
+        figure = self.figure_html()
         return render(
             self.copy.expand(template),
             dict(
@@ -926,7 +930,8 @@ class Page(SitePage):
                 rows=self.rows(),
                 # 图 4-1 归 A2h：两个块共用同一份索引模板，A2h 传折叠块、
                 # A0h 传空串，空值时模板里什么都不留（#29）。
-                figure=self.figure_html(),
+                figure=figure,
+                figure_link_script=self.figure_link_script_html(figure),
                 tables_link=self.tables_link(),
                 search_index=search_index_script(
                     search_index_of(self.document, tables_for_revision)
@@ -977,10 +982,35 @@ class Page(SitePage):
                 )
             else:
                 rows.append(
-                    '<tr class="collected"><td>%s</td><td>%s%s</td><td>%s</td></tr>'
-                    % (span, '<a href="%d.html">%s</a>' % (start, name), self.offsets_html(byte), description)
+                    '<tr class="collected"><td>%s</td><td>%s%s%s</td><td>%s</td></tr>'
+                    % (
+                        span,
+                        '<a href="%d.html">%s</a>' % (start, name),
+                        self.offsets_html(byte),
+                        self.figure_link_html(byte),
+                        description,
+                    )
                 )
         return "\n      ".join(rows)
+
+    def figure_link_script_html(self, figure):
+        """展开折叠块的脚本只在有折叠块的页面加载：与图同生同灭，不在别的页空转。"""
+        if not figure:
+            return ""
+        return '<script src="%s" defer></script>' % (self.values["figure_link_href"],)
+
+    def figure_link_html(self, byte):
+        """索引表里的「见图 4-1」：只在带图的那块、且只在页选择字节那一行出现（#30）。
+
+        链接落在名称格而不是说明格：说明格在窄屏会被整列藏掉（#12），
+        名称格始终可见。锚点指向折叠块本身，收起时也能定位到开关上。
+        """
+        if self.block != FIGURE_BLOCK or byte.get("address") != PAGE_SELECT_ADDRESS:
+            return ""
+        return ' <a class="figure-link" href="#%s">%s</a>' % (
+            FIGURE_FOLD_ID,
+            bilingual(*self.copy.pair("a2.figure.link")),
+        )
 
     def offsets_html(self, byte):
         """多字节字段里的每个地址也要能从索引直达，否则「按地址打开」只剩首地址。
@@ -1334,6 +1364,8 @@ def titles(copy, key):
 # 只在这里声明一次：框的位置、高度、字节数、区间文字都由它推出来，模板里不写任何一个数字。
 # 等 A0h 与 A2h 的寄存器数据收齐（#3、#5），这张分区表可以改成从 data/ 生成，图的形状不变。
 FIGURE_BLOCK = "a2"     # 图 4-1 归 A2h 索引页（#29）：A0h 不出图，也不出折叠块
+FIGURE_FOLD_ID = "bus-map-fold"   # 折叠块的页内锚点：索引表的「见图 4-1」链到这里（#30）
+PAGE_SELECT_ADDRESS = 127      # 页选择字节地址：索引表里只有这一行带「见图 4-1」
 FIGURE_MARGIN = 10
 FIGURE_SCALE = 1.9       # 每字节多少像素：地址列共用一把尺子，框高才能跨列比较
 FIGURE_MIN_BAND = 24     # 窄到放不下一行字的分区抬到一行高（0.7rem 单行约 21）；图注写明了这条规则
@@ -1612,7 +1644,7 @@ def render_figure_fold(copy):
     """
     return "\n".join(
         [
-            '<details class="bus-map-fold">',
+            '<details class="bus-map-fold" id="%s">' % FIGURE_FOLD_ID,
             "  <summary>%s</summary>" % (bilingual(*copy.pair("a2.figure.fold.summary")),),
             render_figure(copy),
             "</details>",

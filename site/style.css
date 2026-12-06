@@ -279,6 +279,12 @@ code { font-family: var(--font-mono); }
 }
 .byte-index .offsets a { color: var(--muted); }
 .byte-index .offsets a:hover { color: var(--accent); }
+.byte-index .figure-link {
+  margin-left: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
 
 /* 索引里的保留区：不给链接，用弱化色与左侧细线标出，别和「待补」混淆。 */
 .byte-table tr.reserved td { color: var(--muted); }
