@@ -52,9 +52,9 @@ py -3 -m unittest discover -s tests   # 全部测试
 ## 当前进度
 
 - v1 核心能力已实现：A0h/A2h 0-127 寄存器映射、表格系统、实时量解码、搜索、双语、四套皮肤、移动端布局、寄存器托盘与全站免责声明。
-- 图 4-1 迁移相关任务仍在收尾：GitHub [#26](https://github.com/Cwlrin/spec-atlas/issues/26) 与 [#31](https://github.com/Cwlrin/spec-atlas/issues/31) 尚未关闭；`integration-31` 工作树的本地验收已通过，改动尚未合并。
-- 当前实现规模与验收证据以代码、测试和开放工单为准；本节只记录里程碑状态，避免重复维护逐票清单。
-- **下一步**：审查并合并 #31 的本地改动，完成 #26 父任务验收；之后再拆分下一批功能工单。
+- 图 4-1 已迁至 A2h 索引页，概览页保留双语小结与入口；实现和验收记录见 GitHub [#26](https://github.com/Cwlrin/spec-atlas/issues/26) 与 [#31](https://github.com/Cwlrin/spec-atlas/issues/31)。
+- 当前实现规模与验收证据以代码、测试和 GitHub 工单为准；本节只记录里程碑状态，避免重复维护逐票清单。
+- **后续方向**：补全待收录表格、增强字段关联与搜索，并在准备好第二个规范版本后开展版本差异工作；具体优先级以开放工单为准。
 
 
 
