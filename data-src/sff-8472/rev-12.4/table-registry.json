@@ -256,8 +256,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "本表定义 TEC 电流的二进制格式。换算规则尚未与字段数据逐项核对，故暂不收录。",
-        "en": "This table defines the binary format for TEC current. Its conversion rule has not been reconciled with the field data yet, so it is not collected."
+        "zh": "本表用示例说明 TEC 电流的二进制补码格式；编码规则已在字段数据中记录，示例值不单独收录。",
+        "en": "This table illustrates the two's-complement format for TEC current; the encoding rule is recorded in the field data, so example values are not collected separately."
       }
     },
     {
