@@ -15,7 +15,16 @@ const FOLD_HASH = "#" + FOLD_ID;
 function makeDom(settings) {
   const fold = { id: FOLD_ID, open: false };
   const listeners = {};
+  const link = {
+    handlers: {},
+    addEventListener(type, handler) {
+      (this.handlers[type] = this.handlers[type] || []).push(handler);
+    }
+  };
   const document = {
+    querySelector(selector) {
+      return selector === 'a.figure-link[href="' + FOLD_HASH + '"]' ? link : null;
+    },
     readyState: "complete",
     getElementById(id) {
       return id === fold.id ? fold : null;
@@ -32,7 +41,7 @@ function makeDom(settings) {
       (this.handlers[type] = this.handlers[type] || []).push(handler);
     }
   };
-  return { window: window, document: document, fold: fold, listeners: listeners };
+  return { window: window, document: document, fold: fold, link: link, listeners: listeners };
 }
 
 function load(dom) {
@@ -47,8 +56,8 @@ function load(dom) {
   return context;
 }
 
-function fire(window, type) {
-  (window.handlers[type] || []).forEach((handler) => handler({ type }));
+function fire(target, type, extra = {}) {
+  (target.handlers[type] || []).forEach((handler) => handler({ type, ...extra }));
 }
 
 function snapshot(dom) {
@@ -75,6 +84,16 @@ const scenarios = {
     dom.window.location.hash = FOLD_HASH;
     fire(dom.window, "hashchange");
     return snapshot(dom);
+  },
+  /* 从首页带锚点进来，读者手动收起后再点 127 行：不会有 hashchange。 */
+  "repeat-link": () => {
+    const dom = makeDom({ hash: FOLD_HASH });
+    load(dom);
+    dom.fold.open = false;
+    fire(dom.link, "click", { ctrlKey: true });
+    const modifiedOpen = dom.fold.open;
+    fire(dom.link, "click");
+    return { modifiedOpen, ...snapshot(dom) };
   },
   /* 片段后来又被改走：读者展开的状态归读者，脚本不替他合上。 */
   "leave-hash": () => {

@@ -140,6 +140,11 @@ class FigureAnchorBehaviourTest(unittest.TestCase):
         seen = self.scenario("click-link")
         self.assertTrue(seen["open"], "点了见图链接，折叠块没有展开")
 
+    def test_repeat_link_reopens_fold_without_hashchange(self):
+        seen = self.scenario("repeat-link")
+        self.assertFalse(seen["modifiedOpen"], "在新标签打开链接不该改变当前页")
+        self.assertTrue(seen["open"], "收起后再点同一锚点，图没有重新展开")
+
     def test_leaving_the_fold_hash_leaves_it_as_the_reader_set_it(self):
         seen = self.scenario("leave-hash")
         self.assertTrue(seen["open"], "脚本把读者已经展开的折叠块又合上了")
