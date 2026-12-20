@@ -13,6 +13,7 @@
 import html as html_module
 import json
 import re
+import shutil
 import sys
 import unittest
 from pathlib import Path
@@ -50,6 +51,10 @@ FIGURE_LABELS = (
     "页 03h-7Fh",
     "页 80h-FFh",
 )
+
+
+A0_ONLY_DATA = ROOT / "tests" / "fixtures" / "probe-data"
+A0_ONLY_DIST = ROOT / "dist-probe-home-no-a2"
 
 
 def read(path):
@@ -179,6 +184,14 @@ class HomeFigureTransitionTest(unittest.TestCase):
         self.assertEqual(len(nodes), 1, "入口文字不是一条双语节点")
         self.assertTrue(all(node[0] and node[1] for node in nodes), "入口文字缺一版")
         self.assertIn("图 4-1", nodes[0][0], "入口没说它通向图 4-1")
+
+    def test_overview_omits_figure_entry_when_a2h_is_not_available(self):
+        """部分数据集没有 A2h 页时，不渲染指向不存在页面的图入口。"""
+        self.addCleanup(shutil.rmtree, A0_ONLY_DIST, ignore_errors=True)
+        build("--data", str(A0_ONLY_DATA), "--dist", str(A0_ONLY_DIST))
+        home = read(A0_ONLY_DIST / "index.html")
+        self.assertNotIn('class="figure-entry"', home)
+        self.assertNotIn("a2/index.html#bus-map-fold", home)
 
     def test_transition_copy_is_bilingual_everywhere(self):
         """标题、小结、图注、入口：四处都中英成对，不留裸文本。"""

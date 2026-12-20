@@ -2017,10 +2017,21 @@ def render_home(template, entries, blocks, switch_templates, notice, table_sets=
         "tray_href": "tray.js",
         "notice": notice,
     }
-    # 图 4-1 的入口指向 A2h 索引页的折叠块：地址与锚名都由这里拼，
-    # 模板里不手写站点结构，锚名也只此一处（折叠块的 id 用同一个常量）。
-    values["figure_url"] = figure_url(spec, blocks[0][1])
     copy = Copy(entries, values)
+    # 只有包含 A2h 映射的站点才有图 4-1；不渲染空链接，避免部分
+    # 协议数据集（例如只有 A0h）在首页产生失效入口。
+    figure_block = next(
+        (item for item in blocks if item[2] == FIGURE_BLOCK),
+        None,
+    )
+    if figure_block is not None:
+        figure_href = figure_url(figure_block[0], figure_block[1])
+        values["figure_entry"] = (
+            '<p class="figure-entry"><a href="%s">%s</a></p>'
+            % (figure_href, bilingual(*copy.pair("a2.figure.see")))
+        )
+    else:
+        values["figure_entry"] = ""
     title_zh, title_en = titles(copy, "home.title")
     values.update(switch_values(copy, switch_templates))
     values["blocks"] = render_home_blocks(copy, blocks)
