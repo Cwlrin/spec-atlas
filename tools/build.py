@@ -1189,10 +1189,12 @@ def load_search_aliases(site_dir):
         ):
             fail("搜索别名必须是非空 zh/en 双语对象")
         owner = (target["scope"], target["address"])
+        # The frontend searches zh and en aliases together, regardless of UI
+        # language, so a spelling must not identify different fields across them.
         for lang in LANGS:
-            key = (lang, alias[lang].strip().casefold())
+            key = alias[lang].strip().casefold()
             if key in owners and owners[key] != owner:
-                fail("搜索别名 %r 在 %s 中指向多个字段" % (alias[lang], lang))
+                fail("搜索别名 %r 指向多个字段" % (alias[lang],))
             owners[key] = owner
     return aliases
 

@@ -154,6 +154,27 @@ class SearchIndexTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             build_module.load_search_aliases(temp)
 
+    def test_duplicate_alias_across_languages_and_targets_is_rejected(self):
+        """Search combines both languages, so cross-language collisions are ambiguous."""
+        import tempfile
+
+        aliases = [
+            {
+                "target": {"scope": "sff-8472@12.4/a0", "address": 66},
+                "alias": {"zh": "BR max", "en": "maximum rate"},
+            },
+            {
+                "target": {"scope": "sff-8472@12.4/a0", "address": 12},
+                "alias": {"zh": "标称速率", "en": "br max"},
+            },
+        ]
+        temp = tempfile.mkdtemp(prefix="dist-probe-search-alias-cross-language-")
+        self.addCleanup(shutil.rmtree, temp, ignore_errors=True)
+        path = Path(temp) / "search-aliases.json"
+        path.write_text(json.dumps(aliases), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            build_module.load_search_aliases(temp)
+
     def test_repeated_alias_for_same_target_is_allowed(self):
         """A repeated bilingual spelling for one field does not create ambiguity."""
         import tempfile
