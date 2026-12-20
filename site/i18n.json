@@ -307,6 +307,22 @@
     "zh": "厂商特定",
     "en": "Vendor specific"
   },
+  "a2.figure.title": {
+    "zh": "图 4-1：双线地址与页选择",
+    "en": "Figure 4-1: the two addresses and the page select"
+  },
+  "a2.figure.brief": {
+    "zh": "A0h 与 A2h 各 256 个字节，地址 0 到 255。\nA2h 的 127 号字节是页选择：它决定 128 到 255 落在哪一页。",
+    "en": "A0h and A2h hold 256 bytes each, at addresses 0 to 255.\nByte 127 in A2h is the page select: it decides which page bytes 128-255 land in."
+  },
+  "a2.figure.note": {
+    "zh": "本站只收录到 127，页内字节不在收录范围。",
+    "en": "This site collects only bytes 0-127; paged bytes are out of scope."
+  },
+  "a2.figure.see": {
+    "zh": "去 A2h 页看图 4-1",
+    "en": "See Figure 4-1 on the A2h page"
+  },
   "home.h1": {
     "zh": "三分钟看懂 SFF-8472",
     "en": "SFF-8472 in three minutes"

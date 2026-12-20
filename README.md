@@ -51,22 +51,19 @@ py -3 -m unittest discover -s tests   # 全部测试
 
 ## 当前进度
 
-- 设计原型：[prototype/sff8472-prototype.html](prototype/sff8472-prototype.html)，四套皮肤 B/J/E/M 可切换
-- 规格：[issue #1](https://github.com/Cwlrin/spec-atlas/issues/1)（v1 范围 = A0h 全 128 + A2h 0-127）
-- 任务：[issue #2](https://github.com/Cwlrin/spec-atlas/issues/2) ~ [#11](https://github.com/Cwlrin/spec-atlas/issues/11)，共 10 张垂直切片票
-- #2（走通一个字节）、#3（A0h 全 128 字节与校验和）、#4（概览页、全站免责声明、
-  首次访问提示条）、#5（表系统）、#6（A2h 0-127 与位域）、#7（实时量解码与真实
-  转储验证）、#8（搜索）、#9（双语切换）、#10（皮肤 token 与窄屏）、#11（图 4-1）已完成
-- **下一步**：回到 spec #1 走收尾检查
+- v1 核心能力已实现：A0h/A2h 0-127 寄存器映射、表格系统、实时量解码、搜索、双语、四套皮肤、移动端布局、寄存器托盘与全站免责声明。
+- 图 4-1 已迁至 A2h 索引页，概览页保留双语小结与入口；实现和验收记录见 GitHub [#26](https://github.com/Cwlrin/spec-atlas/issues/26) 与 [#31](https://github.com/Cwlrin/spec-atlas/issues/31)。
+- 当前实现规模与验收证据以代码、测试和 GitHub 工单为准；本节只记录里程碑状态，避免重复维护逐票清单。
+- **后续方向**：补全待收录表格、增强字段关联与搜索，并在准备好第二个规范版本后开展版本差异工作；具体优先级以开放工单为准。
 
 
 
 ## 新会话怎么开工
 
 1. 读 `AGENTS.md`（硬规则与提交规范）、`GLOSSARY.md`（术语）、`docs/agents/*.md`（tracker 与标签）
-2. 看一眼 issue #1 的规格与对应票的验收条件
-3. `/implement` 带上票号：`/implement #5`；它内部会驱动 `/tdd` 与 `/code-review`
-4. 一票做完再开下一票，中间用 `/clear` 换干净窗口
+2. 先查看 GitHub 当前开放工单，并阅读对应规格与验收条件
+3. 选定一张工单后再实现；开始前确认主分支、工作树和依赖状态
+4. 一票做完先验证、审查并更新工单，再开始下一票；中间可用 `/clear` 换干净窗口
 
 ## 环境要点
 
@@ -133,13 +130,16 @@ py -3 -m unittest discover -s tests   # 全部测试
 默认 `hidden`，由 `site/notice.js` 揭开；关掉后记 `localStorage["spec-atlas.notice"]`，
 回访不再出现；禁写 localStorage 时当次仍能关，连读都抛（禁 cookie/沙箱）时首次访问照样看得到。
 
-## 尚未实现
+## 后续缺口与规划
 
-- #5：表系统（每张表一页、悬停解释、表清单里的链接；4-1/4-2 已在清单标成「已生成」，但还没有表页）
-- 其余（版本对比）：见 issue #1 的票列表
-- 真实转储的覆盖面还窄：`tests/fixtures/dumps/` 里有两份真实模块的 A2h 转储
-  （Finisar FTLF8524P2BNV、FS SFP28-25GSR-85，来源与 ethtool 打印值都记在文件里）
-  和一份只含 A0h 的合成转储；它们的校准常数恰好都是 1.0 / 0，所以外部校准那条算式
-  由另一份合成转储覆盖
+以下是已识别、但尚未作为当前开放工单实施的方向；不要把它们与已完成的 v1 切片混为一谈：
+
+- 搜索别名：尚未覆盖 BR max 等行业常用缩写和口语写法。
+- 字段关联：阈值与告警/警告标志位之间尚无双向可点击跳转。
+- 结构化 JSON 出口：尚未随站点发布；实施前需先评估版权边界。
+- 一键构建：数据生成、校验、站点构建和死链检查目前仍需分别执行。
+- 版本页与版本差异：尚未引入第二个修订版，差异应由工具计算而非手写。
+- 表格内容：登记的 45 张表中仍有待补项；请以当前 `table-registry.json` 状态为准。
+- 真实转储覆盖面仍有限：目前有两份真实模块的 A2h 转储（Finisar FTLF8524P2BNV、FS SFP28-25GSR-85）；其校准常数恰好都是 1.0 / 0，外部校准算式由合成转储覆盖。
 
 

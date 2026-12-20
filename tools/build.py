@@ -2018,6 +2018,20 @@ def render_home(template, entries, blocks, switch_templates, notice, table_sets=
         "notice": notice,
     }
     copy = Copy(entries, values)
+    # 只有包含 A2h 映射的站点才有图 4-1；不渲染空链接，避免部分
+    # 协议数据集（例如只有 A0h）在首页产生失效入口。
+    figure_block = next(
+        (item for item in blocks if item[2] == FIGURE_BLOCK),
+        None,
+    )
+    if figure_block is not None:
+        figure_href = figure_url(figure_block[0], figure_block[1])
+        values["figure_entry"] = (
+            '<p class="figure-entry"><a href="%s">%s</a></p>'
+            % (figure_href, bilingual(*copy.pair("a2.figure.see")))
+        )
+    else:
+        values["figure_entry"] = ""
     title_zh, title_en = titles(copy, "home.title")
     values.update(switch_values(copy, switch_templates))
     values["blocks"] = render_home_blocks(copy, blocks)
@@ -2025,6 +2039,20 @@ def render_home(template, entries, blocks, switch_templates, notice, table_sets=
     return render(
         copy.expand(template),
         dict(values, title_zh=title_zh, title_en=title_en),
+    )
+
+
+def figure_url(spec, revision):
+    """概览页「去 A2h 页看图」的落点：A2h 索引页 + 折叠块的页内锚点。
+
+    页面结构（哪块有图、锚叫什么）只有 build.py 知道，模板不该复制一份；
+    站点根到 A2h 索引页的深度固定为三层，与 SitePage 的 depth 同一套算法。
+    """
+    return "%s/%s/%s/index.html#%s" % (
+        html.escape(spec),
+        html.escape(revision),
+        FIGURE_BLOCK,
+        FIGURE_FOLD_ID,
     )
 
 
