@@ -4,23 +4,32 @@
 - 原小节标题仍在，标题下是两行小结 + 一个去 A2h 页看图的入口 + 一句图注短话；
 - 两行小结在同一条键里（键内换行分隔，不拆成两个键），中英成对；
 - 首页不再有任何图容器，也不再出现只属于图内的标签；
-- 入口链接落到 A2h 索引页里真实存在的 id 上，不是死链。
+- 入口链接落到 A2h 索引页唯一的图折叠块上；仅有 A0h 时保留映射入口，不留看图链接。
 
 换行怎么变成看得见的两行是样式的事：断言落在「样式里有这条规则、且该段用了它」
 这类可判定的性质上，不量像素。
 """
 
-import html as html_module
 import json
 import re
 import shutil
 import sys
 import unittest
 from pathlib import Path
+from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from artifacts import A2_INDEX, HOME, ROOT, bilingual_nodes, build, normalized  # noqa: E402
+from artifacts import (  # noqa: E402
+    A0_INDEX,
+    A2_INDEX,
+    HOME,
+    ROOT,
+    TagCollector,
+    bilingual_nodes,
+    build,
+    normalized,
+)
 from support import clean  # noqa: E402
 
 COPY_FILE = ROOT / "site" / "i18n.json"
@@ -61,8 +70,11 @@ def read(path):
     return path.read_text(encoding="utf-8") if path.is_file() else ""
 
 
-def copy_table():
-    return json.loads(COPY_FILE.read_text(encoding="utf-8"))
+def start_tags(source):
+    collector = TagCollector()
+    collector.feed(source)
+    collector.close()
+    return collector.tags
 
 
 class HomeFigureTransitionTest(unittest.TestCase):
@@ -124,32 +136,13 @@ class HomeFigureTransitionTest(unittest.TestCase):
         self.assertIsNotNone(brief, "概览页没有两行小结")
         nodes = bilingual_nodes(brief.group(1))
         self.assertEqual(len(nodes), 1, "两行小结不是一条键渲染出的一个双语节点")
-        zh, en = nodes[0]
-        self.assertIn("\n", zh, "小结的中文版没有换行：两行被压成一行")
-        self.assertIn("\n", en, "小结的英文版没有换行：中文两句对不上英文两句")
-        self.assertEqual(len(zh.split("\n")), 2, "中文小结不是两行")
-        self.assertEqual(len(en.split("\n")), 2, "英文小结不是两行")
-
-        table = copy_table()
-        holders = [key for key, entry in table.items() if "\n" in entry["zh"]]
-        self.assertEqual(
-            len(holders),
-            1,
-            "文案表里不止一条键带换行，两行小结可能被拆开了：%r" % (holders,),
-        )
-        key = holders[0]
-        self.assertIn("\n", table[key]["en"], "这条键的英文版没有换行")
-        self.assertEqual(
-            html_module.unescape(zh),
-            table[key]["zh"],
-            "概览页渲染的小结不是这条键的原文",
-        )
-        # 同一个键里的两行不能被拆成两条各自成行的键。
-        first_line = table[key]["zh"].split("\n")[0]
-        self.assertFalse(
-            [other for other, entry in table.items() if entry["zh"] == first_line],
-            "两行里的第一行另立了一条键：拆开就容易被只改一半",
-        )
+        brief_copy = json.loads(COPY_FILE.read_text(encoding="utf-8"))["a2.figure.brief"]
+        for lang, rendered in zip(("zh", "en"), nodes[0]):
+            with self.subTest(lang=lang):
+                lines = brief_copy[lang].split("\n")
+                self.assertEqual(len(lines), 2, "小结必须用一个换行分成两行")
+                self.assertTrue(all(line.strip() for line in lines), "小结不能有空行")
+                self.assertEqual(rendered, brief_copy[lang], "首页小结与 a2.figure.brief 不符")
 
     def test_brief_takes_its_line_breaks_from_the_stylesheet(self):
         """换行要真的看得见：样式里有一条规则，且小结这段用了它。"""
@@ -173,12 +166,17 @@ class HomeFigureTransitionTest(unittest.TestCase):
         self.assertTrue(anchor, "入口没有锚点：点进去落不到图上")
         target = (HOME.parent / path).resolve()
         self.assertEqual(target, A2_INDEX.resolve(), "入口没有指向 A2h 索引页：%r" % (href,))
-        page = read(A2_INDEX)
-        self.assertIn('id="%s"' % (anchor,), page, "入口指向的锚点在目标页上不存在")
+        tags = start_tags(read(A2_INDEX))
+        folds = [
+            attrs for tag, attrs in tags
+            if tag == "details" and "bus-map-fold" in attrs.get("class", "").split()
+        ]
+        self.assertEqual(len(folds), 1, "A2h 索引页应有且仅有一个图折叠块")
+        self.assertEqual(anchor, folds[0].get("id"), "入口锚点不是图折叠块的 id")
         self.assertEqual(
-            page.count('id="%s"' % (anchor,)),
+            sum(attrs.get("id") == anchor for _, attrs in tags),
             1,
-            "锚点在目标页上不唯一",
+            "图折叠块的 id 在目标页上不唯一",
         )
         nodes = bilingual_nodes(inner)
         self.assertEqual(len(nodes), 1, "入口文字不是一条双语节点")
@@ -189,9 +187,19 @@ class HomeFigureTransitionTest(unittest.TestCase):
         """部分数据集没有 A2h 页时，不渲染指向不存在页面的图入口。"""
         self.addCleanup(shutil.rmtree, A0_ONLY_DIST, ignore_errors=True)
         build("--data", str(A0_ONLY_DATA), "--dist", str(A0_ONLY_DIST))
-        home = read(A0_ONLY_DIST / "index.html")
-        self.assertNotIn('class="figure-entry"', home)
-        self.assertNotIn("a2/index.html#bus-map-fold", home)
+        home = A0_ONLY_DIST / "index.html"
+        self.assertTrue(home.is_file(), "仅有 A0h 时没有生成首页")
+        tags = start_tags(read(home))
+        hrefs = [attrs["href"] for tag, attrs in tags if tag == "a" and attrs.get("href")]
+        a0_href = A0_INDEX.relative_to(HOME.parent).as_posix()
+        self.assertIn(a0_href, hrefs, "仅有 A0h 时首页缺少 A0h 索引入口")
+        self.assertTrue(read(A0_ONLY_DIST / a0_href).strip(), "A0h 入口目标缺失或为空")
+        for _, attrs in tags:
+            self.assertNotIn("figure-entry", attrs.get("class", "").split())
+        for href in hrefs:
+            link = urlsplit(href)
+            self.assertNotIn("a2", link.path.split("/"), "首页仍链接到缺失的 A2h 页：%s" % href)
+            self.assertNotEqual(link.fragment, "bus-map-fold", "首页仍有失效的看图链接：%s" % href)
 
     def test_transition_copy_is_bilingual_everywhere(self):
         """标题、小结、图注、入口：四处都中英成对，不留裸文本。"""
