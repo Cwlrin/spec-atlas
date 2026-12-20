@@ -548,12 +548,16 @@ class SitePage:
 class Page(SitePage):
     """一个寄存器块的一页：字段内容、地址定位、各类片段。"""
 
-    def __init__(self, entries, spec, revision, block, document, depth, registry, tables=None):
+    def __init__(
+        self, entries, spec, revision, block, document, depth, registry, tables=None,
+        search_aliases=None,
+    ):
         super().__init__(entries, spec, revision, depth)
         self.block = block
         self.document = document
         self.registry = registry
         self.tables = tables
+        self.search_aliases = search_aliases
         self.values.update(
             {
                 "block": block_label(block),
@@ -934,7 +938,14 @@ class Page(SitePage):
                 figure_link_script=self.figure_link_script_html(figure),
                 tables_link=self.tables_link(),
                 search_index=search_index_script(
-                    search_index_of(self.document, tables_for_revision)
+                    search_index_of(
+                        self.document,
+                        tables_for_revision,
+                        self.spec,
+                        self.revision,
+                        self.block,
+                        self.search_aliases,
+                    )
                 ),
                 search_placeholder_zh=plain(self.copy.pair("search.placeholder")[0]),
                 search_placeholder_en=plain(self.copy.pair("search.placeholder")[1]),
@@ -1060,7 +1071,9 @@ def _is_value_table(table):
     )
 
 
-def search_index_of(document, tables_for_revision):
+def search_index_of(
+    document, tables_for_revision, spec=None, revision=None, block=None, aliases=None
+):
     """一个寄存器块的扁平搜索索引：一个可搜对象一条记录。
 
     三类可搜对象都指向同一个落点——该字段的页面（多字节字段用首地址页）：
@@ -1072,6 +1085,17 @@ def search_index_of(document, tables_for_revision):
     表号：同一输入两次构建产物逐字节一致。
     """
     entries = []
+    if aliases is None:
+        aliases = load_search_aliases(DEFAULT_SITE)
+    alias_key = "%s@%s/%s" % (spec, revision, block)
+    aliases_by_address = {}
+    field_addresses = {
+        byte["address"] for byte in document["bytes"] if not byte.get("reserved")
+    }
+    for item in aliases:
+        target = item["target"]
+        if target["scope"] == alias_key and target["address"] in field_addresses:
+            aliases_by_address.setdefault(target["address"], []).append(item["alias"])
     for byte in sorted(document["bytes"], key=lambda item: item["address"]):
         if byte.get("reserved"):
             continue
@@ -1084,15 +1108,17 @@ def search_index_of(document, tables_for_revision):
         )
         href = "%d.html" % (start,)
         name = byte["name"]
-        entries.append(
-            {
+        field_entry = {
                 "a": address,
                 "h": href,
                 "t": "field",
                 "z": name["zh"],
                 "e": name["en"],
             }
-        )
+        field_aliases = aliases_by_address.get(start, [])
+        if field_aliases:
+            field_entry["q"] = field_aliases
+        entries.append(field_entry)
         for bit in sorted(byte.get("bits") or [], key=lambda item: -item["bit"]):
             if bit.get("reserved"):
                 continue
@@ -1130,6 +1156,47 @@ def search_index_of(document, tables_for_revision):
                         }
                     )
     return entries
+
+
+def load_search_aliases(site_dir):
+    """读取双语搜索别名，并拒绝把同一别名分配给多个字段。"""
+    path = Path(site_dir) / "search-aliases.json"
+    if not path.exists():
+        return []
+    try:
+        aliases = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        fail("搜索别名文件无效：%s" % (error,))
+    if not isinstance(aliases, list):
+        fail("搜索别名文件必须是数组")
+    owners = {}
+    for item in aliases:
+        if not isinstance(item, dict) or set(item) != {"target", "alias"}:
+            fail("每条搜索别名必须只含 target 与 alias")
+        target, alias = item["target"], item["alias"]
+        if (
+            not isinstance(target, dict)
+            or set(target) != {"scope", "address"}
+            or not isinstance(target["scope"], str)
+            or not isinstance(target["address"], int)
+            or isinstance(target["address"], bool)
+        ):
+            fail("搜索别名 target 必须含 scope 与整数 address")
+        if (
+            not isinstance(alias, dict)
+            or set(alias) != {"zh", "en"}
+            or not all(isinstance(alias[lang], str) and alias[lang].strip() for lang in LANGS)
+        ):
+            fail("搜索别名必须是非空 zh/en 双语对象")
+        owner = (target["scope"], target["address"])
+        # The frontend searches zh and en aliases together, regardless of UI
+        # language, so a spelling must not identify different fields across them.
+        for lang in LANGS:
+            key = alias[lang].strip().casefold()
+            if key in owners and owners[key] != owner:
+                fail("搜索别名 %r 指向多个字段" % (alias[lang],))
+            owners[key] = owner
+    return aliases
 
 
 def search_index_script(entries):
@@ -2120,6 +2187,7 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
 
 
     blocks, registries = load_blocks(data_dir)
+    search_aliases = load_search_aliases(site_dir)
     table_files = load_tables(data_dir)
     table_documents = table_files
     revisions = set()
@@ -2147,6 +2215,7 @@ def build(data_dir, dist_dir, site_dir, schema_dir):
             depth,
             registry,
             tables=table_sets[key],
+            search_aliases=search_aliases,
         )
         # 字段页与索引页直接填，不经过 finish()：两者共用同一个 Page 对象。
         page.values.update(switch_values(page.copy, switch_templates))

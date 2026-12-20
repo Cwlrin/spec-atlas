@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from support import build  # noqa: E402
+sys.path.insert(0, str(ROOT / "tools"))
+import build as build_module  # noqa: E402
 
 SEARCH_DATA = ROOT / "tests" / "fixtures" / "search-data"
 SEARCH_DIST = ROOT / "dist-probe-search"
@@ -85,6 +87,104 @@ class SearchIndexTest(unittest.TestCase):
         names_en = [e for e in self.index if e.get("e") == "Extended identifier code"]
         self.assertEqual(len(names_en), 1)
         self.assertEqual(names_en[0].get("z"), "扩展标识码")
+
+    def test_br_max_alias_targets_only_a0_byte_66(self):
+        """The verified BR max alias is searchable on byte 66, not nominal byte 12."""
+        document = json.loads(
+            (ROOT / "data/sff-8472/rev-12.4/a0.json").read_text(encoding="utf-8")
+        )
+        indexed = build_module.search_index_of(document, {}, "sff-8472", "12.4", "a0")
+        max_rate = [entry for entry in indexed if entry.get("a") == "0x42"]
+        nominal = [entry for entry in indexed if entry.get("a") == "0x0c"]
+        self.assertEqual(len(max_rate), 1)
+        self.assertEqual(max_rate[0]["h"], "66.html")
+        self.assertEqual(max_rate[0]["z"], "最大信号速率")
+        self.assertEqual(max_rate[0]["e"], "Signaling rate, max")
+        self.assertEqual(max_rate[0]["q"], [{"zh": "BR max", "en": "BR max"}])
+        self.assertFalse(any("q" in entry for entry in nominal))
+
+    def test_missing_alias_target_is_ignored_for_partial_data(self):
+        document = json.loads(
+            (SEARCH_DATA / "sff-8472/rev-12.4/a0.json").read_text(encoding="utf-8")
+        )
+        indexed = build_module.search_index_of(
+            document,
+            {},
+            "sff-8472",
+            "12.4",
+            "a0",
+            build_module.load_search_aliases(ROOT / "site"),
+        )
+        self.assertFalse(any("q" in entry for entry in indexed))
+
+    def test_aliases_can_be_loaded_from_a_custom_site_directory(self):
+        import tempfile
+
+        alias = {
+            "target": {"scope": "sff-8472@12.4/a0", "address": 66},
+            "alias": {"zh": "速率上限", "en": "rate ceiling"},
+        }
+        temp = tempfile.mkdtemp(prefix="dist-probe-search-custom-site-", dir=SEARCH_DIST)
+        self.addCleanup(shutil.rmtree, temp, ignore_errors=True)
+        (Path(temp) / "search-aliases.json").write_text(
+            json.dumps([alias], ensure_ascii=False), encoding="utf-8"
+        )
+        custom_aliases = build_module.load_search_aliases(temp)
+        document = json.loads(
+            (ROOT / "data/sff-8472/rev-12.4/a0.json").read_text(encoding="utf-8")
+        )
+        indexed = build_module.search_index_of(
+            document, {}, "sff-8472", "12.4", "a0", custom_aliases
+        )
+        entry = next(item for item in indexed if item.get("a") == "0x42")
+        self.assertEqual(entry["q"], [alias["alias"]])
+
+    def test_duplicate_alias_across_targets_is_rejected(self):
+        """A normalized alias must identify one target; ambiguous mappings fail closed."""
+        import tempfile
+
+        aliases = [
+            {"target": {"scope": "sff-8472@12.4/a0", "address": 66}, "alias": {"zh": "BR max", "en": "BR max"}},
+            {"target": {"scope": "sff-8472@12.4/a0", "address": 12}, "alias": {"zh": "br max", "en": "br max"}},
+        ]
+        temp = tempfile.mkdtemp(prefix="dist-probe-search-alias-ambiguous-", dir=SEARCH_DIST)
+        self.addCleanup(shutil.rmtree, temp, ignore_errors=True)
+        path = Path(temp) / "search-aliases.json"
+        path.write_text(json.dumps(aliases), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            build_module.load_search_aliases(temp)
+
+    def test_duplicate_alias_across_languages_and_targets_is_rejected(self):
+        """Search combines both languages, so cross-language collisions are ambiguous."""
+        import tempfile
+
+        aliases = [
+            {
+                "target": {"scope": "sff-8472@12.4/a0", "address": 66},
+                "alias": {"zh": "BR max", "en": "maximum rate"},
+            },
+            {
+                "target": {"scope": "sff-8472@12.4/a0", "address": 12},
+                "alias": {"zh": "标称速率", "en": "br max"},
+            },
+        ]
+        temp = tempfile.mkdtemp(prefix="dist-probe-search-alias-cross-language-")
+        self.addCleanup(shutil.rmtree, temp, ignore_errors=True)
+        path = Path(temp) / "search-aliases.json"
+        path.write_text(json.dumps(aliases), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            build_module.load_search_aliases(temp)
+
+    def test_repeated_alias_for_same_target_is_allowed(self):
+        """A repeated bilingual spelling for one field does not create ambiguity."""
+        import tempfile
+
+        alias = {"target": {"scope": "sff-8472@12.4/a0", "address": 66}, "alias": {"zh": "BR max", "en": "BR max"}}
+        temp = tempfile.mkdtemp(prefix="dist-probe-search-alias-unique-", dir=SEARCH_DIST)
+        self.addCleanup(shutil.rmtree, temp, ignore_errors=True)
+        path = Path(temp) / "search-aliases.json"
+        path.write_text(json.dumps([alias, alias]), encoding="utf-8")
+        self.assertEqual(len(build_module.load_search_aliases(temp)), 2)
 
     def test_bits_are_searchable(self):
         """位名可搜（搜索也能命中单个位）。"""
@@ -195,6 +295,10 @@ class SearchFilterProbeTest(unittest.TestCase):
         hrefs = {link["href"] for link in out["links"]}
         self.assertIn("1.html", hrefs)
 
+    def test_0x28_address_query_still_hits_vendor_part_number(self):
+        out = node("filter-address-0x28")
+        self.assertTrue(any(link["href"] == "28.html" for link in out["links"]))
+
     def test_mid_range_address_fragment_hits_multibyte_field(self):
         # 30 在 0x28-0x37 区间中段：厂商料号 16 字节，任一字节片段都该指到它。
         out = node("filter-address-mid-range")
@@ -214,6 +318,14 @@ class SearchFilterProbeTest(unittest.TestCase):
     def test_en_name_filter_hits_same_entries(self):
         out = node("filter-en")
         self.assertEqual(out["resultCount"], 3)
+
+    def test_alias_filter_keeps_original_visible_name_and_address(self):
+        out = node("filter-alias")
+        self.assertEqual(out["resultCount"], 1)
+        self.assertEqual(
+            out["links"],
+            [{"href": "66.html", "z": "最大信号速率", "e": "Signaling rate, max"}],
+        )
 
     def test_value_filter_links_field_page(self):
         out = node("filter-value")
