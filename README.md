@@ -24,19 +24,33 @@
 | `docs/adr/` | 架构决策记录 |
 
 ## 命令
+
+需要 Python ≥ 3.10（只用标准库），无需 PDF 或译文。运行全部测试还需 Node.js，
+请先确认 `node --version` 可用，无需安装 npm 包。以下在 Windows 仓库根目录执行，
+其他平台将 `py -3` 换成 `python3`。
+
+```sh
+py -3 tools/build_all.py                  # 生成数据 → 校验 → 构建 dist/ → 检查站内链接
+py -3 tools/build_all.py --check          # 检查数据漂移，在临时目录构建并查链
+py -3 tools/build_all.py --check --test   # 推荐提交前执行；再运行全部测试，不覆盖 data/、dist/
 ```
+
+默认模式会更新 `data/` 并重建 `dist/`，也可追加 `--test`。测试始终在临时副本中运行。
+任一步失败立即停止；根据输出的命令、退出码和错误位置排查。若数据不一致，
+先核对 `data-src/`，确认后用默认模式重新生成，检查 `git diff -- data`，不要手改 `data/`。
+`dist/` 不进版本库。单独排查某一步时可以用：
+
+```sh
 py -3 tools/build_data.py             # data-src/ -> data/（规范化、排序、确定性输出）
 py -3 tools/build_data.py --check     # 只比较不写；data/ 与 data-src/ 不一致就失败
 py -3 tools/validate.py               # schema + 覆盖率 + 校验和规则 + 表引用
 py -3 tools/build.py                  # data + site -> dist（先校验，不合法即停止）
+py -3 tools/check_links.py dist       # 检查指定站点目录（默认 dist/）
 py -3 tools/check_checksums.py --dump <file.json>   # 按数据里的规则校验转储校验和
 py -3 tools/decode.py --dump <file.json>            # 把 A2h 实时量换算成 °C / V / mA / dBm
-py -3 -m unittest discover -s tests   # 全部测试
+py -3 -m unittest discover -s tests   # 直接跑测试会重建本地 dist/，建议用上面的 --check --test
 ```
 
-需要 Python ≥ 3.10（无第三方依赖）。Windows 上用 `py -3`（本机 `python` 是应用商店占位符）；
-其他平台把 `py -3` 换成 `python`。
-`dist/` 是构建产物，不进版本库：改 `data-src/` 或 `site/` 后重新生成即可。
 
 ## 数据怎么来的
 
@@ -123,7 +137,7 @@ py -3 -m unittest discover -s tests   # 全部测试
 
 ## 已实现（#4 概览页与免责声明）
 
-：站点根 `dist/index.html` 是入口页，三张卡分别讲清
+站点根 `dist/index.html` 是入口页，三张卡分别讲清
 一条两线总线、A0h/A2h 两个地址、内部/外部两种校准，块清单从 `data/` 生成；块页面的
 面包屑能点回首页。全站 footer 带中英双语免责声明（非官方 / 版权归 SNIA / 译文仅供参考），
 `tests/` 里遍历 `dist/**/*.html` 断言，新增页面自动纳入。首次访问提示条随 HTML 下发、
@@ -137,7 +151,6 @@ py -3 -m unittest discover -s tests   # 全部测试
 - 搜索别名：尚未覆盖 BR max 等行业常用缩写和口语写法。
 - 字段关联：阈值与告警/警告标志位之间尚无双向可点击跳转。
 - 结构化 JSON 出口：尚未随站点发布；实施前需先评估版权边界。
-- 一键构建：数据生成、校验、站点构建和死链检查目前仍需分别执行。
 - 版本页与版本差异：尚未引入第二个修订版，差异应由工具计算而非手写。
 - 表格内容：登记的 45 张表中仍有待补项；请以当前 `table-registry.json` 状态为准。
 - 真实转储覆盖面仍有限：目前有两份真实模块的 A2h 转储（Finisar FTLF8524P2BNV、FS SFP28-25GSR-85）；其校准常数恰好都是 1.0 / 0，外部校准算式由合成转储覆盖。

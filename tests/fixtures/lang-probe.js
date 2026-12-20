@@ -21,10 +21,8 @@ function makeStorage(initial) {
   };
 }
 
-function makeDom(stored) {
-  const attributes = { "data-lang": "zh", lang: "zh-CN" };
-  const listeners = {};
-  const controls = ["zh", "en"].map((value) => {
+function makeControls() {
+  return ["zh", "en"].map((value) => {
     const button = {
       attributes: { "data-lang-set": value, "aria-pressed": value === "zh" ? "true" : "false" },
       handlers: [],
@@ -43,7 +41,16 @@ function makeDom(stored) {
     };
     return button;
   });
+}
 
+function makeDom(stored) {
+  const attributes = {
+    "data-lang": "zh", lang: "zh-CN",
+    "data-title-zh": "zh title", "data-title-en": "en title"
+  };
+  const listeners = {};
+  const controls = makeControls();
+  const storage = makeStorage(stored);
   const navigations = [];
   const root = {
     attributes,
@@ -100,11 +107,17 @@ function makeDom(stored) {
   }});
 
   return {
-    window: { localStorage: makeStorage(stored), location },
+    window: { localStorage: storage, location },
     document,
     controls,
     navigations,
-    storage: null
+    storage,
+    finishLoading() {
+      document.readyState = "interactive";
+      // 模拟 head 脚本之后才解析出的按钮，不能沿用首绘时的按下状态。
+      controls.splice(0, controls.length, ...makeControls());
+      (listeners.DOMContentLoaded || []).forEach((handler) => handler());
+    }
   };
 }
 
@@ -112,7 +125,7 @@ function load(dom) {
   const context = vm.createContext({
     window: dom.window,
     document: dom.document,
-    localStorage: dom.window.localStorage,
+    get localStorage() { return dom.window.localStorage; },
     location: dom.window.location
   });
   vm.runInContext(fs.readFileSync(LANG_JS, "utf8"), context, { filename: LANG_JS });
@@ -125,12 +138,38 @@ function snapshot(dom) {
     langAttr: dom.document.documentElement.getAttribute("lang"),
     title: dom.document.title,
     pressed: dom.controls.map((button) => button.getAttribute("aria-pressed")),
-    stored: dom.window.localStorage.data["spec-atlas.lang"] || null,
-    navigations: dom.navigations
+    stored: dom.storage.data["spec-atlas.lang"] || null,
+    navigations: dom.navigations.slice()
   };
 }
 
+function lifecycle(denied) {
+  const dom = makeDom({ "spec-atlas.lang": "en" });
+  dom.document.readyState = "loading";
+  function fail() {
+    throw new Error("denied: " + denied);
+  }
+  if (denied === "localStorage") {
+    Object.defineProperty(dom.window, "localStorage", { get: fail });
+  } else if (denied) {
+    dom.storage[denied] = fail;
+  }
+
+  load(dom);
+  const first = snapshot(dom);
+  dom.finishLoading();
+  const ready = snapshot(dom);
+  dom.controls[1].click();
+  const english = snapshot(dom);
+  dom.controls[0].click();
+  return { first, ready, english, chinese: snapshot(dom) };
+}
+
 const scenarios = {
+  "loading": () => lifecycle(),
+  "storage-blocked": () => lifecycle("localStorage"),
+  "storage-get-denied": () => lifecycle("getItem"),
+  "storage-set-denied": () => lifecycle("setItem"),
   /* 首次访问：什么都没有，应该是中文。 */
   "fresh": () => {
     const dom = makeDom({});

@@ -220,31 +220,51 @@ class LanguageBehaviourTest(unittest.TestCase):
     def setUpClass(cls):
         build()
 
+    def assert_language(self, state, expected):
+        self.assertEqual(state["lang"], expected)
+        self.assertEqual(state["langAttr"], "zh-CN" if expected == "zh" else "en")
+        self.assertEqual(state["title"], expected + " title")
+        pressed = ["true", "false"] if expected == "zh" else ["false", "true"]
+        self.assertEqual(state["pressed"], pressed)
+
     def test_defaults_to_chinese_on_first_visit(self):
         state = lang("fresh")
-        self.assertEqual(state["lang"], "zh")
-        self.assertEqual(state["langAttr"], "zh-CN")
+        self.assert_language(state, "zh")
         self.assertIsNone(state["stored"], "首次访问不该写入任何选择")
 
     def test_remembers_a_saved_english_choice(self):
-        state = lang("remembered-en")
-        self.assertEqual(state["lang"], "en")
-        self.assertEqual(state["langAttr"], "en")
+        self.assert_language(lang("remembered-en"), "en")
 
     def test_unknown_saved_value_falls_back_to_chinese(self):
-        state = lang("corrupt")
-        self.assertEqual(state["lang"], "zh")
+        self.assert_language(lang("corrupt"), "zh")
 
     def test_switching_updates_state_and_stores_the_choice(self):
         to_en = lang("switch-en")
-        self.assertEqual(to_en["lang"], "en")
-        self.assertEqual(to_en["pressed"], ["false", "true"], "按钮状态要跟着变")
+        self.assert_language(to_en, "en")
         self.assertEqual(to_en["stored"], "en", "选择必须记在本机")
 
         back = lang("switch-back-zh")
-        self.assertEqual(back["lang"], "zh")
-        self.assertEqual(back["pressed"], ["true", "false"])
+        self.assert_language(back, "zh")
         self.assertEqual(back["stored"], "zh")
+
+    def test_language_stays_in_sync_from_first_paint_through_clicks(self):
+        # 预存英文；读不到才回中文，写不进也不能阻止切换。
+        for scenario, initial, saved in (
+            ("loading", "en", "zh"),
+            ("storage-blocked", "zh", "en"),
+            ("storage-get-denied", "zh", "zh"),
+            ("storage-set-denied", "en", "en"),
+        ):
+            with self.subTest(scenario=scenario):
+                states = lang(scenario)
+                for stage, expected in (
+                    ("first", initial), ("ready", initial), ("english", "en"), ("chinese", "zh")
+                ):
+                    with self.subTest(stage=stage):
+                        state = states[stage]
+                        self.assert_language(state, expected)
+                        self.assertEqual(state["stored"], saved if stage == "chinese" else "en")
+                        self.assertEqual(state["navigations"], [])
 
     def test_switching_stays_on_the_current_page(self):
         """AC3：切换不跳转、不刷新，所以仍停在当前字段页。"""
@@ -259,7 +279,8 @@ class LanguageBehaviourTest(unittest.TestCase):
 
     def test_denied_storage_keeps_the_choice_for_this_page(self):
         state = lang("storage-denied")
-        self.assertEqual(state["lang"], "en", "写不进 localStorage 也要当次生效")
+        self.assert_language(state, "en")
+        self.assertIsNone(state["stored"])
 
 
 def glossary_terms():
