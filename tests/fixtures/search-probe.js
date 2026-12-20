@@ -19,6 +19,7 @@ const FIXTURE_INDEX = [
   { a: "0x03", h: "3.html", t: "field", z: "连接器类型", e: "Connector type" },
   { a: "0x08", h: "8.html", t: "field", z: "探测位域", e: "Probe flags" },
   { a: "0x28-0x37", h: "28.html", t: "field", z: "厂商料号", e: "Vendor part number" },
+  { a: "0x42", h: "66.html", t: "field", z: "最大信号速率", e: "Signaling rate, max", q: [{ zh: "BR max", en: "BR max" }] },
   { a: "0x08 b7", h: "8.html", t: "bit", z: "探测高位", e: "Probe high bit" },
   { a: "0x08 b0", h: "8.html", t: "bit", z: "GBIC 探测位", e: "GBIC probe bit" },
   { a: "0x00", h: "0.html", t: "value", z: "01h GBIC", e: "01h GBIC" },
@@ -180,6 +181,12 @@ const scenarios = {
     dom.type("30");
     return snapshot(dom);
   },
+  "filter-address-0x28": () => {
+    const dom = makeDom("zh");
+    load(dom);
+    dom.type("0x28");
+    return snapshot(dom);
+  },
   /* 两位地址片段：08 命中 0x08（位域字段与两个位）。 */
   "filter-address-padded": () => {
     const dom = makeDom("zh");
@@ -209,6 +216,12 @@ const scenarios = {
     return snapshot(dom);
   },
   /* 无匹配：空状态显示、结果列表收起。 */
+  "filter-alias": () => {
+    const dom = makeDom("zh");
+    load(dom);
+    dom.type("BR MAX");
+    return snapshot(dom);
+  },
   "filter-none": () => {
     const dom = makeDom("zh");
     load(dom);

@@ -77,7 +77,10 @@
 
   function entryText(entry) {
     // 名称命中看中英两个字段：中文读者搜中文，英文读者搜英文。
-    return [entry.z || "", entry.e || ""].join(" ").toLowerCase();
+    var aliases = (entry.q || []).map(function (alias) {
+      return [alias.zh || "", alias.en || ""].join(" ");
+    });
+    return [entry.z || "", entry.e || ""].concat(aliases).join(" ").toLowerCase();
   }
 
   function matches(entry, query) {
