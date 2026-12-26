@@ -280,6 +280,28 @@ class A2hTableRegistryTest(unittest.TestCase):
         self.assertIn(copy["tables.status.generated"]["zh"], row.group(0))
         self.assertNotIn(copy["index.pending"]["zh"], row.group(0))
 
+    def test_table_9_5_projects_exactly_the_28_threshold_fields(self):
+        registry = json.loads(TABLE_INDEX.read_text(encoding="utf-8"))
+        table = next(item for item in registry["tables"] if item["number"] == "9-5")
+        self.assertEqual(table["status"], "generated")
+        self.assertEqual(table["generatedFrom"], "a2")
+        self.assertEqual(table["generatedFilter"], "tableRefs")
+        page = (REV_DIR / "table" / "9-5.html").read_text(encoding="utf-8")
+        block = document()
+        self.assertEqual(page.count('<section class="table-section">'), 1)
+        links = re.findall(r'<td><a href="\.\./a2/(\d+)\.html">', page)
+        self.assertEqual([int(value) for value in links], list(range(0, 56, 2)))
+        expected = [item for item in block["bytes"] if "9-5" in item.get("tableRefs", [])]
+        self.assertEqual([item["address"] for item in expected], list(range(0, 56, 2)))
+        self.assertTrue(all(item["length"] == 2 for item in expected))
+        for item in expected:
+            self.assertIn('href="../a2/%d.html"' % item["address"], page)
+            self.assertIn(item["name"]["zh"], page)
+            self.assertIn(item["name"]["en"], page)
+        for address in (56, 96, 112):
+            item = next(item for item in block["bytes"] if item["address"] == address)
+            self.assertNotIn(item["name"]["zh"], page)
+
 
 class A2hRebuildTest(unittest.TestCase):
     def test_data_dir_is_rebuilt_from_source(self):

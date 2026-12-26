@@ -479,6 +479,8 @@ def registry_errors(registry, block_names):
                 )
         if table.get("status") == "generated" and not source:
             errors.append("tables[%d]: 表 %r 标为 generated，但没写 generatedFrom" % (index, number))
+        if table.get("generatedFilter") and table.get("status") != "generated":
+            errors.append("tables[%d]: 表 %r 只有 generated 状态可使用 generatedFilter" % (index, number))
         # 待补必须给出原因：索引上「为什么点不开」要有一句可读的话可显示（#5）。
         # 只要求「有」不够——空对象或缺一版语言同样会让页面无话可说。
         if table.get("status") == "pending":

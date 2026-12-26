@@ -307,10 +307,10 @@ def hex_span(start, length):
     return "%s-%s" % (hex_address(start), hex_address(start + length - 1))
 
 
-def generated_table_document(block_document, block, href_prefix=""):
-    """表 4-1 / 4-2：由寄存器数据现算，不另存一份表文件。
+def generated_table_document(block_document, block, href_prefix="", table_number=None, generated_filter=None):
+    """表 4-1 / 4-2 按块生成，表 9-5 只取引用该表的字段。
 
-    这两张表的每一行就是一个字节条目，分组就是块的分组。单独维护一份内容
+    每一行就是一个字节条目，分组沿用块的分组。单独维护一份内容
     只会与字段页打架：改一处地址要记得改两处，忘一次就出现互相矛盾的页面。
     因此只在构建期生成，数据源里没有对应的 table-*.json（校验器也会拦住
     给 generated 的表补文件这种重复维护）。
@@ -318,6 +318,8 @@ def generated_table_document(block_document, block, href_prefix=""):
     href_prefix 由调用方按页面位置给：表页在 table/ 下，字段页在 <块>/ 下，
     两者对同一个地址的相对路径不同，这里不替调用方猜。
     """
+    if generated_filter not in (None, "tableRefs"):
+        fail("表 %s 使用未知生成筛选器 %r" % (table_number, generated_filter))
     label = block_label(block)
     columns = [
         {"zh": "%s 地址" % label, "en": "%s address" % label},
@@ -326,16 +328,25 @@ def generated_table_document(block_document, block, href_prefix=""):
         {"zh": "说明", "en": "Description"},
     ]
     sections = []
+    fields = sorted(block_document["bytes"], key=lambda item: item["address"])
+    if generated_filter == "tableRefs":
+        fields = [item for item in fields if table_number in item.get("tableRefs", [])]
     for section in block_document.get("sections", []):
         rows = []
-        for byte in sorted(block_document["bytes"], key=lambda item: item["address"]):
+        for byte in fields:
             if not section["start"] <= byte["address"] <= section["end"]:
                 continue
             length = byte.get("length", 1)
+            if generated_filter == "tableRefs":
+                address = str(byte["address"])
+                if length > 1:
+                    address += "-%d" % (byte["address"] + length - 1)
+            else:
+                address = hex_span(byte["address"], length)
             rows.append(
                 {
                     "cells": [
-                        {"zh": hex_span(byte["address"], length), "en": hex_span(byte["address"], length)},
+                        {"zh": address, "en": address},
                         {"zh": str(length), "en": str(length)},
                         byte["name"],
                         byte["description"],
@@ -344,16 +355,26 @@ def generated_table_document(block_document, block, href_prefix=""):
                     "href": href_prefix + "%d.html" % (byte["address"],),
                 }
             )
-        sections.append({"heading": section["name"], "rows": rows})
+        if rows:
+            sections.append({"heading": section["name"], "rows": rows})
+    if generated_filter and not sections:
+        fail("表 %s 没有匹配的结构化字段" % (table_number,))
     return {
         "columns": columns,
         "sections": sections,
-        "where": {
-            "zh": "地址 %s，字节 0-%d（共 %d 个字节）"
-            % (label, block_document["size"] - 1, block_document["size"]),
-            "en": "Address %s, bytes 0-%d (%d bytes)"
-            % (label, block_document["size"] - 1, block_document["size"]),
-        },
+        "where": (
+            {
+                "zh": "%s 中引用表 %s 的字段" % (label, table_number),
+                "en": "%s fields referencing Table %s" % (label, table_number),
+            }
+            if generated_filter == "tableRefs"
+            else {
+                "zh": "地址 %s，字节 0-%d（共 %d 个字节）"
+                % (label, block_document["size"] - 1, block_document["size"]),
+                "en": "Address %s, bytes 0-%d (%d bytes)"
+                % (label, block_document["size"] - 1, block_document["size"]),
+            }
+        ),
     }
 
 
@@ -462,7 +483,13 @@ class TableSet:
             block_document = self.blocks.get(source)
             if block_document is None:
                 fail("表 %s 声明由 %r 生成，但这个修订版没有该数据块" % (number, source))
-            return generated_table_document(block_document, source, href_prefix)
+            return generated_table_document(
+                block_document,
+                source,
+                href_prefix,
+                number,
+                entry.get("generatedFilter"),
+            )
         return None
 
     def inline_prefix(self, number, current_block):

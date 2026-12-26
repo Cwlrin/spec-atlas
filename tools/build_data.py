@@ -71,6 +71,7 @@ TABLE_ORDER = (
     "title",
     "status",
     "generatedFrom",
+    "generatedFilter",
     "pendingReason",
     "note",
 )

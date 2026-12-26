@@ -269,11 +269,9 @@
         "zh": "告警与警告阈值",
         "en": "Alarm and warning thresholds"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "阈值字节已按地址收录在字段页，但这张总表逐行对照量程与单位的工作尚未完成；未整理的表格不收录，免得与字段页各说一套。",
-        "en": "The threshold bytes are already collected as byte pages, but reconciling this table row by row with ranges and units is not finished. An unreconciled table would contradict the byte pages."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "tableRefs"
     },
     {
       "number": "9-6",
