@@ -280,6 +280,25 @@ class A2hTableRegistryTest(unittest.TestCase):
         self.assertIn(copy["tables.status.generated"]["zh"], row.group(0))
         self.assertNotIn(copy["index.pending"]["zh"], row.group(0))
 
+    def test_control_code_tables_cover_defined_and_reserved_codes(self):
+        table_dir = A2_FILE.parent / "tables"
+        expected = {
+            "9-18": ["11xx", "1011"] + [format(value, "04b") for value in range(10, -1, -1)],
+            "9-19": ["1xxx"] + [format(value, "04b") for value in range(7, -1, -1)],
+        }
+        for number, codes in expected.items():
+            doc = json.loads((table_dir / ("table-" + number + ".json")).read_text(encoding="utf-8"))
+            actual = [row["cells"][0]["en"] for row in doc["sections"][0]["rows"]]
+            self.assertEqual(actual, codes)
+            address = 114 if number == "9-18" else 115
+            self.assertIn(number, entry_at(document(), address)["tableRefs"])
+            for row in doc["sections"][0]["rows"]:
+                code, meaning, unit = row["cells"]
+                if unit["en"] == "dB":
+                    self.assertEqual(meaning["en"], f"{int(code['en'], 2)} dB")
+                else:
+                    self.assertNotEqual(meaning["zh"], meaning["en"])
+
     def test_table_9_5_projects_exactly_the_28_threshold_fields(self):
         registry = json.loads(TABLE_INDEX.read_text(encoding="utf-8"))
         table = next(item for item in registry["tables"] if item["number"] == "9-5")

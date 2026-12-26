@@ -436,11 +436,7 @@
         "zh": "输入均衡",
         "en": "Input equalization"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
-        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
-      }
+      "status": "collected"
     },
     {
       "number": "9-19",
@@ -449,11 +445,7 @@
         "zh": "输出预加重控制",
         "en": "Output pre-emphasis control"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
-        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
-      }
+      "status": "collected"
     },
     {
       "number": "10-1",
