@@ -427,6 +427,17 @@ def bit_errors(document):
                 )
             else:
                 seen[number] = position
+        claimed = set()
+        for bit in byte["bits"]:
+            if "group" not in bit:
+                continue
+            high, low = bit["bit"], bit["group"]["low"]
+            span = set(range(low, high + 1))
+            if (low >= high or not span.issubset(seen) or span & claimed
+                    or any(byte["bits"][seen[n]].get("reserved") for n in span)):
+                errors.append("地址 %s 的组合位 %s-%s 范围无效、重叠或包含保留位"
+                              % (byte["address"], high, low))
+            claimed.update(span)
     return errors
 
 
@@ -441,6 +452,21 @@ def table_errors(document, registry):
                     % (index, byte.get("address"), byte["tableRefs"])
                 )
         return errors
+    for table in registry.get("tables", []):
+        if not table.get("groups") or table.get("generatedFrom") != document.get("block"):
+            continue
+        number = table["number"]
+        source = sorted(
+            address
+            for byte in document["bytes"] if number in byte.get("tableRefs", [])
+            for address in range(byte["address"], byte["address"] + byte.get("length", 1))
+        )
+        layout = [
+            address for group in table["groups"] for row in group["ranges"]
+            for address in range(row["start"], row["end"] + 1)
+        ]
+        if layout != source:
+            errors.append("表 %s 的分组范围与来源字段覆盖不一致" % number)
     known = {table.get("number") for table in registry.get("tables", [])}
     for index, byte in enumerate(document.get("bytes", [])):
         if not isinstance(byte, dict):
@@ -477,6 +503,19 @@ def registry_errors(registry, block_names):
                     "tables[%d]: 表 %r 声明由 %r 生成，但没有这个数据块，因此不能标为 %r"
                     % (index, number, source, table.get("status"))
                 )
+        if "groups" in table:
+            if table.get("generatedFilter") != "tableRefs":
+                errors.append("表 %s 的分组必须从 tableRefs 生成" % number)
+            cursor = None
+            categories = set()
+            for group in table["groups"]:
+                if group["category"] in categories:
+                    errors.append("表 %s 分组类别重复" % number)
+                categories.add(group["category"])
+                for row in group["ranges"]:
+                    if row["start"] > row["end"] or (cursor is not None and row["start"] != cursor):
+                        errors.append("表 %s 分组地址倒置、缺失或重叠" % number)
+                    cursor = row["end"] + 1
         if table.get("status") == "generated" and not source:
             errors.append("tables[%d]: 表 %r 标为 generated，但没写 generatedFrom" % (index, number))
         if table.get("generatedFilter") and table.get("status") != "generated":

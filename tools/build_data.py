@@ -58,6 +58,7 @@ BYTE_ORDER = (
     "length",
     "reserved",
     "name",
+    "enhancedName",
     "description",
     "note",
     "checksumFor",
@@ -66,7 +67,7 @@ BYTE_ORDER = (
     "bits",
 )
 ENCODING_ORDER = ("quantity", "unit", "raw", "divisor", "dbm")
-BIT_ORDER = ("bit", "reserved", "name", "description")
+BIT_ORDER = ("bit", "reserved", "name", "description", "group")
 TABLE_ORDER = (
     "number",
     "section",
@@ -74,6 +75,7 @@ TABLE_ORDER = (
     "status",
     "generatedFrom",
     "generatedFilter",
+    "groups",
     "pendingReason",
     "note",
 )
@@ -118,6 +120,23 @@ def normalize_table(document):
     return result
 
 
+def normalize_entry(table):
+    entry = ordered(table, TABLE_ORDER)
+    if "groups" in entry:
+        entry["groups"] = []
+        for group in table["groups"]:
+            item = ordered(group, ("category", "heading", "ranges"))
+            if "heading" in item:
+                item["heading"] = ordered(item["heading"], ("zh", "en"))
+            if "ranges" in item:
+                item["ranges"] = [ordered(row, ("start", "end", "name")) for row in item["ranges"]]
+                for row in item["ranges"]:
+                    if "name" in row:
+                        row["name"] = ordered(row["name"], ("zh", "en"))
+            entry["groups"].append(item)
+    return entry
+
+
 def normalize(document):
     """把一份数据排成确定的样子；未知字段保留，避免静默丢数据。"""
     if "columns" in document:
@@ -131,10 +150,13 @@ def normalize(document):
                 entry["encoding"] = ordered(entry["encoding"], ENCODING_ORDER)
             if "bits" in entry:
                 entry["bits"] = [ordered(bit, BIT_ORDER) for bit in entry["bits"]]
+                for bit in entry["bits"]:
+                    if "group" in bit:
+                        bit["group"] = ordered(bit["group"], ("low", "name"))
             bytes_out.append(entry)
         result["bytes"] = bytes_out
     if "tables" in result:
-        result["tables"] = [ordered(table, TABLE_ORDER) for table in document["tables"]]
+        result["tables"] = [normalize_entry(table) for table in document["tables"]]
     return result
 
 

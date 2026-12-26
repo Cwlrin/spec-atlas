@@ -307,10 +307,108 @@ def hex_span(start, length):
     return "%s-%s" % (hex_address(start), hex_address(start + length - 1))
 
 
-def generated_table_document(block_document, block, href_prefix="", table_number=None, generated_filter=None):
+def grouped_table_document(block_document, entry, href_prefix):
+    """按登记中的范围合并相邻字段。校验器已核对每个地址的 tableRefs。"""
+    positions = {
+        address: field
+        for field in block_document["bytes"] if entry["number"] in field.get("tableRefs", [])
+        for address in range(field["address"], field["address"] + field.get("length", 1))
+    }
+    sections = []
+    for group in entry["groups"]:
+        rows = []
+        for span in group["ranges"]:
+            start, end = span["start"], span["end"]
+            address = str(start) if start == end else "%d-%d" % (start, end)
+            length = str(end - start + 1)
+            rows.append({
+                "cells": [{"zh": address, "en": address}, {"zh": length, "en": length}, span["name"]],
+                "href": href_prefix + "%d.html" % positions[start]["address"],
+            })
+        sections.append({"heading": group["heading"], "rows": rows})
+    label = block_label(block_document["block"])
+    return {
+        "columns": [
+            {"zh": "%s 地址" % label, "en": "%s address" % label},
+            {"zh": "字节数", "en": "Bytes"},
+            {"zh": "名称", "en": "Name"},
+        ],
+        "sections": sections,
+        "note": entry.get("note"),
+    }
+
+
+def bit_rows(field, href_prefix, *, merge_reserved=True):
+    """高位节点给出组合码下界和整组说明。仅合并含义相同且相邻的保留位。"""
+    address = field["address"]
+    href = href_prefix + "%d.html" % address
+    if "bits" not in field:
+        span = "%d-0" % (field.get("length", 1) * 8 - 1)
+        yield span, field.get("enhancedName", field["name"]), field["description"], href
+        return
+    bits = sorted(field["bits"], key=lambda bit: -bit["bit"])
+    if [bit["bit"] for bit in bits] != list(range(7, -1, -1)):
+        fail("地址 %d 的位级表要求每一位恰好出现一次" % address)
+    index = 0
+    while index < len(bits):
+        first = bits[index]
+        high = first["bit"]
+        group = first.get("group", {})
+        low = group.get("low", high)
+        if merge_reserved and first.get("reserved"):
+            for other in bits[index + 1:]:
+                if (not other.get("reserved") or other["name"] != first["name"]
+                        or other["description"] != first["description"]):
+                    break
+                low = other["bit"]
+        span = str(high) if high == low else "%d-%d" % (high, low)
+        yield span, group.get("name", first["name"]), first["description"], href + "#bit%d" % high
+        index += high - low + 1
+
+
+def mixed_sections(fields, href_prefix, table_number, files):
+    """读数占整行，状态与标志逐位展示，速率代码链接同字段引用的代码表。"""
+    sections = []
+    previous = None
+    for field in fields:
+        reading = field.get("length", 1) > 1
+        if reading != previous:
+            if reading:
+                heading = {"zh": "实时读数", "en": "Real-time readings"}
+            elif previous is True:
+                heading = {"zh": "状态与控制", "en": "Status and control"}
+            else:
+                heading = {"zh": "告警、控制与警告", "en": "Alarms, controls and warnings"}
+            sections.append({"heading": heading, "rows": []})
+            previous = reading
+        refs = [ref for ref in field["tableRefs"] if ref != table_number]
+        if len(refs) > 1 or (refs and refs[0] not in files):
+            fail("表 %s 地址 %d 的代码表引用不明确或缺失" % (table_number, field["address"]))
+        for row in projected_rows(field, href_prefix, merge_reserved=False):
+            if refs:
+                code = refs[0]
+                row["cells"][-1] = field["description"]
+                row["codeTable"] = code
+            sections[-1]["rows"].append(row)
+    return sections
+
+
+def projected_rows(field, href_prefix, *, merge_reserved):
+    start = field["address"]
+    length = field.get("length", 1)
+    address = str(start) if length == 1 else "%d-%d" % (start, start + length - 1)
+    for span, name, description, href in bit_rows(field, href_prefix, merge_reserved=merge_reserved):
+        yield {
+            "cells": [{"zh": address, "en": address}, {"zh": span, "en": span}, name, description],
+            "href": href,
+        }
+
+
+def generated_table_document(block_document, block, href_prefix="", table_number=None,
+                             generated_filter=None, files=None):
     """表 4-1 / 4-2 按块生成，表 9-5 只取引用该表的字段。
 
-    每一行就是一个字节条目，分组沿用块的分组。单独维护一份内容
+    bitRows 把字段进一步拆成位或组合码，分组沿用块的分组。单独维护一份内容
     只会与字段页打架：改一处地址要记得改两处，忘一次就出现互相矛盾的页面。
     因此只在构建期生成，数据源里没有对应的 table-*.json（校验器也会拦住
     给 generated 的表补文件这种重复维护）。
@@ -318,7 +416,7 @@ def generated_table_document(block_document, block, href_prefix="", table_number
     href_prefix 由调用方按页面位置给：表页在 table/ 下，字段页在 <块>/ 下，
     两者对同一个地址的相对路径不同，这里不替调用方猜。
     """
-    if generated_filter not in (None, "tableRefs"):
+    if generated_filter not in (None, "tableRefs", "bitRows", "mixedRows"):
         fail("表 %s 使用未知生成筛选器 %r" % (table_number, generated_filter))
     label = block_label(block)
     columns = [
@@ -327,17 +425,48 @@ def generated_table_document(block_document, block, href_prefix="", table_number
         {"zh": "名称", "en": "Name"},
         {"zh": "说明", "en": "Description"},
     ]
-    sections = []
     fields = sorted(block_document["bytes"], key=lambda item: item["address"])
-    if generated_filter == "tableRefs":
+    if generated_filter in ("bitRows", "mixedRows"):
+        columns[1] = {"zh": "位", "en": "Bits"}
+    if generated_filter:
         fields = [item for item in fields if table_number in item.get("tableRefs", [])]
+    if generated_filter == "mixedRows":
+        sections = mixed_sections(fields, href_prefix, table_number, files or {})
+    else:
+        sections = field_sections(block_document, fields, href_prefix, generated_filter)
+    if generated_filter and not sections:
+        fail("表 %s 没有匹配的结构化字段" % (table_number,))
+    return {
+        "columns": columns,
+        "sections": sections,
+        "where": (
+            {
+                "zh": "%s 中引用表 %s 的字段" % (label, table_number),
+                "en": "%s fields referencing Table %s" % (label, table_number),
+            }
+            if generated_filter
+            else {
+                "zh": "地址 %s，字节 0-%d（共 %d 个字节）"
+                % (label, block_document["size"] - 1, block_document["size"]),
+                "en": "Address %s, bytes 0-%d (%d bytes)"
+                % (label, block_document["size"] - 1, block_document["size"]),
+            }
+        ),
+    }
+
+
+def field_sections(block_document, fields, href_prefix, generated_filter):
+    sections = []
     for section in block_document.get("sections", []):
         rows = []
         for byte in fields:
             if not section["start"] <= byte["address"] <= section["end"]:
                 continue
+            if generated_filter == "bitRows":
+                rows.extend(projected_rows(byte, href_prefix, merge_reserved=True))
+                continue
             length = byte.get("length", 1)
-            if generated_filter == "tableRefs":
+            if generated_filter:
                 address = str(byte["address"])
                 if length > 1:
                     address += "-%d" % (byte["address"] + length - 1)
@@ -357,25 +486,7 @@ def generated_table_document(block_document, block, href_prefix="", table_number
             )
         if rows:
             sections.append({"heading": section["name"], "rows": rows})
-    if generated_filter and not sections:
-        fail("表 %s 没有匹配的结构化字段" % (table_number,))
-    return {
-        "columns": columns,
-        "sections": sections,
-        "where": (
-            {
-                "zh": "%s 中引用表 %s 的字段" % (label, table_number),
-                "en": "%s fields referencing Table %s" % (label, table_number),
-            }
-            if generated_filter == "tableRefs"
-            else {
-                "zh": "地址 %s，字节 0-%d（共 %d 个字节）"
-                % (label, block_document["size"] - 1, block_document["size"]),
-                "en": "Address %s, bytes 0-%d (%d bytes)"
-                % (label, block_document["size"] - 1, block_document["size"]),
-            }
-        ),
-    }
+    return sections
 
 
 def cell_html(cell):
@@ -395,6 +506,12 @@ def row_html(row, width):
         filled = cell_html(cell)
         if index == 0 and row.get("href"):
             filled = '<a href="%s">%s</a>' % (html.escape(row["href"], quote=True), filled)
+        if index == width - 1 and row.get("codeTable"):
+            code = html.escape(row["codeTable"], quote=True)
+            # 表页与字段页都在修订版目录的下一级。
+            filled += ' <a href="../table/%s.html">%s</a>' % (
+                code, bilingual("表 " + code, "Table " + code),
+            )
         cells.append("<td>%s</td>" % (filled,))
     return "<tr>%s</tr>" % ("".join(cells),)
 
@@ -483,12 +600,15 @@ class TableSet:
             block_document = self.blocks.get(source)
             if block_document is None:
                 fail("表 %s 声明由 %r 生成，但这个修订版没有该数据块" % (number, source))
+            if entry.get("groups"):
+                return grouped_table_document(block_document, entry, href_prefix)
             return generated_table_document(
                 block_document,
                 source,
                 href_prefix,
                 number,
                 entry.get("generatedFilter"),
+                self.files,
             )
         return None
 

@@ -149,6 +149,15 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "group": {
+          "type": "object",
+          "required": ["low", "name"],
+          "additionalProperties": false,
+          "properties": {
+            "low": {"type": "integer", "minimum": 0, "maximum": 6},
+            "name": {"$ref": "#/definitions/i18n"}
+          }
+        },
         "bit": {
           "type": "integer",
           "minimum": 0,
@@ -193,6 +202,9 @@
           "$ref": "#/definitions/i18n"
         },
         "note": {
+          "$ref": "#/definitions/i18n"
+        },
+        "enhancedName": {
           "$ref": "#/definitions/i18n"
         },
         "tableRefs": {

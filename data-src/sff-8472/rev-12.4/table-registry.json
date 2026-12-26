@@ -1,6 +1,7 @@
 {
   "spec": "sff-8472",
   "revision": "12.4",
+  "handEdited": true,
   "note": {
     "zh": "规范本修订版正文中出现的全部表格。status 为 pending 的表尚未结构化，站点上标「待补」且不生成链接；generated 表示该表由寄存器数据直接渲染，不单独维护。",
     "en": "Every table that appears in this revision of the specification. A table whose status is pending has not been structured yet: the site marks it “pending” and links nowhere. generated means the table is rendered from register data and is not maintained separately."
@@ -319,10 +320,121 @@
         "zh": "附加增强特性",
         "en": "Additional enhanced features"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "A2h 字段数据覆盖了相关地址，但尚未显式表示本表要求的能力/状态/控制分组及组合字节范围。补齐分组元数据前继续暂缓。",
-        "en": "A2h field data covers the relevant addresses, but does not explicitly model this table’s capability/status/control groups and combined byte spans. Keep pending until group metadata is represented."
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "tableRefs",
+      "groups": [
+        {
+          "category": "capabilities",
+          "heading": {
+            "zh": "能力",
+            "en": "Capabilities"
+          },
+          "ranges": [
+            {
+              "start": 56,
+              "end": 57,
+              "name": {
+                "zh": "增强控制声明",
+                "en": "Enhanced control declarations"
+              }
+            },
+            {
+              "start": 58,
+              "end": 59,
+              "name": {
+                "zh": "增强状态声明",
+                "en": "Enhanced status declarations"
+              }
+            },
+            {
+              "start": 60,
+              "end": 65,
+              "name": {
+                "zh": "信号完整性控制声明",
+                "en": "Signal integrity control declarations"
+              }
+            },
+            {
+              "start": 66,
+              "end": 66,
+              "name": {
+                "zh": "最大功耗",
+                "en": "Maximum power"
+              }
+            },
+            {
+              "start": 67,
+              "end": 67,
+              "name": {
+                "zh": "次级扩展合规代码",
+                "en": "Secondary extended compliance code"
+              }
+            },
+            {
+              "start": 68,
+              "end": 68,
+              "name": {
+                "zh": "保留（能力声明）",
+                "en": "Reserved for capabilities"
+              }
+            }
+          ]
+        },
+        {
+          "category": "status",
+          "heading": {
+            "zh": "状态",
+            "en": "Status"
+          },
+          "ranges": [
+            {
+              "start": 69,
+              "end": 70,
+              "name": {
+                "zh": "保留（状态）",
+                "en": "Reserved for status"
+              }
+            }
+          ]
+        },
+        {
+          "category": "control",
+          "heading": {
+            "zh": "控制",
+            "en": "Control"
+          },
+          "ranges": [
+            {
+              "start": 71,
+              "end": 74,
+              "name": {
+                "zh": "增强控制",
+                "en": "Enhanced control"
+              }
+            },
+            {
+              "start": 75,
+              "end": 94,
+              "name": {
+                "zh": "保留",
+                "en": "Reserved"
+              }
+            },
+            {
+              "start": 95,
+              "end": 95,
+              "name": {
+                "zh": "诊断校验和",
+                "en": "Diagnostic checksum"
+              }
+            }
+          ]
+        }
+      ],
+      "note": {
+        "zh": "未启用外部校准时（A0h 字节 92 的位 4 为 0）适用。原表将地址 68 的长度列为 2，但状态从 69 开始。本站按地址列将 68 计为 1 字节。",
+        "en": "Applies when external calibration is off (A0h byte 92, bit 4 clear). The source lists a length of 2 at address 68, but status starts at 69. We follow the address column and count 68 as one byte."
       }
     },
     {
@@ -332,11 +444,9 @@
         "zh": "增强控制声明",
         "en": "Enhanced control declarations"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "本表所需的逐位事实已在 A2h 字节 56-57 的数据中核对；当前生成器只能投影字节级行，尚不能生成位域表。待支持位级投影后再生成，避免重复维护事实。",
-        "en": "The required bit facts are verified in A2h bytes 56-57. The current generator only projects byte-level rows and cannot render bit-field tables; generate this table after bit-level projection is supported to avoid duplicating facts."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "bitRows"
     },
     {
       "number": "9-13",
@@ -345,11 +455,9 @@
         "zh": "增强标志声明",
         "en": "Enhanced flag declarations"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "本表所需的逐位事实已在 A2h 字节 58-59 的数据中核对；当前生成器只能投影字节级行，尚不能生成位域表。待支持位级投影后再生成，避免重复维护事实。",
-        "en": "The required bit facts are verified in A2h bytes 58-59. The current generator only projects byte-level rows and cannot render bit-field tables; generate this table after bit-level projection is supported to avoid duplicating facts."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "bitRows"
     },
     {
       "number": "9-14",
@@ -358,11 +466,9 @@
         "zh": "增强信号完整性控制声明",
         "en": "Enhanced signal integrity control declarations"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "本表所需的位域和整字节事实已在 A2h 字节 60-65 的数据中核对；当前生成器不能生成混合位级/字节级表。待支持相应投影后再生成，避免重复维护事实。",
-        "en": "The required bit-field and whole-byte facts are verified in A2h bytes 60-65. The current generator cannot render a mixed bit-/byte-level table; generate this table after that projection is supported to avoid duplicating facts."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "bitRows"
     },
     {
       "number": "9-15",
@@ -371,11 +477,9 @@
         "zh": "增强控制",
         "en": "Enhanced control"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "本表所需的逐位事实已在 A2h 字节 71-74 的数据中核对；当前生成器只能投影字节级行，尚不能生成位域表。待支持位级投影后再生成，避免重复维护事实。",
-        "en": "The required bit facts are verified in A2h bytes 71-74. The current generator only projects byte-level rows and cannot render bit-field tables; generate this table after bit-level projection is supported to avoid duplicating facts."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "bitRows"
     },
     {
       "number": "9-16",
@@ -384,11 +488,9 @@
         "zh": "A/D 值与状态比特",
         "en": "A/D values and status bits"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "实时量字节、字节 110 的状态/控制位和字节 111 保留定义已结构化；当前生成器不能把 16 位字段、逐位状态行与保留字节组合为本表。待支持混合投影后再生成。",
-        "en": "The real-time fields, status/control bits at byte 110, and reserved byte 111 are structured. The current generator cannot combine 16-bit fields, bit-level status rows, and a reserved byte into this table; generate it after mixed projection is supported."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "mixedRows"
     },
     {
       "number": "9-17",
@@ -397,11 +499,9 @@
         "zh": "告警与警告标志位",
         "en": "Alarm and warning flags"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "字节 112-117 的逐位定义、保留位及高低阈值对应关系已结构化并核对；当前生成器不能投影逐位表行。待支持位级投影后再生成，避免复制字段事实。",
-        "en": "Bit definitions, reserved bits, and high/low threshold mappings for bytes 112-117 are structured and verified. The current generator cannot project bit-level table rows; generate this table after bit-level projection is supported to avoid copying field facts."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "mixedRows"
     },
     {
       "number": "9-18",
@@ -500,6 +600,5 @@
       }
     }
   ],
-  "handEdited": true,
-  "handEditNote": "字段定义与登记信息按 SFF-8472 Rev 12.4 正文人工整理（地址、位号、取值）；已收录的表逐张搬运原文表述，未改写措辞。"
+  "handEditNote": "按 SFF-8472 Rev 12.4 人工核对表登记及表 9-11 的分组和地址范围。"
 }
