@@ -118,7 +118,8 @@ ENHANCED = {
 
 
 def projected(number, source, prefix="../a2/"):
-    tables = site_build.TableSet("sff-8472", "12.4", registry(), {"a2": source}, {})
+    files = {n: json.loads(read(DATA / f"tables/table-{n}.json")) for n in ("9-18", "9-19")}
+    tables = site_build.TableSet("sff-8472", "12.4", registry(), {"a2": source}, files)
     return tables.document(number, prefix)
 
 
@@ -127,11 +128,11 @@ class BitTableTest(unittest.TestCase):
         source = block()
         fields = {field["address"]: field for field in source["bytes"]}
         result = projected(number, source)
-        self.assertEqual(len(result["sections"]), 1)
-        section = result["sections"][0]
-        parent = next(s for s in source["sections"] if s["start"] <= min(expected) <= s["end"])
-        self.assertEqual(section["heading"], parent["name"])
-        rows = iter(section["rows"])
+        if number in ENHANCED:
+            self.assertEqual(len(result["sections"]), 1)
+            parent = next(s for s in source["sections"] if s["start"] <= min(expected) <= s["end"])
+            self.assertEqual(result["sections"][0]["heading"], parent["name"])
+        rows = (row for section in result["sections"] for row in section["rows"])
         for address, spans in expected.items():
             field = fields[address]
             bits = {b["bit"]: b for b in field.get("bits", [])}
@@ -150,8 +151,10 @@ class BitTableTest(unittest.TestCase):
                         visited.append(n)
                     first = bits[high]
                     self.assertEqual(name, first.get("group", first)["name"])
-                    self.assertEqual(description, first["description"])
+                    origin = field if address in (114, 115) else first
+                    self.assertEqual(description, origin["description"])
                 else:
+                    self.assertEqual(field.get("reserved", False), token.startswith("*"))
                     self.assertEqual(name, field.get("enhancedName", field["name"]))
                     self.assertEqual(description, field["description"])
                 self.assertEqual(row["href"], link)
@@ -200,3 +203,65 @@ class BitTableTest(unittest.TestCase):
         self.assertIn("最大建立时间", page)
         self.assertIn("settling time", page)
         self.assertIn("100 ms", page)
+
+    def test_mixed_rows(self):
+        self.check_rows("9-16", {
+            **{i: "15-0" for i in range(96, 110, 2)},
+            110: "7 6 5 4 3 2 1 0", 111: "*7-0",
+        })
+        self.check_rows("9-17", {
+            112: "7 6 5 4 3 2 1 0", 113: "7 6 5 4 3 2 *1 *0",
+            114: "7-4 3-0", 115: "7-4 3-0",
+            116: "7 6 5 4 3 2 1 0", 117: "7 6 5 4 3 2 *1 *0",
+        })
+        readings, status = projected("9-16", block())["sections"]
+        self.assertEqual(len(readings["rows"]), 7)
+        self.assertEqual(len(status["rows"]), 9)
+        self.assertEqual(status["rows"][-1]["cells"][2], {"zh": "保留", "en": "Reserved"})
+
+    def test_rendered_control_codes_and_threshold_directions(self):
+        doc = projected("9-17", block())
+        html = site_build.table_html(doc)
+        for number in ("9-18", "9-19"):
+            self.assertEqual(html.count(f'href="../table/{number}.html"'), 2)
+        seen = []
+        for row in doc["sections"][0]["rows"]:
+            address, position, name, description = row["cells"]
+            byte = int(address["en"])
+            if byte in (114, 115):
+                self.assertEqual(row["codeTable"], "9-18" if byte == 114 else "9-19")
+                rate = "RATE=HIGH" if position["en"] == "7-4" else "RATE=LOW"
+                for lang in ("zh", "en"):
+                    self.assertIn(rate, name[lang])
+                continue
+            bit = int(position["en"])
+            if byte in (113, 117) and bit < 2:
+                self.assertIn("保留", name["zh"])
+                self.assertIn("Reserved", name["en"])
+                continue
+            high = bit % 2 == 1
+            offset = (byte % 2 * 4 + (7 - bit) // 2) * 8
+            start = offset + (4 if byte >= 116 else 0) + (0 if high else 2)
+            seen.append(start)
+            zh = ("高" if high else "低") + ("警告" if byte >= 116 else "告警")
+            en = ("high " if high else "low ") + ("warning" if byte >= 116 else "alarm")
+            self.assertIn(zh, name["zh"])
+            self.assertIn(en, name["en"])
+            self.assertIn(f"字节 {start}-{start + 1} 中的{zh}阈值", description["zh"])
+            self.assertIn(f"{en} threshold in bytes {start}-{start + 1}.", description["en"])
+        self.assertEqual(sorted(seen), list(range(0, 56, 2)))
+
+    def test_mixed_pages_and_inline_links(self):
+        build()
+        for number, address in (("9-16", 96), ("9-17", 114)):
+            page = read(DIST / f"table/{number}.html")
+            inline = read(DIST / f"a2/{address}.html")
+            for section in projected(number, block())["sections"]:
+                for row in section["rows"]:
+                    self.assertIn('href="%s"' % row["href"], page)
+                    self.assertIn('href="%s"' % row["href"].removeprefix("../a2/"), inline)
+                    for lang in ("zh", "en"):
+                        self.assertIn(site_build.escape_data(row["cells"][2][lang]), page)
+            if number == "9-17":
+                for code in ("9-18", "9-19"):
+                    self.assertIn(f'href="../table/{code}.html"', inline)

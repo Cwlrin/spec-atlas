@@ -114,7 +114,7 @@
         },
         "generatedFilter": {
           "type": "string",
-          "enum": ["tableRefs", "bitRows"]
+          "enum": ["tableRefs", "bitRows", "mixedRows"]
         },
         "groups": {
           "type": "array",

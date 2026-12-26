@@ -488,11 +488,9 @@
         "zh": "A/D 值与状态比特",
         "en": "A/D values and status bits"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "实时量字节、字节 110 的状态/控制位和字节 111 保留定义已结构化；当前生成器不能把 16 位字段、逐位状态行与保留字节组合为本表。待支持混合投影后再生成。",
-        "en": "The real-time fields, status/control bits at byte 110, and reserved byte 111 are structured. The current generator cannot combine 16-bit fields, bit-level status rows, and a reserved byte into this table; generate it after mixed projection is supported."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "mixedRows"
     },
     {
       "number": "9-17",
@@ -501,11 +499,9 @@
         "zh": "告警与警告标志位",
         "en": "Alarm and warning flags"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "字节 112-117 的逐位定义、保留位及高低阈值对应关系已结构化并核对；当前生成器不能投影逐位表行。待支持位级投影后再生成，避免复制字段事实。",
-        "en": "Bit definitions, reserved bits, and high/low threshold mappings for bytes 112-117 are structured and verified. The current generator cannot project bit-level table rows; generate this table after bit-level projection is supported to avoid copying field facts."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "mixedRows"
     },
     {
       "number": "9-18",

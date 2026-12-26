@@ -4,7 +4,7 @@
   "block": "a2",
   "size": 128,
   "handEdited": true,
-  "handEditNote": "按表 9-11 地址列核对字节 69 的用途及字节 95 的校验覆盖和表引用。按表 9-12 至 9-15 标记组合码的低位边界和字节 61 在增强模式下的名称。",
+  "handEditNote": "按表 9-11 地址列核对字节 69 的用途及字节 95 的校验覆盖和表引用。按表 9-12 至 9-15 标记组合码的低位边界和字节 61 在增强模式下的名称。按表 9-17 补充字节 114、115 的表引用和高低速率代码边界。",
   "note": {
     "zh": "本站只收录 A2h 的字节 0-127，即页选择之前的存储区。字节 128-255 属页 00h/01h/02h，不在 v1 范围内。字节 56-91 在该修订版里是二选一区域：启用外部校准时为校准常数，未启用时为附加增强特性。",
     "en": "This site covers A2h bytes 0-127 only, the region before page selection. Bytes 128-255 belong to pages 00h/01h/02h and are out of scope for v1. Bytes 56-91 are dual-purpose in this revision: calibration constants when external calibration is enabled, additional enhanced features when it is not."
@@ -2874,6 +2874,7 @@
         "en": "TX input equalization level: the high 4 bits apply at the high data rate (RATE=HIGH) and the low 4 bits at the low data rate (RATE=LOW); values and meanings are in Table 9-18."
       },
       "tableRefs": [
+        "9-17",
         "9-18"
       ],
       "bits": [
@@ -2886,6 +2887,13 @@
           "description": {
             "zh": "属于发送输入均衡控制的高 4 位（RATE=HIGH）这组 4 位代码，位权 8。表 9-18 给出取值：0000 无均衡，0001-1010 对应 1-10 dB，1011 与 11xx 保留。",
             "en": "One of the high 4 bits of the TX input equalization control (RATE=HIGH) that together form a 4-bit code; this bit has bit weight 8. Table 9-18 gives the values: 0000 no equalization, 0001-1010 for 1-10 dB, 1011 and 11xx reserved."
+          },
+          "group": {
+            "low": 4,
+            "name": {
+              "zh": "发送输入均衡控制 RATE=HIGH",
+              "en": "TX input equalization control RATE=HIGH"
+            }
           }
         },
         {
@@ -2930,6 +2938,13 @@
           "description": {
             "zh": "属于发送输入均衡控制的低 4 位（RATE=LOW）这组 4 位代码，位权 8。表 9-18 给出取值：0000 无均衡，0001-1010 对应 1-10 dB，1011 与 11xx 保留。",
             "en": "One of the low 4 bits of the TX input equalization control (RATE=LOW) that together form a 4-bit code; this bit has bit weight 8. Table 9-18 gives the values: 0000 no equalization, 0001-1010 for 1-10 dB, 1011 and 11xx reserved."
+          },
+          "group": {
+            "low": 0,
+            "name": {
+              "zh": "发送输入均衡控制 RATE=LOW",
+              "en": "TX input equalization control RATE=LOW"
+            }
           }
         },
         {
@@ -2979,6 +2994,7 @@
         "en": "RX output pre-emphasis level: the high 4 bits apply at the high data rate (RATE=HIGH) and the low 4 bits at the low data rate (RATE=LOW); values and meanings are in Table 9-19."
       },
       "tableRefs": [
+        "9-17",
         "9-19"
       ],
       "bits": [
@@ -2991,6 +3007,13 @@
           "description": {
             "zh": "属于接收输出预加重控制的高 4 位（RATE=HIGH）这组 4 位代码，位权 8。表 9-19 给出取值：0000 无预加重，0001-0111 对应 1-7 dB，1xxx 厂商特定。",
             "en": "One of the high 4 bits of the RX output pre-emphasis control (RATE=HIGH) that together form a 4-bit code; this bit has bit weight 8. Table 9-19 gives the values: 0000 no pre-emphasis, 0001-0111 for 1-7 dB, 1xxx vendor specific."
+          },
+          "group": {
+            "low": 4,
+            "name": {
+              "zh": "接收输出预加重控制 RATE=HIGH",
+              "en": "RX output pre-emphasis control RATE=HIGH"
+            }
           }
         },
         {
@@ -3035,6 +3058,13 @@
           "description": {
             "zh": "属于接收输出预加重控制的低 4 位（RATE=LOW）这组 4 位代码，位权 8。表 9-19 给出取值：0000 无预加重，0001-0111 对应 1-7 dB，1xxx 厂商特定。",
             "en": "One of the low 4 bits of the RX output pre-emphasis control (RATE=LOW) that together form a 4-bit code; this bit has bit weight 8. Table 9-19 gives the values: 0000 no pre-emphasis, 0001-0111 for 1-7 dB, 1xxx vendor specific."
+          },
+          "group": {
+            "low": 0,
+            "name": {
+              "zh": "接收输出预加重控制 RATE=LOW",
+              "en": "RX output pre-emphasis control RATE=LOW"
+            }
           }
         },
         {

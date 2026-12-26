@@ -338,12 +338,13 @@ def grouped_table_document(block_document, entry, href_prefix):
     }
 
 
-def bit_rows(field, href_prefix):
+def bit_rows(field, href_prefix, *, merge_reserved=True):
     """高位节点给出组合码下界和整组说明。仅合并含义相同且相邻的保留位。"""
     address = field["address"]
     href = href_prefix + "%d.html" % address
     if "bits" not in field:
-        yield "7-0", field.get("enhancedName", field["name"]), field["description"], href
+        span = "%d-0" % (field.get("length", 1) * 8 - 1)
+        yield span, field.get("enhancedName", field["name"]), field["description"], href
         return
     bits = sorted(field["bits"], key=lambda bit: -bit["bit"])
     if [bit["bit"] for bit in bits] != list(range(7, -1, -1)):
@@ -354,7 +355,7 @@ def bit_rows(field, href_prefix):
         high = first["bit"]
         group = first.get("group", {})
         low = group.get("low", high)
-        if first.get("reserved"):
+        if merge_reserved and first.get("reserved"):
             for other in bits[index + 1:]:
                 if (not other.get("reserved") or other["name"] != first["name"]
                         or other["description"] != first["description"]):
@@ -365,7 +366,46 @@ def bit_rows(field, href_prefix):
         index += high - low + 1
 
 
-def generated_table_document(block_document, block, href_prefix="", table_number=None, generated_filter=None):
+def mixed_sections(fields, href_prefix, table_number, files):
+    """读数占整行，状态与标志逐位展示，速率代码链接同字段引用的代码表。"""
+    sections = []
+    previous = None
+    for field in fields:
+        reading = field.get("length", 1) > 1
+        if reading != previous:
+            if reading:
+                heading = {"zh": "实时读数", "en": "Real-time readings"}
+            elif previous is True:
+                heading = {"zh": "状态与控制", "en": "Status and control"}
+            else:
+                heading = {"zh": "告警、控制与警告", "en": "Alarms, controls and warnings"}
+            sections.append({"heading": heading, "rows": []})
+            previous = reading
+        refs = [ref for ref in field["tableRefs"] if ref != table_number]
+        if len(refs) > 1 or (refs and refs[0] not in files):
+            fail("表 %s 地址 %d 的代码表引用不明确或缺失" % (table_number, field["address"]))
+        for row in projected_rows(field, href_prefix, merge_reserved=False):
+            if refs:
+                code = refs[0]
+                row["cells"][-1] = field["description"]
+                row["codeTable"] = code
+            sections[-1]["rows"].append(row)
+    return sections
+
+
+def projected_rows(field, href_prefix, *, merge_reserved):
+    start = field["address"]
+    length = field.get("length", 1)
+    address = str(start) if length == 1 else "%d-%d" % (start, start + length - 1)
+    for span, name, description, href in bit_rows(field, href_prefix, merge_reserved=merge_reserved):
+        yield {
+            "cells": [{"zh": address, "en": address}, {"zh": span, "en": span}, name, description],
+            "href": href,
+        }
+
+
+def generated_table_document(block_document, block, href_prefix="", table_number=None,
+                             generated_filter=None, files=None):
     """表 4-1 / 4-2 按块生成，表 9-5 只取引用该表的字段。
 
     bitRows 把字段进一步拆成位或组合码，分组沿用块的分组。单独维护一份内容
@@ -376,7 +416,7 @@ def generated_table_document(block_document, block, href_prefix="", table_number
     href_prefix 由调用方按页面位置给：表页在 table/ 下，字段页在 <块>/ 下，
     两者对同一个地址的相对路径不同，这里不替调用方猜。
     """
-    if generated_filter not in (None, "tableRefs", "bitRows"):
+    if generated_filter not in (None, "tableRefs", "bitRows", "mixedRows"):
         fail("表 %s 使用未知生成筛选器 %r" % (table_number, generated_filter))
     label = block_label(block)
     columns = [
@@ -385,46 +425,15 @@ def generated_table_document(block_document, block, href_prefix="", table_number
         {"zh": "名称", "en": "Name"},
         {"zh": "说明", "en": "Description"},
     ]
-    sections = []
     fields = sorted(block_document["bytes"], key=lambda item: item["address"])
-    if generated_filter == "bitRows":
+    if generated_filter in ("bitRows", "mixedRows"):
         columns[1] = {"zh": "位", "en": "Bits"}
     if generated_filter:
         fields = [item for item in fields if table_number in item.get("tableRefs", [])]
-    for section in block_document.get("sections", []):
-        rows = []
-        for byte in fields:
-            if not section["start"] <= byte["address"] <= section["end"]:
-                continue
-            length = byte.get("length", 1)
-            if generated_filter:
-                address = str(byte["address"])
-                if length > 1:
-                    address += "-%d" % (byte["address"] + length - 1)
-            else:
-                address = hex_span(byte["address"], length)
-            if generated_filter == "bitRows":
-                for span, name, description, href in bit_rows(byte, href_prefix):
-                    rows.append({
-                        "cells": [{"zh": address, "en": address}, {"zh": span, "en": span},
-                                  name, description],
-                        "href": href,
-                    })
-                continue
-            rows.append(
-                {
-                    "cells": [
-                        {"zh": address, "en": address},
-                        {"zh": str(length), "en": str(length)},
-                        byte["name"],
-                        byte["description"],
-                    ],
-                    # 第一格链到该字节的字段页；相对路径由调用方按页面位置给前缀。
-                    "href": href_prefix + "%d.html" % (byte["address"],),
-                }
-            )
-        if rows:
-            sections.append({"heading": section["name"], "rows": rows})
+    if generated_filter == "mixedRows":
+        sections = mixed_sections(fields, href_prefix, table_number, files or {})
+    else:
+        sections = field_sections(block_document, fields, href_prefix, generated_filter)
     if generated_filter and not sections:
         fail("表 %s 没有匹配的结构化字段" % (table_number,))
     return {
@@ -446,6 +455,40 @@ def generated_table_document(block_document, block, href_prefix="", table_number
     }
 
 
+def field_sections(block_document, fields, href_prefix, generated_filter):
+    sections = []
+    for section in block_document.get("sections", []):
+        rows = []
+        for byte in fields:
+            if not section["start"] <= byte["address"] <= section["end"]:
+                continue
+            if generated_filter == "bitRows":
+                rows.extend(projected_rows(byte, href_prefix, merge_reserved=True))
+                continue
+            length = byte.get("length", 1)
+            if generated_filter:
+                address = str(byte["address"])
+                if length > 1:
+                    address += "-%d" % (byte["address"] + length - 1)
+            else:
+                address = hex_span(byte["address"], length)
+            rows.append(
+                {
+                    "cells": [
+                        {"zh": address, "en": address},
+                        {"zh": str(length), "en": str(length)},
+                        byte["name"],
+                        byte["description"],
+                    ],
+                    # 第一格链到该字节的字段页；相对路径由调用方按页面位置给前缀。
+                    "href": href_prefix + "%d.html" % (byte["address"],),
+                }
+            )
+        if rows:
+            sections.append({"heading": section["name"], "rows": rows})
+    return sections
+
+
 def cell_html(cell):
     """表格的一格：数据里的 {zh, en}，转义后成对渲染。"""
     return bilingual(*byte_pair(cell))
@@ -463,6 +506,12 @@ def row_html(row, width):
         filled = cell_html(cell)
         if index == 0 and row.get("href"):
             filled = '<a href="%s">%s</a>' % (html.escape(row["href"], quote=True), filled)
+        if index == width - 1 and row.get("codeTable"):
+            code = html.escape(row["codeTable"], quote=True)
+            # 表页与字段页都在修订版目录的下一级。
+            filled += ' <a href="../table/%s.html">%s</a>' % (
+                code, bilingual("表 " + code, "Table " + code),
+            )
         cells.append("<td>%s</td>" % (filled,))
     return "<tr>%s</tr>" % ("".join(cells),)
 
@@ -559,6 +608,7 @@ class TableSet:
                 href_prefix,
                 number,
                 entry.get("generatedFilter"),
+                self.files,
             )
         return None
 
