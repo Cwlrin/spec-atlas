@@ -1,6 +1,7 @@
 {
   "spec": "sff-8472",
   "revision": "12.4",
+  "handEdited": true,
   "note": {
     "zh": "规范本修订版正文中出现的全部表格。status 为 pending 的表尚未结构化，站点上标「待补」且不生成链接；generated 表示该表由寄存器数据直接渲染，不单独维护。",
     "en": "Every table that appears in this revision of the specification. A table whose status is pending has not been structured yet: the site marks it “pending” and links nowhere. generated means the table is rendered from register data and is not maintained separately."
@@ -319,10 +320,121 @@
         "zh": "附加增强特性",
         "en": "Additional enhanced features"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "A2h 字段数据覆盖了相关地址，但尚未显式表示本表要求的能力/状态/控制分组及组合字节范围。补齐分组元数据前继续暂缓。",
-        "en": "A2h field data covers the relevant addresses, but does not explicitly model this table’s capability/status/control groups and combined byte spans. Keep pending until group metadata is represented."
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "tableRefs",
+      "groups": [
+        {
+          "category": "capabilities",
+          "heading": {
+            "zh": "能力",
+            "en": "Capabilities"
+          },
+          "ranges": [
+            {
+              "start": 56,
+              "end": 57,
+              "name": {
+                "zh": "增强控制声明",
+                "en": "Enhanced control declarations"
+              }
+            },
+            {
+              "start": 58,
+              "end": 59,
+              "name": {
+                "zh": "增强状态声明",
+                "en": "Enhanced status declarations"
+              }
+            },
+            {
+              "start": 60,
+              "end": 65,
+              "name": {
+                "zh": "信号完整性控制声明",
+                "en": "Signal integrity control declarations"
+              }
+            },
+            {
+              "start": 66,
+              "end": 66,
+              "name": {
+                "zh": "最大功耗",
+                "en": "Maximum power"
+              }
+            },
+            {
+              "start": 67,
+              "end": 67,
+              "name": {
+                "zh": "次级扩展合规代码",
+                "en": "Secondary extended compliance code"
+              }
+            },
+            {
+              "start": 68,
+              "end": 68,
+              "name": {
+                "zh": "保留（能力声明）",
+                "en": "Reserved for capabilities"
+              }
+            }
+          ]
+        },
+        {
+          "category": "status",
+          "heading": {
+            "zh": "状态",
+            "en": "Status"
+          },
+          "ranges": [
+            {
+              "start": 69,
+              "end": 70,
+              "name": {
+                "zh": "保留（状态）",
+                "en": "Reserved for status"
+              }
+            }
+          ]
+        },
+        {
+          "category": "control",
+          "heading": {
+            "zh": "控制",
+            "en": "Control"
+          },
+          "ranges": [
+            {
+              "start": 71,
+              "end": 74,
+              "name": {
+                "zh": "增强控制",
+                "en": "Enhanced control"
+              }
+            },
+            {
+              "start": 75,
+              "end": 94,
+              "name": {
+                "zh": "保留",
+                "en": "Reserved"
+              }
+            },
+            {
+              "start": 95,
+              "end": 95,
+              "name": {
+                "zh": "诊断校验和",
+                "en": "Diagnostic checksum"
+              }
+            }
+          ]
+        }
+      ],
+      "note": {
+        "zh": "未启用外部校准时（A0h 字节 92 的位 4 为 0）适用。原表将地址 68 的长度列为 2，但状态从 69 开始。本站按地址列将 68 计为 1 字节。",
+        "en": "Applies when external calibration is off (A0h byte 92, bit 4 clear). The source lists a length of 2 at address 68, but status starts at 69. We follow the address column and count 68 as one byte."
       }
     },
     {
@@ -500,6 +612,5 @@
       }
     }
   ],
-  "handEdited": true,
-  "handEditNote": "字段定义与登记信息按 SFF-8472 Rev 12.4 正文人工整理（地址、位号、取值）；已收录的表逐张搬运原文表述，未改写措辞。"
+  "handEditNote": "按 SFF-8472 Rev 12.4 人工核对表登记及表 9-11 的分组和地址范围。"
 }

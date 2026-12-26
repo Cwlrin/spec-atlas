@@ -55,6 +55,30 @@
         }
       }
     },
+    "group": {
+      "type": "object",
+      "required": ["category", "heading", "ranges"],
+      "additionalProperties": false,
+      "properties": {
+        "category": {"type": "string", "enum": ["capabilities", "status", "control"]},
+        "heading": {"$ref": "#/definitions/i18n"},
+        "ranges": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/definitions/range"}
+        }
+      }
+    },
+    "range": {
+      "type": "object",
+      "required": ["start", "end", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "start": {"type": "integer", "minimum": 0, "maximum": 127},
+        "end": {"type": "integer", "minimum": 0, "maximum": 127},
+        "name": {"$ref": "#/definitions/i18n"}
+      }
+    },
     "table": {
       "type": "object",
       "required": [
@@ -91,6 +115,11 @@
         "generatedFilter": {
           "type": "string",
           "enum": ["tableRefs"]
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/definitions/group"}
         },
         "pendingReason": {
           "$ref": "#/definitions/i18n"

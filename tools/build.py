@@ -307,6 +307,37 @@ def hex_span(start, length):
     return "%s-%s" % (hex_address(start), hex_address(start + length - 1))
 
 
+def grouped_table_document(block_document, entry, href_prefix):
+    """按登记中的范围合并相邻字段。校验器已核对每个地址的 tableRefs。"""
+    positions = {
+        address: field
+        for field in block_document["bytes"] if entry["number"] in field.get("tableRefs", [])
+        for address in range(field["address"], field["address"] + field.get("length", 1))
+    }
+    sections = []
+    for group in entry["groups"]:
+        rows = []
+        for span in group["ranges"]:
+            start, end = span["start"], span["end"]
+            address = str(start) if start == end else "%d-%d" % (start, end)
+            length = str(end - start + 1)
+            rows.append({
+                "cells": [{"zh": address, "en": address}, {"zh": length, "en": length}, span["name"]],
+                "href": href_prefix + "%d.html" % positions[start]["address"],
+            })
+        sections.append({"heading": group["heading"], "rows": rows})
+    label = block_label(block_document["block"])
+    return {
+        "columns": [
+            {"zh": "%s 地址" % label, "en": "%s address" % label},
+            {"zh": "字节数", "en": "Bytes"},
+            {"zh": "名称", "en": "Name"},
+        ],
+        "sections": sections,
+        "note": entry.get("note"),
+    }
+
+
 def generated_table_document(block_document, block, href_prefix="", table_number=None, generated_filter=None):
     """表 4-1 / 4-2 按块生成，表 9-5 只取引用该表的字段。
 
@@ -483,6 +514,8 @@ class TableSet:
             block_document = self.blocks.get(source)
             if block_document is None:
                 fail("表 %s 声明由 %r 生成，但这个修订版没有该数据块" % (number, source))
+            if entry.get("groups"):
+                return grouped_table_document(block_document, entry, href_prefix)
             return generated_table_document(
                 block_document,
                 source,

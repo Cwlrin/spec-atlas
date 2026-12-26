@@ -3,6 +3,8 @@
   "revision": "12.4",
   "block": "a2",
   "size": 128,
+  "handEdited": true,
+  "handEditNote": "按表 9-11 地址列核对字节 69 的用途及字节 95 的校验覆盖和表引用。",
   "note": {
     "zh": "本站只收录 A2h 的字节 0-127，即页选择之前的存储区。字节 128-255 属页 00h/01h/02h，不在 v1 范围内。字节 56-91 在该修订版里是二选一区域：启用外部校准时为校准常数，未启用时为附加增强特性。",
     "en": "This site covers A2h bytes 0-127 only, the region before page selection. Bytes 128-255 belong to pages 00h/01h/02h and are out of scope for v1. Bytes 56-91 are dual-purpose in this revision: calibration constants when external calibration is enabled, additional enhanced features when it is not."
@@ -1549,8 +1551,8 @@
         "en": "Rx_PWR(1) byte 2 (the second byte)"
       },
       "description": {
-        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(1)（0x44-0x47）的次高字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置 1.0。未启用外部校准时，它属于附加增强特性（表 9-11）中为未来的声明保留的字节。",
-        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the second byte of Rx_PWR(1) (0x44-0x47), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to 1.0. With external calibration disabled it is part of the additional enhanced features of Table 9-11: reserved for future declaration."
+        "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(1)（0x44-0x47）的次高字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置 1.0。未启用外部校准时，它属于附加增强特性（表 9-11）中为未来的状态保留的字节。",
+        "en": "This byte has two meanings. With external calibration enabled (bit 4 of A0h byte 92 set) it is the second byte of Rx_PWR(1) (0x44-0x47), an IEEE-754 single-precision floating point RX power calibration constant; parts with internal calibration set it to 1.0. With external calibration disabled it is part of the additional enhanced features of Table 9-11: reserved for future status."
       },
       "tableRefs": [
         "9-11",
@@ -2308,10 +2310,13 @@
         "en": "CC_DMI"
       },
       "description": {
-        "zh": "诊断字段的校验和：字节 0 至 94 之和的低 8 位。主机用它判断 A2h 低半区的 94 个字节是否有效。",
+        "zh": "诊断字段的校验和：字节 0 至 94 之和的低 8 位。主机用它判断 A2h 低半区的 95 个字节是否有效。",
         "en": "Checksum over the diagnostic fields: the low 8 bits of the sum of bytes 0 through 94, used to validate the low half of A2h."
       },
-      "checksumFor": "cc-dmi"
+      "checksumFor": "cc-dmi",
+      "tableRefs": [
+        "9-11"
+      ]
     },
     {
       "address": 96,
