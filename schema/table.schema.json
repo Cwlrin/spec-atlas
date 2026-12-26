@@ -37,6 +37,12 @@
     "where": {
       "$ref": "#/definitions/i18n"
     },
+    "format": {
+      "$ref": "#/definitions/format"
+    },
+    "calibrationMap": {
+      "$ref": "#/definitions/calibrationMap"
+    },
     "footnotes": {
       "type": "array",
       "minItems": 1,
@@ -61,6 +67,52 @@
     }
   },
   "definitions": {
+    "format": {
+      "type": "object",
+      "required": ["kind", "widthBits", "byteOrder"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["unsigned-fixed", "signed-twos-complement", "ieee754-binary32"]
+        },
+        "widthBits": {"type": "integer", "enum": [16, 32]},
+        "fractionBits": {"type": "integer", "minimum": 0},
+        "lsb": {"type": "number", "minimum": 0},
+        "byteOrder": {"type": "string", "enum": ["big"]}
+      }
+    },
+    "calibrationMap": {
+      "type": "object",
+      "required": ["linear", "rxPowerCoefficients"],
+      "additionalProperties": false,
+      "properties": {
+        "linear": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "required": ["quantity", "slope", "offset"],
+            "additionalProperties": false,
+            "properties": {
+              "quantity": {
+                "type": "string",
+                "enum": ["temperature", "voltage", "bias-current", "tx-power"]
+              },
+              "slope": {"type": "integer", "minimum": 0, "maximum": 255},
+              "offset": {"type": "integer", "minimum": 0, "maximum": 255}
+            }
+          }
+        },
+        "rxPowerCoefficients": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {"type": "integer", "minimum": 0, "maximum": 255}
+        }
+      }
+    },
     "i18n": {
       "type": "object",
       "required": [

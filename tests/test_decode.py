@@ -21,6 +21,7 @@ from support import run  # noqa: E402
 
 import check_checksums as check_checksums_module  # noqa: E402
 import decode  # noqa: E402
+import validate  # noqa: E402
 import units as units_module  # noqa: E402
 
 DUMPS = ROOT / "tests" / "fixtures" / "dumps"
@@ -157,12 +158,13 @@ class SpecificationVectorTest(unittest.TestCase):
         """
         identity = {at: 0 for at in range(56, 96)}
         identity.update({76: 1, 77: 0, 80: 1, 81: 0, 84: 1, 85: 0, 88: 1, 89: 0})
+        formats = decode.load_formats()
         for raw, expected in self.TEMPERATURE:
             with self.subTest(raw=hex(raw)):
                 self.assertEqual(
                     round(
                         decode.calibrated_scale(
-                            "temperature", raw, "signed", 256, identity
+                            "temperature", raw, "signed", 256, identity, formats
                         ),
                         3,
                     ),
@@ -183,10 +185,13 @@ class SpecificationVectorTest(unittest.TestCase):
         但这两张表是规范里唯一把有符号格式写到满量程的向量；温度用的正是同一个
         格式，所以这里测的是「格式」而不是「TEC 功能」。
         """
+        path = ROOT / "data" / "sff-8472" / "rev-12.4" / "tables" / "table-9-3.json"
+        lsb = json.loads(path.read_text(encoding="utf-8"))["format"]["lsb"]
+        self.assertEqual(lsb, 0.1)
         for raw, expected in self.TEC:
             with self.subTest(raw=hex(raw)):
                 self.assertAlmostEqual(
-                    decode.units.scaled(raw, "signed", 10), expected, places=6
+                    decode.units.scaled(raw, "signed", 1 / lsb), expected, places=6
                 )
 
     def test_optical_power_saturates_at_both_ends(self):
@@ -313,6 +318,97 @@ class CalibrationConstantTest(unittest.TestCase):
         self.assertEqual(decode.float32([0x3F, 0x00, 0x00, 0x00]), 0.5)
         self.assertEqual(decode.float32([0x00, 0x00, 0x00, 0x00]), 0.0)
         self.assertEqual(decode.float32([0x3E, 0x80, 0x00, 0x00]), 0.25)
+
+    def test_table_format_metadata_is_readable_and_drives_decode(self):
+        formats = decode.load_formats()
+        self.assertEqual(formats["9-1"]["lsb"], 1 / 256)
+        self.assertEqual(formats["9-7"]["fractionBits"], 8)
+        self.assertEqual(formats["9-8"]["widthBits"], 16)
+        self.assertEqual(formats["9-9"]["kind"], "ieee754-binary32")
+        self.assertEqual(
+            formats["9-6"]["linear"],
+            [
+                {"quantity": "temperature", "slope": 84, "offset": 86},
+                {"quantity": "voltage", "slope": 88, "offset": 90},
+                {"quantity": "bias-current", "slope": 76, "offset": 78},
+                {"quantity": "tx-power", "slope": 80, "offset": 82},
+            ],
+        )
+        self.assertEqual(formats["9-6"]["rxPowerCoefficients"], [56, 60, 64, 68, 72])
+        values = {84: 0x01, 85: 0x08, 86: 0xFF, 87: 0xFF}
+        self.assertAlmostEqual(
+            decode.calibrated_scale("temperature", 0x0100, "unsigned", 256, values, formats),
+            (1.03125 * 256 - 1) / 256,
+        )
+
+        # 改变地址后换算值必须跟着变，防止解码器仍从固定地址读取。
+        formats["9-6"]["linear"][0]["slope"] = 88
+        values.update({88: 2, 89: 0})
+        self.assertEqual(
+            decode.calibrated_scale("temperature", 256, "signed", 256, values, formats),
+            (2 * 256 - 1) / 256,
+        )
+
+    def test_invalid_calibration_metadata_is_rejected(self):
+        table_dir = ROOT / "data" / "sff-8472" / "rev-12.4" / "tables"
+        for number, key, value in (
+            ("9-1", "lsb", 0),
+            ("9-7", "fractionBits", 16),
+            ("9-8", "widthBits", 32),
+            ("9-9", "widthBits", 16),
+        ):
+            doc = json.loads((table_dir / f"table-{number}.json").read_text(encoding="utf-8"))
+            doc["format"][key] = value
+            with self.subTest(number=number):
+                self.assertTrue(validate.table_file_errors(doc))
+        for key, value in (("quantity", "voltage"), ("offset", 84), ("slope", 128)):
+            doc = json.loads((table_dir / "table-9-6.json").read_text(encoding="utf-8"))
+            doc["calibrationMap"]["linear"][0][key] = value
+            with self.subTest(key=key):
+                self.assertTrue(validate.table_file_errors(doc))
+
+    def test_binary32_byte_spans_match_bit_ranges(self):
+        path = ROOT / "data" / "sff-8472" / "rev-12.4" / "tables" / "table-9-9.json"
+        bits, spans = json.loads(path.read_text(encoding="utf-8"))["sections"][0]["rows"]
+        for lang in ("zh", "en"):
+            for index, expected in enumerate(("31", "30-23", "22-0"), 1):
+                self.assertEqual(bits["cells"][index][lang], expected)
+                byte_span = "-".join(str(int(bit) // 8) for bit in expected.split("-"))
+                self.assertEqual(spans["cells"][index][lang], byte_span)
+
+    def test_structured_bit_weight_tables_cover_both_bytes(self):
+        table_dir = ROOT / "data" / "sff-8472" / "rev-12.4" / "tables"
+        expected = {
+            "9-1": (96, ["sign", "64", "32", "16", "8", "4", "2", "1", "1/2", "1/4", "1/8", "1/16", "1/32", "1/64", "1/128", "1/256"]),
+            "9-3": (108, ["sign", "1638.4", "819.2", "409.6", "204.8", "102.4", "51.2", "25.6", "12.8", "6.4", "3.2", "1.6", "0.8", "0.4", "0.2", "0.1"]),
+        }
+        for number, (start, weights) in expected.items():
+            doc = json.loads((table_dir / ("table-" + number + ".json")).read_text(encoding="utf-8"))
+            rows = doc["sections"][0]["rows"]
+            self.assertEqual(len(rows), 16)
+            self.assertEqual([row["cells"][3]["en"] for row in rows], weights)
+            self.assertEqual([int(row["cells"][1]["en"]) for row in rows[:8]], [start] * 8)
+            self.assertEqual([int(row["cells"][1]["en"]) for row in rows[8:]], [start + 1] * 8)
+
+    def test_structured_example_rows_match_the_format_decoders(self):
+        table_dir = ROOT / "data" / "sff-8472" / "rev-12.4" / "tables"
+        slope_doc = json.loads((table_dir / "table-9-7.json").read_text(encoding="utf-8"))
+        offset_doc = json.loads((table_dir / "table-9-8.json").read_text(encoding="utf-8"))
+        slope_rows = slope_doc["sections"][0]["rows"]
+        offset_rows = offset_doc["sections"][0]["rows"]
+        self.assertEqual(len(slope_rows), 8)
+        self.assertEqual(len(offset_rows), 9)
+        for row in slope_rows:
+            decimal, msb, lsb, high_hex, low_hex = [cell["en"] for cell in row["cells"]]
+            high, low = int(msb, 2), int(lsb, 2)
+            self.assertEqual((high, low), (int(high_hex, 16), int(low_hex, 16)))
+            self.assertAlmostEqual(decode.slope(high, low), float(decimal), delta=0.00011)
+        for row in offset_rows:
+            decimal, msb, lsb, high_hex, low_hex = [cell["en"] for cell in row["cells"]]
+            high, low = int(msb, 2), int(lsb, 2)
+            self.assertEqual((high, low), (int(high_hex, 16), int(low_hex, 16)))
+            expected = int(decimal)
+            self.assertEqual(decode.offset(high, low), expected)
 
     def test_slope_and_offset_are_not_identity_by_accident(self):
         """真实转储的常数恰好都是 1 与 0；没有非恒等用例就分不出是否真做了乘法。"""

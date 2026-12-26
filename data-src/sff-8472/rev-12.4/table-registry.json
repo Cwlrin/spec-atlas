@@ -215,11 +215,7 @@
         "zh": "温度报告寄存器的比特权值",
         "en": "Bit weights of the temperature reporting register"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "数字量的换算规则（比特权值与编码格式）尚未逐表核对入库。当前字段页只收录了字节与位的定义，未收录换算公式，因此本表标为待补。",
-        "en": "Conversion rules for digital quantities (bit weights and encoding formats) have not been verified table by table. Byte pages currently carry byte and bit definitions only, no conversion formulas, so this table is pending."
-      }
+      "status": "collected"
     },
     {
       "number": "9-2",
@@ -230,8 +226,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "本表定义数字温度的二进制格式与符号位约定。换算规则尚未与字段数据逐项核对，故暂不收录，避免与解码示例给出两套说法。",
-        "en": "This table defines the binary format and sign convention for digital temperature. Its conversion rule has not been reconciled with the field data yet, so it is not collected; two disagreeing sources would be worse than none."
+        "zh": "本表列的是温度编码示例值；16 位有符号格式与 1/256 °C 权值已由字段数据、表 9-1 元数据和解码测试覆盖。示例值不作为独立站点内容收录。",
+        "en": "This table lists example temperature encodings. The signed 16-bit format and 1/256 °C weights are covered by field data, Table 9-1 metadata, and decoder tests; example values are not published as a separate site table."
       }
     },
     {
@@ -241,11 +237,7 @@
         "zh": "TEC 电流报告寄存器的比特权值",
         "en": "Bit weights of the TEC current reporting register"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "数字量的换算规则（比特权值与编码格式）尚未逐表核对入库。当前字段页只收录了字节与位的定义，未收录换算公式，因此本表标为待补。",
-        "en": "Conversion rules for digital quantities (bit weights and encoding formats) have not been verified table by table. Byte pages currently carry byte and bit definitions only, no conversion formulas, so this table is pending."
-      }
+      "status": "collected"
     },
     {
       "number": "9-4",
@@ -278,11 +270,7 @@
         "zh": "外部校准选项的校准常数",
         "en": "Calibration constants for the external calibration option"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "外部校准常数的取值与换算公式尚未核对入库；本版只收字段定义。",
-        "en": "Calibration constants for external calibration and their conversion formulas have not been verified. v1 collects field definitions only."
-      }
+      "status": "collected"
     },
     {
       "number": "9-7",
@@ -291,11 +279,7 @@
         "zh": "斜率用无符号定点二进制格式",
         "en": "Unsigned fixed-point binary format for slope"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "外部校准换算用到的定点格式尚未核对入库；本版只收字段定义。",
-        "en": "The fixed-point formats used by external calibration have not been verified. v1 collects field definitions only."
-      }
+      "status": "collected"
     },
     {
       "number": "9-8",
@@ -304,11 +288,7 @@
         "zh": "偏移量格式",
         "en": "Offset format"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "外部校准换算用到的偏移量格式尚未核对入库；本版只收字段定义。",
-        "en": "The offset formats used by external calibration have not been verified. v1 collects field definitions only."
-      }
+      "status": "collected"
     },
     {
       "number": "9-9",
@@ -317,11 +297,7 @@
         "zh": "IEEE-754 单精度浮点数格式",
         "en": "IEEE-754 single-precision floating point format"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "外部校准用到的 IEEE-754 表示法尚未核对入库；本版只收字段定义。",
-        "en": "The IEEE-754 representation used by external calibration has not been verified. v1 collects field definitions only."
-      }
+      "status": "collected"
     },
     {
       "number": "9-10",
