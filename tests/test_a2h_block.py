@@ -186,6 +186,31 @@ class A2hBitsTest(unittest.TestCase):
                 )
                 self.assertIn("保留", bits[number]["name"]["zh"])
 
+    def test_alarm_and_warning_bits_match_high_or_low_threshold_direction(self):
+        """每个告警/警告位必须指向同方向阈值，不能把高低阈值混写。"""
+        doc = document()
+        seen = []
+        for address in (112, 113, 116, 117):
+            for bit in entry_at(doc, address)["bits"]:
+                if "保留" in bit["name"]["zh"]:
+                    continue
+                # 每个量占四对阈值字节，依次为高告警、低告警、高警告、低警告。
+                quantity = (address % 2) * 4 + (7 - bit["bit"]) // 2
+                high = bit["bit"] % 2 == 1
+                warning = address >= 116
+                start = quantity * 8 + (4 if warning else 0) + (0 if high else 2)
+                seen.append(start)
+                span = f"{start}-{start + 1}"
+                zh = "高" if high else "低"
+                kind = "警告" if warning else "告警"
+                comparison = "above the high" if high else "below the low"
+                flag = "warning" if warning else "alarm"
+                with self.subTest(address=address, bit=bit["bit"]):
+                    self.assertIn(zh + kind, bit["name"]["zh"])
+                    self.assertIn(f"{zh}于字节 {span} 中的{zh}{kind}阈值", bit["description"]["zh"])
+                    self.assertIn(f"{comparison} {flag} threshold in bytes {span}.", bit["description"]["en"])
+        self.assertEqual(sorted(seen), list(range(0, 56, 2)))
+
     def test_byte_page_renders_every_bit(self):
         html = (BLOCK_DIR / "110.html").read_text(encoding="utf-8")
         self.assertIn('class="bit-table"', html)
@@ -254,6 +279,47 @@ class A2hTableRegistryTest(unittest.TestCase):
         self.assertIsNotNone(row, "4-2 没有按已生成渲染")
         self.assertIn(copy["tables.status.generated"]["zh"], row.group(0))
         self.assertNotIn(copy["index.pending"]["zh"], row.group(0))
+
+    def test_control_code_tables_cover_defined_and_reserved_codes(self):
+        table_dir = A2_FILE.parent / "tables"
+        expected = {
+            "9-18": ["11xx", "1011"] + [format(value, "04b") for value in range(10, -1, -1)],
+            "9-19": ["1xxx"] + [format(value, "04b") for value in range(7, -1, -1)],
+        }
+        for number, codes in expected.items():
+            doc = json.loads((table_dir / ("table-" + number + ".json")).read_text(encoding="utf-8"))
+            actual = [row["cells"][0]["en"] for row in doc["sections"][0]["rows"]]
+            self.assertEqual(actual, codes)
+            address = 114 if number == "9-18" else 115
+            self.assertIn(number, entry_at(document(), address)["tableRefs"])
+            for row in doc["sections"][0]["rows"]:
+                code, meaning, unit = row["cells"]
+                if unit["en"] == "dB":
+                    self.assertEqual(meaning["en"], f"{int(code['en'], 2)} dB")
+                else:
+                    self.assertNotEqual(meaning["zh"], meaning["en"])
+
+    def test_table_9_5_projects_exactly_the_28_threshold_fields(self):
+        registry = json.loads(TABLE_INDEX.read_text(encoding="utf-8"))
+        table = next(item for item in registry["tables"] if item["number"] == "9-5")
+        self.assertEqual(table["status"], "generated")
+        self.assertEqual(table["generatedFrom"], "a2")
+        self.assertEqual(table["generatedFilter"], "tableRefs")
+        page = (REV_DIR / "table" / "9-5.html").read_text(encoding="utf-8")
+        block = document()
+        self.assertEqual(page.count('<section class="table-section">'), 1)
+        links = re.findall(r'<td><a href="\.\./a2/(\d+)\.html">', page)
+        self.assertEqual([int(value) for value in links], list(range(0, 56, 2)))
+        expected = [item for item in block["bytes"] if "9-5" in item.get("tableRefs", [])]
+        self.assertEqual([item["address"] for item in expected], list(range(0, 56, 2)))
+        self.assertTrue(all(item["length"] == 2 for item in expected))
+        for item in expected:
+            self.assertIn('href="../a2/%d.html"' % item["address"], page)
+            self.assertIn(item["name"]["zh"], page)
+            self.assertIn(item["name"]["en"], page)
+        for address in (56, 96, 112):
+            item = next(item for item in block["bytes"] if item["address"] == address)
+            self.assertNotIn(item["name"]["zh"], page)
 
 
 class A2hRebuildTest(unittest.TestCase):

@@ -88,6 +88,10 @@
           "type": "string",
           "pattern": "^[a-z0-9]+$"
         },
+        "generatedFilter": {
+          "type": "string",
+          "enum": ["tableRefs"]
+        },
         "pendingReason": {
           "$ref": "#/definitions/i18n"
         },

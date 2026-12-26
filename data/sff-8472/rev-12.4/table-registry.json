@@ -217,11 +217,7 @@
         "zh": "温度报告寄存器的比特权值",
         "en": "Bit weights of the temperature reporting register"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "数字量的换算规则（比特权值与编码格式）尚未逐表核对入库。当前字段页只收录了字节与位的定义，未收录换算公式，因此本表标为待补。",
-        "en": "Conversion rules for digital quantities (bit weights and encoding formats) have not been verified table by table. Byte pages currently carry byte and bit definitions only, no conversion formulas, so this table is pending."
-      }
+      "status": "collected"
     },
     {
       "number": "9-2",
@@ -232,8 +228,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "本表定义数字温度的二进制格式与符号位约定。换算规则尚未与字段数据逐项核对，故暂不收录，避免与解码示例给出两套说法。",
-        "en": "This table defines the binary format and sign convention for digital temperature. Its conversion rule has not been reconciled with the field data yet, so it is not collected; two disagreeing sources would be worse than none."
+        "zh": "本表列的是温度编码示例值；16 位有符号格式与 1/256 °C 权值已由字段数据、表 9-1 元数据和解码测试覆盖。示例值不作为独立站点内容收录。",
+        "en": "This table lists example temperature encodings. The signed 16-bit format and 1/256 °C weights are covered by field data, Table 9-1 metadata, and decoder tests; example values are not published as a separate site table."
       }
     },
     {
@@ -243,11 +239,7 @@
         "zh": "TEC 电流报告寄存器的比特权值",
         "en": "Bit weights of the TEC current reporting register"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "数字量的换算规则（比特权值与编码格式）尚未逐表核对入库。当前字段页只收录了字节与位的定义，未收录换算公式，因此本表标为待补。",
-        "en": "Conversion rules for digital quantities (bit weights and encoding formats) have not been verified table by table. Byte pages currently carry byte and bit definitions only, no conversion formulas, so this table is pending."
-      }
+      "status": "collected"
     },
     {
       "number": "9-4",
@@ -258,8 +250,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "本表定义 TEC 电流的二进制格式。换算规则尚未与字段数据逐项核对，故暂不收录。",
-        "en": "This table defines the binary format for TEC current. Its conversion rule has not been reconciled with the field data yet, so it is not collected."
+        "zh": "本表用示例说明 TEC 电流的二进制补码格式；编码规则已在字段数据中记录，示例值不单独收录。",
+        "en": "This table illustrates the two's-complement format for TEC current; the encoding rule is recorded in the field data, so example values are not collected separately."
       }
     },
     {
@@ -269,11 +261,9 @@
         "zh": "告警与警告阈值",
         "en": "Alarm and warning thresholds"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "阈值字节已按地址收录在字段页，但这张总表逐行对照量程与单位的工作尚未完成；未整理的表格不收录，免得与字段页各说一套。",
-        "en": "The threshold bytes are already collected as byte pages, but reconciling this table row by row with ranges and units is not finished. An unreconciled table would contradict the byte pages."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "tableRefs"
     },
     {
       "number": "9-6",
@@ -282,11 +272,7 @@
         "zh": "外部校准选项的校准常数",
         "en": "Calibration constants for the external calibration option"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "外部校准常数的取值与换算公式尚未核对入库；本版只收字段定义。",
-        "en": "Calibration constants for external calibration and their conversion formulas have not been verified. v1 collects field definitions only."
-      }
+      "status": "collected"
     },
     {
       "number": "9-7",
@@ -295,11 +281,7 @@
         "zh": "斜率用无符号定点二进制格式",
         "en": "Unsigned fixed-point binary format for slope"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "外部校准换算用到的定点格式尚未核对入库；本版只收字段定义。",
-        "en": "The fixed-point formats used by external calibration have not been verified. v1 collects field definitions only."
-      }
+      "status": "collected"
     },
     {
       "number": "9-8",
@@ -308,11 +290,7 @@
         "zh": "偏移量格式",
         "en": "Offset format"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "外部校准换算用到的偏移量格式尚未核对入库；本版只收字段定义。",
-        "en": "The offset formats used by external calibration have not been verified. v1 collects field definitions only."
-      }
+      "status": "collected"
     },
     {
       "number": "9-9",
@@ -321,11 +299,7 @@
         "zh": "IEEE-754 单精度浮点数格式",
         "en": "IEEE-754 single-precision floating point format"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "外部校准用到的 IEEE-754 表示法尚未核对入库；本版只收字段定义。",
-        "en": "The IEEE-754 representation used by external calibration has not been verified. v1 collects field definitions only."
-      }
+      "status": "collected"
     },
     {
       "number": "9-10",
@@ -349,8 +323,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
-        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+        "zh": "A2h 字段数据覆盖了相关地址，但尚未显式表示本表要求的能力/状态/控制分组及组合字节范围。补齐分组元数据前继续暂缓。",
+        "en": "A2h field data covers the relevant addresses, but does not explicitly model this table’s capability/status/control groups and combined byte spans. Keep pending until group metadata is represented."
       }
     },
     {
@@ -362,8 +336,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
-        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+        "zh": "本表所需的逐位事实已在 A2h 字节 56-57 的数据中核对；当前生成器只能投影字节级行，尚不能生成位域表。待支持位级投影后再生成，避免重复维护事实。",
+        "en": "The required bit facts are verified in A2h bytes 56-57. The current generator only projects byte-level rows and cannot render bit-field tables; generate this table after bit-level projection is supported to avoid duplicating facts."
       }
     },
     {
@@ -375,8 +349,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
-        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+        "zh": "本表所需的逐位事实已在 A2h 字节 58-59 的数据中核对；当前生成器只能投影字节级行，尚不能生成位域表。待支持位级投影后再生成，避免重复维护事实。",
+        "en": "The required bit facts are verified in A2h bytes 58-59. The current generator only projects byte-level rows and cannot render bit-field tables; generate this table after bit-level projection is supported to avoid duplicating facts."
       }
     },
     {
@@ -388,8 +362,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
-        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+        "zh": "本表所需的位域和整字节事实已在 A2h 字节 60-65 的数据中核对；当前生成器不能生成混合位级/字节级表。待支持相应投影后再生成，避免重复维护事实。",
+        "en": "The required bit-field and whole-byte facts are verified in A2h bytes 60-65. The current generator cannot render a mixed bit-/byte-level table; generate this table after that projection is supported to avoid duplicating facts."
       }
     },
     {
@@ -401,8 +375,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
-        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
+        "zh": "本表所需的逐位事实已在 A2h 字节 71-74 的数据中核对；当前生成器只能投影字节级行，尚不能生成位域表。待支持位级投影后再生成，避免重复维护事实。",
+        "en": "The required bit facts are verified in A2h bytes 71-74. The current generator only projects byte-level rows and cannot render bit-field tables; generate this table after bit-level projection is supported to avoid duplicating facts."
       }
     },
     {
@@ -414,8 +388,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "A/D 值与状态比特的逐位清单尚未整理：实时量字节已按地址收录，位级含义与告警/警告标志的对应关系仍需核对。",
-        "en": "The bit list for A/D values and status bits is not organized yet: real-time bytes are collected as byte pages, but bit meanings and their links to alarm/warning flags still need verification."
+        "zh": "实时量字节、字节 110 的状态/控制位和字节 111 保留定义已结构化；当前生成器不能把 16 位字段、逐位状态行与保留字节组合为本表。待支持混合投影后再生成。",
+        "en": "The real-time fields, status/control bits at byte 110, and reserved byte 111 are structured. The current generator cannot combine 16-bit fields, bit-level status rows, and a reserved byte into this table; generate it after mixed projection is supported."
       }
     },
     {
@@ -427,8 +401,8 @@
       },
       "status": "pending",
       "pendingReason": {
-        "zh": "告警与警告标志位的逐位清单尚未整理：标志位字节已按区间收录，位级含义待与阈值表核对后一并入库。",
-        "en": "The bit list for alarm and warning flags is not organized yet: flag bytes are collected as ranges, and bit meanings wait on reconciliation with the threshold table."
+        "zh": "字节 112-117 的逐位定义、保留位及高低阈值对应关系已结构化并核对；当前生成器不能投影逐位表行。待支持位级投影后再生成，避免复制字段事实。",
+        "en": "Bit definitions, reserved bits, and high/low threshold mappings for bytes 112-117 are structured and verified. The current generator cannot project bit-level table rows; generate this table after bit-level projection is supported to avoid copying field facts."
       }
     },
     {
@@ -438,11 +412,7 @@
         "zh": "输入均衡",
         "en": "Input equalization"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
-        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
-      }
+      "status": "collected"
     },
     {
       "number": "9-19",
@@ -451,11 +421,7 @@
         "zh": "输出预加重控制",
         "en": "Output pre-emphasis control"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "增强功能与标志位（A2h 56-95、112-127）当前按字节与位区间收录；本表是逐位清单的原文表述，位级核对尚未完成，因此标为待补。",
-        "en": "Enhanced features and flags (A2h 56-95, 112-127) are currently collected as byte and bit ranges. This table is the clause-by-clause bit list; verifying it bit by bit is not finished, so it is pending."
-      }
+      "status": "collected"
     },
     {
       "number": "10-1",

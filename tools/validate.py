@@ -479,6 +479,8 @@ def registry_errors(registry, block_names):
                 )
         if table.get("status") == "generated" and not source:
             errors.append("tables[%d]: 表 %r 标为 generated，但没写 generatedFrom" % (index, number))
+        if table.get("generatedFilter") and table.get("status") != "generated":
+            errors.append("tables[%d]: 表 %r 只有 generated 状态可使用 generatedFilter" % (index, number))
         # 待补必须给出原因：索引上「为什么点不开」要有一句可读的话可显示（#5）。
         # 只要求「有」不够——空对象或缺一版语言同样会让页面无话可说。
         if table.get("status") == "pending":
@@ -499,15 +501,61 @@ def registry_errors(registry, block_names):
     return errors
 
 
+def encoding_errors(document):
+    """解码所依赖的表元数据必须与字段宽度和校准区布局一致。"""
+    if (document.get("spec"), document.get("revision")) != ("sff-8472", "12.4"):
+        return []
+    number = document.get("number")
+    if number == "9-6":
+        mapping = document.get("calibrationMap")
+        if not mapping:
+            return ["表 9-6 缺少 calibrationMap"]
+        linear = mapping["linear"]
+        errors = []
+        if len({item["quantity"] for item in linear}) != len(linear):
+            errors.append("calibrationMap.linear: 校准量不能重复")
+        starts = [item[key] for item in linear for key in ("slope", "offset")]
+        if sorted(starts) != list(range(76, 92, 2)):
+            errors.append("calibrationMap.linear: 斜率与偏移量必须完整覆盖字节 76-91")
+        if mapping["rxPowerCoefficients"] != list(range(56, 76, 4)):
+            errors.append("calibrationMap.rxPowerCoefficients: 系数必须按四次至零次顺序覆盖字节 56-75")
+        return errors
+    kinds = {
+        "9-1": "signed-twos-complement",
+        "9-3": "signed-twos-complement",
+        "9-7": "unsigned-fixed",
+        "9-8": "signed-twos-complement",
+        "9-9": "ieee754-binary32",
+    }
+    if number not in kinds:
+        return []
+    fmt = document.get("format", {})
+    if fmt.get("kind") != kinds[number] or fmt.get("widthBits") != (32 if number == "9-9" else 16):
+        return [f"表 {number} 的 format 类型或位宽不匹配"]
+    if number in ("9-1", "9-3") and "lsb" not in fmt:
+        return [f"表 {number} 缺少 format.lsb"]
+    return []
+
+
 def table_file_errors(document):
     """一张表自身：行的格数必须等于列数，否则渲染时列会错位。
 
     group 行是一句跨列的标题行（表 4-1 的粗体分组），它只带一格；
     plain 行必须是完整的列数，缺格或多格都说明抄漏了。
     """
-    errors = []
+    errors = encoding_errors(document)
     columns = document.get("columns")
     width = len(columns) if isinstance(columns, list) else 0
+    format_data = document.get("format")
+    if format_data:
+        kind = format_data.get("kind")
+        bits = format_data.get("widthBits")
+        if kind == "unsigned-fixed" and not 0 <= format_data.get("fractionBits", -1) < bits:
+            errors.append("format.fractionBits: unsigned-fixed 格式必须给出小于 widthBits 的小数位数")
+        if kind == "ieee754-binary32" and bits != 32:
+            errors.append("format.widthBits: ieee754-binary32 必须为 32 位")
+        if "lsb" in format_data and format_data["lsb"] <= 0:
+            errors.append("format.lsb: 必须为正数")
     for index, section in enumerate(document.get("sections", [])):
         if not isinstance(section, dict):
             continue

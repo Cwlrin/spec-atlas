@@ -1,0 +1,80 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "handEdited": true,
+  "handEditNote": "只结构化编码事实与数值示例，不复制表格说明性段落。",
+  "number": "9-9",
+  "where": {
+    "zh": "A2h 字节 56-75 中 Rx_PWR 系数的 32 位编码字段",
+    "en": "32-bit encoding fields for Rx_PWR coefficients in A2h bytes 56-75"
+  },
+  "columns": [
+    {
+      "zh": "字段",
+      "en": "Field"
+    },
+    {
+      "zh": "符号",
+      "en": "Sign"
+    },
+    {
+      "zh": "指数",
+      "en": "Exponent"
+    },
+    {
+      "zh": "尾数",
+      "en": "Mantissa"
+    }
+  ],
+  "format": {
+    "kind": "ieee754-binary32",
+    "widthBits": 32,
+    "byteOrder": "big"
+  },
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "位",
+              "en": "Bit"
+            },
+            {
+              "zh": "31",
+              "en": "31"
+            },
+            {
+              "zh": "30-23",
+              "en": "30-23"
+            },
+            {
+              "zh": "22-0",
+              "en": "22-0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "字节（最低有效字节为 0）",
+              "en": "Byte (least significant byte = 0)"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "3-2",
+              "en": "3-2"
+            },
+            {
+              "zh": "2-0",
+              "en": "2-0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

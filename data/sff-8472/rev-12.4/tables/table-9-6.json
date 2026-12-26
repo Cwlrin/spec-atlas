@@ -1,0 +1,430 @@
+{
+  "spec": "sff-8472",
+  "revision": "12.4",
+  "number": "9-6",
+  "handEdited": true,
+  "handEditNote": "只结构化校准常数地址、编码类别与默认值等事实，不复制表格说明段落。",
+  "where": {
+    "zh": "A2h 字节 56-95 的外部校准常数与校验字段",
+    "en": "External calibration constants and checksum in A2h bytes 56-95"
+  },
+  "calibrationMap": {
+    "linear": [
+      {
+        "quantity": "temperature",
+        "slope": 84,
+        "offset": 86
+      },
+      {
+        "quantity": "voltage",
+        "slope": 88,
+        "offset": 90
+      },
+      {
+        "quantity": "bias-current",
+        "slope": 76,
+        "offset": 78
+      },
+      {
+        "quantity": "tx-power",
+        "slope": 80,
+        "offset": 82
+      }
+    ],
+    "rxPowerCoefficients": [
+      56,
+      60,
+      64,
+      68,
+      72
+    ]
+  },
+  "columns": [
+    {
+      "zh": "A2h 字节",
+      "en": "A2h bytes"
+    },
+    {
+      "zh": "字节数",
+      "en": "Byte count"
+    },
+    {
+      "zh": "常数/字段",
+      "en": "Constant/field"
+    },
+    {
+      "zh": "编码类别",
+      "en": "Encoding class"
+    },
+    {
+      "zh": "内部校准默认值",
+      "en": "Internal-calibration default"
+    }
+  ],
+  "sections": [
+    {
+      "rows": [
+        {
+          "cells": [
+            {
+              "zh": "56-59",
+              "en": "56-59"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "Rx_PWR(4)",
+              "en": "Rx_PWR(4)"
+            },
+            {
+              "zh": "IEEE 754 binary32",
+              "en": "IEEE 754 binary32"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "60-63",
+              "en": "60-63"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "Rx_PWR(3)",
+              "en": "Rx_PWR(3)"
+            },
+            {
+              "zh": "IEEE 754 binary32",
+              "en": "IEEE 754 binary32"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "64-67",
+              "en": "64-67"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "Rx_PWR(2)",
+              "en": "Rx_PWR(2)"
+            },
+            {
+              "zh": "IEEE 754 binary32",
+              "en": "IEEE 754 binary32"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "68-71",
+              "en": "68-71"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "Rx_PWR(1)",
+              "en": "Rx_PWR(1)"
+            },
+            {
+              "zh": "IEEE 754 binary32",
+              "en": "IEEE 754 binary32"
+            },
+            {
+              "zh": "1.0",
+              "en": "1.0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "72-75",
+              "en": "72-75"
+            },
+            {
+              "zh": "4",
+              "en": "4"
+            },
+            {
+              "zh": "Rx_PWR(0)",
+              "en": "Rx_PWR(0)"
+            },
+            {
+              "zh": "IEEE 754 binary32",
+              "en": "IEEE 754 binary32"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "76-77",
+              "en": "76-77"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "Tx_I 斜率",
+              "en": "Tx_I slope"
+            },
+            {
+              "zh": "无符号定点数",
+              "en": "Unsigned fixed-point"
+            },
+            {
+              "zh": "1.0",
+              "en": "1.0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "78-79",
+              "en": "78-79"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "Tx_I 偏移量",
+              "en": "Tx_I offset"
+            },
+            {
+              "zh": "16 位有符号补码",
+              "en": "16-bit signed two's complement"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "80-81",
+              "en": "80-81"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "Tx_PWR 斜率",
+              "en": "Tx_PWR slope"
+            },
+            {
+              "zh": "无符号定点数",
+              "en": "Unsigned fixed-point"
+            },
+            {
+              "zh": "1.0",
+              "en": "1.0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "82-83",
+              "en": "82-83"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "Tx_PWR 偏移量",
+              "en": "Tx_PWR offset"
+            },
+            {
+              "zh": "16 位有符号补码",
+              "en": "16-bit signed two's complement"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "84-85",
+              "en": "84-85"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "温度斜率",
+              "en": "Temperature slope"
+            },
+            {
+              "zh": "无符号定点数",
+              "en": "Unsigned fixed-point"
+            },
+            {
+              "zh": "1.0",
+              "en": "1.0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "86-87",
+              "en": "86-87"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "温度偏移量",
+              "en": "Temperature offset"
+            },
+            {
+              "zh": "16 位有符号补码",
+              "en": "16-bit signed two's complement"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "88-89",
+              "en": "88-89"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "Vcc 斜率",
+              "en": "Vcc slope"
+            },
+            {
+              "zh": "无符号定点数",
+              "en": "Unsigned fixed-point"
+            },
+            {
+              "zh": "1.0",
+              "en": "1.0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "90-91",
+              "en": "90-91"
+            },
+            {
+              "zh": "2",
+              "en": "2"
+            },
+            {
+              "zh": "Vcc 偏移量",
+              "en": "Vcc offset"
+            },
+            {
+              "zh": "16 位有符号补码",
+              "en": "16-bit signed two's complement"
+            },
+            {
+              "zh": "0",
+              "en": "0"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "92-94",
+              "en": "92-94"
+            },
+            {
+              "zh": "3",
+              "en": "3"
+            },
+            {
+              "zh": "保留",
+              "en": "Reserved"
+            },
+            {
+              "zh": "—",
+              "en": "—"
+            },
+            {
+              "zh": "—",
+              "en": "—"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "zh": "95",
+              "en": "95"
+            },
+            {
+              "zh": "1",
+              "en": "1"
+            },
+            {
+              "zh": "CC_DMI 校验和",
+              "en": "CC_DMI checksum"
+            },
+            {
+              "zh": "累加和的低 8 位",
+              "en": "8-bit sum low byte"
+            },
+            {
+              "zh": "—",
+              "en": "—"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -22,6 +22,7 @@ from pathlib import Path
 
 import check_checksums
 import units
+import validate
 from units import dbm, float32, offset, slope
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,16 +32,30 @@ for stream in (sys.stdout, sys.stderr):
     if hasattr(stream, "reconfigure"):
         stream.reconfigure(encoding="utf-8", errors="replace")
 
-# 一次式换算所需的校准常数位置：(斜率起始地址, 偏移起始地址)。
-# 斜率是 8.8 无符号定点，偏移是 16 位有符号二进制补码。
-CALIBRATION = {
-    "temperature": (84, 86),
-    "voltage": (88, 90),
-    "bias-current": (76, 78),
-    "tx-power": (80, 82),
-}
-# 接收光功率的多项式系数 Rx_PWR(4)..Rx_PWR(0)，各自占 4 字节、高字节在前。
-RX_COEFFICIENTS = (56, 60, 64, 68, 72)
+
+def load_formats(data_dir=DEFAULT_DATA, spec="sff-8472", revision="12.4"):
+    """仅加载五种实时量所需的格式与地址表，TEC 电流不参与换算。"""
+    table_dir = Path(data_dir) / spec / ("rev-" + revision) / "tables"
+    schema, problems = validate.load_schema(validate.DEFAULT_SCHEMA / validate.TABLE_SCHEMA)
+    if problems:
+        fail(problems[0])
+    formats = {}
+    for number in ("9-1", "9-6", "9-7", "9-8", "9-9"):
+        path = table_dir / f"table-{number}.json"
+        try:
+            table = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            fail(f"无法读取表 {number} 的编码元数据：{exc}")
+        errors = validate.validate(table, schema) or validate.table_file_errors(table)
+        if errors:
+            fail(f"表 {number}：{errors[0]}")
+        if (table["spec"], table["revision"], table["number"]) != (spec, revision, number):
+            fail(f"表 {number} 的协议、版本或表号与路径不一致")
+        key = "calibrationMap" if number == "9-6" else "format"
+        if key not in table:
+            fail(f"表 {number} 缺少 {key}")
+        formats[number] = table[key]
+    return formats
 
 
 def read_bytes(values, start, length):
@@ -48,24 +63,50 @@ def read_bytes(values, start, length):
     return [values[start + index] for index in range(length)]
 
 
-def rx_polynomial(raw, values):
+def rx_polynomial(raw, values, float_format, coefficient_addresses):
     """Rx_PWR(µW) = Σ Rx_PWR(n) × 读数^n，n 从 4 到 0。"""
     total = 0.0
-    for power, start in enumerate(RX_COEFFICIENTS):
+    for power, start in enumerate(coefficient_addresses):
         exponent = 4 - power
-        coefficient = float32(read_bytes(values, start, 4))
+        coefficient = float32(
+            read_bytes(values, start, 4), float_format["byteOrder"]
+        )
         total += coefficient * (raw**exponent)
     return total
 
 
-def calibrated_scale(quantity, raw, encoding, divisor, values):
+def calibrated_scale(quantity, raw, encoding, divisor, values, formats=None):
     """斜率 × 读数 + 偏移，再除以 LSB；接收功率用多项式。"""
     ad = units.scaled(raw, encoding, 1)
+    if formats is None:
+        formats = load_formats()
+    calibration_map = formats["9-6"]
     if quantity == "rx-power":
-        return rx_polynomial(ad, values) / divisor
-    slope_at, offset_at = CALIBRATION[quantity]
-    s = slope(values[slope_at], values[slope_at + 1])
-    o = offset(values[offset_at], values[offset_at + 1])
+        return rx_polynomial(
+            ad, values, formats["9-9"], calibration_map["rxPowerCoefficients"]
+        ) / divisor
+    if quantity == "temperature":
+        divisor = 1.0 / formats["9-1"]["lsb"]
+    field = next(
+        (
+            item
+            for item in calibration_map["linear"]
+            if item["quantity"] == quantity
+        ),
+        None,
+    )
+    if field is None:
+        fail("表 9-6 未声明 %s 的校准地址" % quantity)
+    s = slope(
+        values[field["slope"]],
+        values[field["slope"] + 1],
+        formats["9-7"]["fractionBits"],
+    )
+    o = offset(
+        values[field["offset"]],
+        values[field["offset"] + 1],
+        formats["9-8"]["widthBits"],
+    )
     return (s * ad + o) / divisor
 
 
@@ -122,7 +163,7 @@ def checksum_problems(document, values):
     return problems
 
 
-def decode_block(document, values):
+def decode_block(document, values, formats=None):
     """逐条换算带 encoding 的字段，返回按地址排序的结果。"""
     items = []
     for byte in sorted(document["bytes"], key=lambda item: item["address"]):
@@ -135,7 +176,7 @@ def decode_block(document, values):
         raw = (values[address] << 8) | values[address + 1]
         divisor = encoding["divisor"]
         value = calibrated_scale(
-            encoding["quantity"], raw, encoding["raw"], divisor, values
+            encoding["quantity"], raw, encoding["raw"], divisor, values, formats
         )
         item = {
             "address": address,
@@ -168,13 +209,16 @@ def decode(data_dir, dump_path):
             )
         )
     problems = checksum_problems(document, values)
+    formats = None
+    if not problems and any(byte.get("encoding") for byte in document["bytes"]):
+        formats = load_formats(data_dir, spec, revision)
     label = dump.get("label") or Path(dump_path).name
     return {
         "label": label,
         "block": block,
         "synthetic": bool(dump.get("synthetic", False)),
         "checksums": problems,
-        "values": [] if problems else decode_block(document, values),
+        "values": [] if problems else decode_block(document, values, formats),
     }
 
 

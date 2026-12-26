@@ -46,6 +46,8 @@ TABLE_FILE_ORDER = (
     "handEditNote",
     "note",
     "where",
+    "format",
+    "calibrationMap",
     "footnotes",
     "columns",
     "sections",
@@ -71,12 +73,16 @@ TABLE_ORDER = (
     "title",
     "status",
     "generatedFrom",
+    "generatedFilter",
     "pendingReason",
     "note",
 )
 # 表文件里的一行：kind 与 cells。cells 的数量由 columns 决定，顺序即列顺序。
 ROW_ORDER = ("kind", "cells")
 SECTION_ORDER = ("heading", "rows")
+FORMAT_ORDER = ("kind", "widthBits", "fractionBits", "byteOrder", "lsb")
+CALIBRATION_MAP_ORDER = ("linear", "rxPowerCoefficients")
+LINEAR_CALIBRATION_ORDER = ("quantity", "slope", "offset")
 
 
 def ordered(mapping, order):
@@ -91,6 +97,16 @@ def ordered(mapping, order):
 def normalize_table(document):
     """表文件也是同样两件事：定顺序、不丢字段。"""
     result = ordered(document, TABLE_FILE_ORDER)
+    if "format" in result:
+        result["format"] = ordered(result["format"], FORMAT_ORDER)
+    if "calibrationMap" in result:
+        calibration_map = ordered(result["calibrationMap"], CALIBRATION_MAP_ORDER)
+        if "linear" in calibration_map:
+            calibration_map["linear"] = [
+                ordered(item, LINEAR_CALIBRATION_ORDER)
+                for item in calibration_map["linear"]
+            ]
+        result["calibrationMap"] = calibration_map
     if "sections" in result:
         sections_out = []
         for section in document["sections"]:

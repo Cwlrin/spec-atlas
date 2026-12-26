@@ -20,19 +20,22 @@ def unsigned(raw):
     return raw & 0xFFFF
 
 
-def slope(high, low):
-    """8.8 无符号定点：二进制小数点在两字节之间（表 9-7）。"""
-    return (high << 8 | low) / 256.0
+def slope(high, low, fraction_bits=8):
+    """按表 9-7 的机器可读元数据解码无符号定点斜率。"""
+    return (high << 8 | low) / float(1 << fraction_bits)
 
 
-def offset(high, low):
-    """16 位有符号偏移，单位与对应的 LSB 相同（表 9-8）。"""
-    return signed(high << 8 | low)
+def offset(high, low, width_bits=16):
+    """按表 9-8 的机器可读元数据解码二进制补码偏移。"""
+    raw = high << 8 | low
+    sign = 1 << (width_bits - 1)
+    return raw - (1 << width_bits) if raw & sign else raw
 
 
-def float32(raw):
-    """IEEE-754 单精度，高字节在前（表 9-9 / 9-10）。"""
-    return struct.unpack(">f", bytes(raw))[0]
+def float32(raw, byte_order="big"):
+    """按表 9-9 的机器可读元数据解码 binary32 系数。"""
+    prefix = ">" if byte_order == "big" else "<"
+    return struct.unpack(prefix + "f", bytes(raw))[0]
 
 
 def scaled(raw, encoding, divisor):

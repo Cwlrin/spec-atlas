@@ -2593,8 +2593,8 @@
             "en": "temperature high alarm"
           },
           "description": {
-            "zh": "对应量的读数越过字节 0-1 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 0-1. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数高于字节 0-1 中的高告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading is above the high alarm threshold in bytes 0-1. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2604,8 +2604,8 @@
             "en": "temperature low alarm"
           },
           "description": {
-            "zh": "对应量的读数越过字节 2-3 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 2-3. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数低于字节 2-3 中的低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading is below the low alarm threshold in bytes 2-3. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2615,8 +2615,8 @@
             "en": "Vcc high alarm"
           },
           "description": {
-            "zh": "对应量的读数越过字节 8-9 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 8-9. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数高于字节 8-9 中的高告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading is above the high alarm threshold in bytes 8-9. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2626,8 +2626,8 @@
             "en": "Vcc low alarm"
           },
           "description": {
-            "zh": "对应量的读数越过字节 10-11 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 10-11. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数低于字节 10-11 中的低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading is below the low alarm threshold in bytes 10-11. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2637,8 +2637,8 @@
             "en": "TX bias high alarm"
           },
           "description": {
-            "zh": "对应量的读数越过字节 16-17 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 16-17. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数高于字节 16-17 中的高告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading is above the high alarm threshold in bytes 16-17. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2648,8 +2648,8 @@
             "en": "TX bias low alarm"
           },
           "description": {
-            "zh": "对应量的读数越过字节 18-19 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 18-19. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数低于字节 18-19 中的低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading is below the low alarm threshold in bytes 18-19. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2659,8 +2659,8 @@
             "en": "TX power high alarm"
           },
           "description": {
-            "zh": "对应量的读数越过字节 24-25 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 24-25. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数高于字节 24-25 中的高告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading is above the high alarm threshold in bytes 24-25. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2670,8 +2670,8 @@
             "en": "TX power low alarm"
           },
           "description": {
-            "zh": "对应量的读数越过字节 26-27 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 26-27. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数低于字节 26-27 中的低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading is below the low alarm threshold in bytes 26-27. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         }
       ]
@@ -2698,8 +2698,8 @@
             "en": "RX power high alarm"
           },
           "description": {
-            "zh": "对应量的读数越过字节 32-33 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 32-33. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数高于字节 32-33 中的高告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading is above the high alarm threshold in bytes 32-33. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2709,8 +2709,8 @@
             "en": "RX power low alarm"
           },
           "description": {
-            "zh": "对应量的读数越过字节 34-35 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding reading crosses the high or low alarm threshold in bytes 34-35. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数低于字节 34-35 中的低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding reading is below the low alarm threshold in bytes 34-35. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2720,8 +2720,8 @@
             "en": "Optional laser temperature high alarm"
           },
           "description": {
-            "zh": "对应量的读数（该项为可选诊断量）越过字节 40-41 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding optional reading crosses the high or low alarm threshold in bytes 40-41. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数（该项为可选诊断量）高于字节 40-41 中的高告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding optional reading is above the high alarm threshold in bytes 40-41. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2731,8 +2731,8 @@
             "en": "Optional laser temperature low alarm"
           },
           "description": {
-            "zh": "对应量的读数（该项为可选诊断量）越过字节 42-43 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding optional reading crosses the high or low alarm threshold in bytes 42-43. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数（该项为可选诊断量）低于字节 42-43 中的低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding optional reading is below the low alarm threshold in bytes 42-43. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2742,8 +2742,8 @@
             "en": "Optional TEC current high alarm"
           },
           "description": {
-            "zh": "对应量的读数（该项为可选诊断量）越过字节 48-49 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding optional reading crosses the high or low alarm threshold in bytes 48-49. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数（该项为可选诊断量）高于字节 48-49 中的高告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding optional reading is above the high alarm threshold in bytes 48-49. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -2753,8 +2753,8 @@
             "en": "Optional TEC current low alarm"
           },
           "description": {
-            "zh": "对应量的读数（该项为可选诊断量）越过字节 50-51 中的高告警或低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
-            "en": "Set when the corresponding optional reading crosses the high or low alarm threshold in bytes 50-51. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
+            "zh": "对应量的读数（该项为可选诊断量）低于字节 50-51 中的低告警阈值时置 1。标志可以锁存或非锁存，实现方式由厂商规定；建议置 1 后至少 100 ms 再读一次该位确认。告警表示可能与链路失效相关的状态，需要立即处理。",
+            "en": "Set when the corresponding optional reading is below the low alarm threshold in bytes 50-51. Flags may be latched or unlatched as the vendor defines; read the bit again at least 100 ms after it sets to confirm it. An alarm indicates a condition likely to be related to link failure and needs immediate attention."
           }
         },
         {
@@ -3015,8 +3015,8 @@
             "en": "temperature high warning"
           },
           "description": {
-            "zh": "对应量的读数越过字节 4-5 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 4-5. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数高于字节 4-5 中的高警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading is above the high warning threshold in bytes 4-5. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3026,8 +3026,8 @@
             "en": "temperature low warning"
           },
           "description": {
-            "zh": "对应量的读数越过字节 6-7 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 6-7. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数低于字节 6-7 中的低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading is below the low warning threshold in bytes 6-7. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3037,8 +3037,8 @@
             "en": "Vcc high warning"
           },
           "description": {
-            "zh": "对应量的读数越过字节 12-13 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 12-13. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数高于字节 12-13 中的高警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading is above the high warning threshold in bytes 12-13. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3048,8 +3048,8 @@
             "en": "Vcc low warning"
           },
           "description": {
-            "zh": "对应量的读数越过字节 14-15 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 14-15. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数低于字节 14-15 中的低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading is below the low warning threshold in bytes 14-15. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3059,8 +3059,8 @@
             "en": "TX bias high warning"
           },
           "description": {
-            "zh": "对应量的读数越过字节 20-21 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 20-21. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数高于字节 20-21 中的高警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading is above the high warning threshold in bytes 20-21. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3070,8 +3070,8 @@
             "en": "TX bias low warning"
           },
           "description": {
-            "zh": "对应量的读数越过字节 22-23 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 22-23. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数低于字节 22-23 中的低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading is below the low warning threshold in bytes 22-23. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3081,8 +3081,8 @@
             "en": "TX power high warning"
           },
           "description": {
-            "zh": "对应量的读数越过字节 28-29 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 28-29. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数高于字节 28-29 中的高警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading is above the high warning threshold in bytes 28-29. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3092,8 +3092,8 @@
             "en": "TX power low warning"
           },
           "description": {
-            "zh": "对应量的读数越过字节 30-31 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 30-31. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数低于字节 30-31 中的低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading is below the low warning threshold in bytes 30-31. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         }
       ]
@@ -3120,8 +3120,8 @@
             "en": "RX power high warning"
           },
           "description": {
-            "zh": "对应量的读数越过字节 36-37 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 36-37. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数高于字节 36-37 中的高警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading is above the high warning threshold in bytes 36-37. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3131,8 +3131,8 @@
             "en": "RX power low warning"
           },
           "description": {
-            "zh": "对应量的读数越过字节 38-39 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding reading crosses the high or low warning threshold in bytes 38-39. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数低于字节 38-39 中的低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding reading is below the low warning threshold in bytes 38-39. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3142,8 +3142,8 @@
             "en": "Optional laser temperature high warning"
           },
           "description": {
-            "zh": "对应量的读数（该项为可选诊断量）越过字节 44-45 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding optional reading crosses the high or low warning threshold in bytes 44-45. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数（该项为可选诊断量）高于字节 44-45 中的高警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding optional reading is above the high warning threshold in bytes 44-45. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3153,8 +3153,8 @@
             "en": "Optional laser temperature low warning"
           },
           "description": {
-            "zh": "对应量的读数（该项为可选诊断量）越过字节 46-47 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding optional reading crosses the high or low warning threshold in bytes 46-47. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数（该项为可选诊断量）低于字节 46-47 中的低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding optional reading is below the low warning threshold in bytes 46-47. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3164,8 +3164,8 @@
             "en": "Optional TEC current high warning"
           },
           "description": {
-            "zh": "对应量的读数（该项为可选诊断量）越过字节 52-53 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding optional reading crosses the high or low warning threshold in bytes 52-53. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数（该项为可选诊断量）高于字节 52-53 中的高警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding optional reading is above the high warning threshold in bytes 52-53. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
@@ -3175,8 +3175,8 @@
             "en": "Optional TEC current low warning"
           },
           "description": {
-            "zh": "对应量的读数（该项为可选诊断量）越过字节 54-55 中的高警告或低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
-            "en": "Set when the corresponding optional reading crosses the high or low warning threshold in bytes 54-55. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
+            "zh": "对应量的读数（该项为可选诊断量）低于字节 54-55 中的低警告阈值时置 1。警告表示超出保证范围，但不一定立刻导致链路失效；某些厂商把它用作寿命终止指示。标志可以锁存或非锁存。",
+            "en": "Set when the corresponding optional reading is below the low warning threshold in bytes 54-55. A warning means the reading left the guaranteed range but need not break the link at once; some vendors use it as an end-of-life indication. Flags may be latched or unlatched."
           }
         },
         {
