@@ -58,6 +58,7 @@ BYTE_ORDER = (
     "length",
     "reserved",
     "name",
+    "enhancedName",
     "description",
     "note",
     "checksumFor",
@@ -66,7 +67,7 @@ BYTE_ORDER = (
     "bits",
 )
 ENCODING_ORDER = ("quantity", "unit", "raw", "divisor", "dbm")
-BIT_ORDER = ("bit", "reserved", "name", "description")
+BIT_ORDER = ("bit", "reserved", "name", "description", "group")
 TABLE_ORDER = (
     "number",
     "section",
@@ -149,6 +150,9 @@ def normalize(document):
                 entry["encoding"] = ordered(entry["encoding"], ENCODING_ORDER)
             if "bits" in entry:
                 entry["bits"] = [ordered(bit, BIT_ORDER) for bit in entry["bits"]]
+                for bit in entry["bits"]:
+                    if "group" in bit:
+                        bit["group"] = ordered(bit["group"], ("low", "name"))
             bytes_out.append(entry)
         result["bytes"] = bytes_out
     if "tables" in result:

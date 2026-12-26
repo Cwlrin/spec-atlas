@@ -445,11 +445,9 @@
         "zh": "增强控制声明",
         "en": "Enhanced control declarations"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "本表所需的逐位事实已在 A2h 字节 56-57 的数据中核对；当前生成器只能投影字节级行，尚不能生成位域表。待支持位级投影后再生成，避免重复维护事实。",
-        "en": "The required bit facts are verified in A2h bytes 56-57. The current generator only projects byte-level rows and cannot render bit-field tables; generate this table after bit-level projection is supported to avoid duplicating facts."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "bitRows"
     },
     {
       "number": "9-13",
@@ -458,11 +456,9 @@
         "zh": "增强标志声明",
         "en": "Enhanced flag declarations"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "本表所需的逐位事实已在 A2h 字节 58-59 的数据中核对；当前生成器只能投影字节级行，尚不能生成位域表。待支持位级投影后再生成，避免重复维护事实。",
-        "en": "The required bit facts are verified in A2h bytes 58-59. The current generator only projects byte-level rows and cannot render bit-field tables; generate this table after bit-level projection is supported to avoid duplicating facts."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "bitRows"
     },
     {
       "number": "9-14",
@@ -471,11 +467,9 @@
         "zh": "增强信号完整性控制声明",
         "en": "Enhanced signal integrity control declarations"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "本表所需的位域和整字节事实已在 A2h 字节 60-65 的数据中核对；当前生成器不能生成混合位级/字节级表。待支持相应投影后再生成，避免重复维护事实。",
-        "en": "The required bit-field and whole-byte facts are verified in A2h bytes 60-65. The current generator cannot render a mixed bit-/byte-level table; generate this table after that projection is supported to avoid duplicating facts."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "bitRows"
     },
     {
       "number": "9-15",
@@ -484,11 +478,9 @@
         "zh": "增强控制",
         "en": "Enhanced control"
       },
-      "status": "pending",
-      "pendingReason": {
-        "zh": "本表所需的逐位事实已在 A2h 字节 71-74 的数据中核对；当前生成器只能投影字节级行，尚不能生成位域表。待支持位级投影后再生成，避免重复维护事实。",
-        "en": "The required bit facts are verified in A2h bytes 71-74. The current generator only projects byte-level rows and cannot render bit-field tables; generate this table after bit-level projection is supported to avoid duplicating facts."
-      }
+      "status": "generated",
+      "generatedFrom": "a2",
+      "generatedFilter": "bitRows"
     },
     {
       "number": "9-16",

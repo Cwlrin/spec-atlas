@@ -4,7 +4,7 @@
   "block": "a2",
   "size": 128,
   "handEdited": true,
-  "handEditNote": "按表 9-11 地址列核对字节 69 的用途及字节 95 的校验覆盖和表引用。",
+  "handEditNote": "按表 9-11 地址列核对字节 69 的用途及字节 95 的校验覆盖和表引用。按表 9-12 至 9-15 标记组合码的低位边界和字节 61 在增强模式下的名称。",
   "note": {
     "zh": "本站只收录 A2h 的字节 0-127，即页选择之前的存储区。字节 128-255 属页 00h/01h/02h，不在 v1 范围内。字节 56-91 在该修订版里是二选一区域：启用外部校准时为校准常数，未启用时为附加增强特性。",
     "en": "This site covers A2h bytes 0-127 only, the region before page selection. Bytes 128-255 belong to pages 00h/01h/02h and are out of scope for v1. Bytes 56-91 are dual-purpose in this revision: calibration constants when external calibration is enabled, additional enhanced features when it is not."
@@ -548,8 +548,15 @@
             "en": "TX squelch implemented (high bit of the 2-bit code)"
           },
           "description": {
-            "zh": "增强特性模式下与比特位 2 合成 2 位代码：00 未实现；01 静噪降低 OMA；10 静噪降低 Pave；11 由用户控制，两种方式都支持。",
-            "en": "In enhanced-feature mode this bit and bit 2 form a 2-bit code: 00 not implemented; 01 squelch reduces OMA; 10 squelch reduces Pave; 11 user controlled with both supported."
+            "zh": "增强特性模式下比特位 3-2 合成 2 位代码：00 未实现；01 静噪降低 OMA；10 静噪降低 Pave；11 由用户控制，两种方式都支持。",
+            "en": "In enhanced-feature mode bits 3-2 form a 2-bit code: 00 not implemented; 01 squelch reduces OMA; 10 squelch reduces Pave; 11 user controlled with both supported."
+          },
+          "group": {
+            "low": 2,
+            "name": {
+              "zh": "已实现 Tx Squelch",
+              "en": "TX squelch implemented"
+            }
           }
         },
         {
@@ -989,8 +996,15 @@
             "en": "TX input EQ store/recall implemented (high bit of the 2-bit code)"
           },
           "description": {
-            "zh": "增强特性模式下与比特位 3 合成 2 位代码：00 未实现；01 已实现；10 与 11 保留。",
-            "en": "In enhanced-feature mode this bit and bit 3 form a 2-bit code: 00 not implemented; 01 implemented; 10 and 11 reserved."
+            "zh": "增强特性模式下比特位 4-3 合成 2 位代码：00 未实现；01 已实现；10 与 11 保留。",
+            "en": "In enhanced-feature mode bits 4-3 form a 2-bit code: 00 not implemented; 01 implemented; 10 and 11 reserved."
+          },
+          "group": {
+            "low": 3,
+            "name": {
+              "zh": "Tx 输入 EQ 存储/调用已实现",
+              "en": "TX input EQ store/recall implemented"
+            }
           }
         },
         {
@@ -1045,6 +1059,10 @@
       "name": {
         "zh": "Rx_PWR(3) 第 2 字节（次高字节）",
         "en": "Rx_PWR(3) byte 2 (the second byte)"
+      },
+      "enhancedName": {
+        "zh": "自适应 Tx 输入 EQ 最大建立时间",
+        "en": "Maximum adaptive TX input EQ settling time"
       },
       "description": {
         "zh": "本字节有两种解释。启用外部校准（A0h 字节 92 比特位 4 为 1）时，它是 Rx_PWR(3)（0x3C-0x3F）的次高字节，IEEE-754 单精度浮点，表示接收光功率的校准常数；内部校准器件应置零。未启用外部校准时，它属于附加增强特性（表 9-11）中的增强信号完整性控制声明的第 2 个字节：自适应 Tx 输入 EQ 的最大建立时间，最低有效位 100 ms（表 9-14）。",
@@ -1116,8 +1134,15 @@
             "en": "RX output EQ type (high bit of the 2-bit code)"
           },
           "description": {
-            "zh": "增强特性模式下与比特位 3 合成 2 位代码：00 未实现，或 Rx 幅度恒定为 p-p 或未给出信息；01 稳态幅度恒定；10 Rx 幅度 p-p 与稳态幅度的平均值恒定；11 保留。",
-            "en": "In enhanced-feature mode this bit and bit 3 form a 2-bit code: 00 not implemented, or RX amplitude constant p-p or no information; 01 constant steady-state amplitude; 10 constant average of p-p and steady-state amplitude; 11 reserved."
+            "zh": "增强特性模式下比特位 4-3 合成 2 位代码：00 未实现，或 Rx 幅度恒定为 p-p 或未给出信息；01 稳态幅度恒定；10 Rx 幅度 p-p 与稳态幅度的平均值恒定；11 保留。",
+            "en": "In enhanced-feature mode bits 4-3 form a 2-bit code: 00 not implemented, or RX amplitude constant p-p or no information; 01 constant steady-state amplitude; 10 constant average of p-p and steady-state amplitude; 11 reserved."
+          },
+          "group": {
+            "low": 3,
+            "name": {
+              "zh": "Rx 输出 EQ 类型",
+              "en": "RX output EQ type"
+            }
           }
         },
         {
@@ -1138,8 +1163,15 @@
             "en": "Enhanced RX output EQ control implemented (high bit of the 2-bit code)"
           },
           "description": {
-            "zh": "增强特性模式下与比特位 1 合成 2 位代码：00 未实现；01 只实现前游标控制；10 只实现后游标控制；11 前游标与后游标都实现。",
-            "en": "In enhanced-feature mode this bit and bit 1 form a 2-bit code: 00 not implemented; 01 pre-cursor only; 10 post-cursor only; 11 both pre- and post-cursor."
+            "zh": "增强特性模式下比特位 2-1 合成 2 位代码：00 未实现；01 只实现前游标控制；10 只实现后游标控制；11 前游标与后游标都实现。",
+            "en": "In enhanced-feature mode bits 2-1 form a 2-bit code: 00 not implemented; 01 pre-cursor only; 10 post-cursor only; 11 both pre- and post-cursor."
+          },
+          "group": {
+            "low": 1,
+            "name": {
+              "zh": "已实现 Rx 增强输出 EQ 控制",
+              "en": "Enhanced RX output EQ control implemented"
+            }
           }
         },
         {
@@ -1234,8 +1266,15 @@
             "en": "Maximum TX input EQ (bit weight 8)"
           },
           "description": {
-            "zh": "增强特性模式下：比特位 3-0 合起来给出手动或固定编程时 Tx 输入 EQ 控制支持的最大值，本比特位权 8。",
-            "en": "In enhanced-feature mode: bits 3-0 together give the maximum TX input EQ control in manual or fixed programming; this bit has bit weight 8."
+            "zh": "增强特性模式下：比特位 3-0 合起来给出手动或固定编程时 Tx 输入 EQ 控制支持的最大值。",
+            "en": "In enhanced-feature mode: bits 3-0 together give the maximum TX input EQ control in manual or fixed programming."
+          },
+          "group": {
+            "low": 0,
+            "name": {
+              "zh": "最大 Tx 输入 EQ",
+              "en": "Maximum TX input EQ"
+            }
           }
         },
         {
@@ -1297,8 +1336,15 @@
             "en": "Maximum RX output EQ post-cursor (bit weight 8)"
           },
           "description": {
-            "zh": "增强特性模式下：比特位 7-4 合起来给出 Rx 输出 EQ 后游标控制支持的最大值，本比特位权 8。",
-            "en": "In enhanced-feature mode: bits 7-4 together give the maximum supported RX output EQ post-cursor control; this bit has bit weight 8."
+            "zh": "增强特性模式下：比特位 7-4 合起来给出 Rx 输出 EQ 后游标控制支持的最大值。",
+            "en": "In enhanced-feature mode: bits 7-4 together give the maximum supported RX output EQ post-cursor control."
+          },
+          "group": {
+            "low": 4,
+            "name": {
+              "zh": "最大 Rx 输出 EQ 后游标",
+              "en": "Maximum RX output EQ post-cursor"
+            }
           }
         },
         {
@@ -1341,8 +1387,15 @@
             "en": "Maximum RX output EQ pre-cursor (bit weight 8)"
           },
           "description": {
-            "zh": "增强特性模式下：比特位 3-0 合起来给出 Rx 输出 EQ 前游标控制支持的最大值，本比特位权 8。",
-            "en": "In enhanced-feature mode: bits 3-0 together give the maximum supported RX output EQ pre-cursor control; this bit has bit weight 8."
+            "zh": "增强特性模式下：比特位 3-0 合起来给出 Rx 输出 EQ 前游标控制支持的最大值。",
+            "en": "In enhanced-feature mode: bits 3-0 together give the maximum supported RX output EQ pre-cursor control."
+          },
+          "group": {
+            "low": 0,
+            "name": {
+              "zh": "最大 Rx 输出 EQ 前游标",
+              "en": "Maximum RX output EQ pre-cursor"
+            }
           }
         },
         {
@@ -1710,8 +1763,15 @@
             "en": "RX output EQ pre-cursor control (bit weight 4)"
           },
           "description": {
-            "zh": "增强特性模式下：比特位 7-5 合起来设置 Rx 输出 EQ 前游标，本比特位权 4。",
-            "en": "In enhanced-feature mode: bits 7-5 together set the RX output EQ pre-cursor; this bit has bit weight 4."
+            "zh": "增强特性模式下：比特位 7-5 合起来设置 Rx 输出 EQ 前游标。",
+            "en": "In enhanced-feature mode: bits 7-5 together set the RX output EQ pre-cursor."
+          },
+          "group": {
+            "low": 5,
+            "name": {
+              "zh": "Rx 输出 EQ 控制前游标",
+              "en": "RX output EQ pre-cursor control"
+            }
           }
         },
         {
@@ -1754,8 +1814,15 @@
             "en": "RX output EQ post-cursor control (bit weight 8)"
           },
           "description": {
-            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出 EQ 后游标，本比特位权 8。",
-            "en": "In enhanced-feature mode: bits 3-0 together set the RX output EQ post-cursor; this bit has bit weight 8."
+            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出 EQ 后游标。",
+            "en": "In enhanced-feature mode: bits 3-0 together set the RX output EQ post-cursor."
+          },
+          "group": {
+            "low": 0,
+            "name": {
+              "zh": "Rx 输出 EQ 控制后游标",
+              "en": "RX output EQ post-cursor control"
+            }
           }
         },
         {
@@ -1864,8 +1931,15 @@
             "en": "Output amplitude control (bit weight 8)"
           },
           "description": {
-            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出幅度，本比特位权 8；支持哪些代码见字节 63 比特位 7-4。",
-            "en": "In enhanced-feature mode: bits 3-0 together set the RX output amplitude; this bit has bit weight 8. Supported codes are declared in bits 7-4 of byte 63."
+            "zh": "增强特性模式下：比特位 3-0 合起来设置 Rx 输出幅度；支持哪些代码见字节 63 比特位 7-4。",
+            "en": "In enhanced-feature mode: bits 3-0 together set the RX output amplitude. Supported codes are declared in bits 7-4 of byte 63."
+          },
+          "group": {
+            "low": 0,
+            "name": {
+              "zh": "输出幅度控制",
+              "en": "Output amplitude control"
+            }
           }
         },
         {

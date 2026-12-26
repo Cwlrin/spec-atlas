@@ -338,10 +338,37 @@ def grouped_table_document(block_document, entry, href_prefix):
     }
 
 
+def bit_rows(field, href_prefix):
+    """高位节点给出组合码下界和整组说明。仅合并含义相同且相邻的保留位。"""
+    address = field["address"]
+    href = href_prefix + "%d.html" % address
+    if "bits" not in field:
+        yield "7-0", field.get("enhancedName", field["name"]), field["description"], href
+        return
+    bits = sorted(field["bits"], key=lambda bit: -bit["bit"])
+    if [bit["bit"] for bit in bits] != list(range(7, -1, -1)):
+        fail("地址 %d 的位级表要求每一位恰好出现一次" % address)
+    index = 0
+    while index < len(bits):
+        first = bits[index]
+        high = first["bit"]
+        group = first.get("group", {})
+        low = group.get("low", high)
+        if first.get("reserved"):
+            for other in bits[index + 1:]:
+                if (not other.get("reserved") or other["name"] != first["name"]
+                        or other["description"] != first["description"]):
+                    break
+                low = other["bit"]
+        span = str(high) if high == low else "%d-%d" % (high, low)
+        yield span, group.get("name", first["name"]), first["description"], href + "#bit%d" % high
+        index += high - low + 1
+
+
 def generated_table_document(block_document, block, href_prefix="", table_number=None, generated_filter=None):
     """表 4-1 / 4-2 按块生成，表 9-5 只取引用该表的字段。
 
-    每一行就是一个字节条目，分组沿用块的分组。单独维护一份内容
+    bitRows 把字段进一步拆成位或组合码，分组沿用块的分组。单独维护一份内容
     只会与字段页打架：改一处地址要记得改两处，忘一次就出现互相矛盾的页面。
     因此只在构建期生成，数据源里没有对应的 table-*.json（校验器也会拦住
     给 generated 的表补文件这种重复维护）。
@@ -349,7 +376,7 @@ def generated_table_document(block_document, block, href_prefix="", table_number
     href_prefix 由调用方按页面位置给：表页在 table/ 下，字段页在 <块>/ 下，
     两者对同一个地址的相对路径不同，这里不替调用方猜。
     """
-    if generated_filter not in (None, "tableRefs"):
+    if generated_filter not in (None, "tableRefs", "bitRows"):
         fail("表 %s 使用未知生成筛选器 %r" % (table_number, generated_filter))
     label = block_label(block)
     columns = [
@@ -360,7 +387,9 @@ def generated_table_document(block_document, block, href_prefix="", table_number
     ]
     sections = []
     fields = sorted(block_document["bytes"], key=lambda item: item["address"])
-    if generated_filter == "tableRefs":
+    if generated_filter == "bitRows":
+        columns[1] = {"zh": "位", "en": "Bits"}
+    if generated_filter:
         fields = [item for item in fields if table_number in item.get("tableRefs", [])]
     for section in block_document.get("sections", []):
         rows = []
@@ -368,12 +397,20 @@ def generated_table_document(block_document, block, href_prefix="", table_number
             if not section["start"] <= byte["address"] <= section["end"]:
                 continue
             length = byte.get("length", 1)
-            if generated_filter == "tableRefs":
+            if generated_filter:
                 address = str(byte["address"])
                 if length > 1:
                     address += "-%d" % (byte["address"] + length - 1)
             else:
                 address = hex_span(byte["address"], length)
+            if generated_filter == "bitRows":
+                for span, name, description, href in bit_rows(byte, href_prefix):
+                    rows.append({
+                        "cells": [{"zh": address, "en": address}, {"zh": span, "en": span},
+                                  name, description],
+                        "href": href,
+                    })
+                continue
             rows.append(
                 {
                     "cells": [
@@ -398,7 +435,7 @@ def generated_table_document(block_document, block, href_prefix="", table_number
                 "zh": "%s 中引用表 %s 的字段" % (label, table_number),
                 "en": "%s fields referencing Table %s" % (label, table_number),
             }
-            if generated_filter == "tableRefs"
+            if generated_filter
             else {
                 "zh": "地址 %s，字节 0-%d（共 %d 个字节）"
                 % (label, block_document["size"] - 1, block_document["size"]),

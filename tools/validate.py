@@ -427,6 +427,17 @@ def bit_errors(document):
                 )
             else:
                 seen[number] = position
+        claimed = set()
+        for bit in byte["bits"]:
+            if "group" not in bit:
+                continue
+            high, low = bit["bit"], bit["group"]["low"]
+            span = set(range(low, high + 1))
+            if (low >= high or not span.issubset(seen) or span & claimed
+                    or any(byte["bits"][seen[n]].get("reserved") for n in span)):
+                errors.append("地址 %s 的组合位 %s-%s 范围无效、重叠或包含保留位"
+                              % (byte["address"], high, low))
+            claimed.update(span)
     return errors
 
 
