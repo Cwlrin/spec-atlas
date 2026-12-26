@@ -186,6 +186,31 @@ class A2hBitsTest(unittest.TestCase):
                 )
                 self.assertIn("保留", bits[number]["name"]["zh"])
 
+    def test_alarm_and_warning_bits_match_high_or_low_threshold_direction(self):
+        """每个告警/警告位必须指向同方向阈值，不能把高低阈值混写。"""
+        doc = document()
+        seen = []
+        for address in (112, 113, 116, 117):
+            for bit in entry_at(doc, address)["bits"]:
+                if "保留" in bit["name"]["zh"]:
+                    continue
+                # 每个量占四对阈值字节，依次为高告警、低告警、高警告、低警告。
+                quantity = (address % 2) * 4 + (7 - bit["bit"]) // 2
+                high = bit["bit"] % 2 == 1
+                warning = address >= 116
+                start = quantity * 8 + (4 if warning else 0) + (0 if high else 2)
+                seen.append(start)
+                span = f"{start}-{start + 1}"
+                zh = "高" if high else "低"
+                kind = "警告" if warning else "告警"
+                comparison = "above the high" if high else "below the low"
+                flag = "warning" if warning else "alarm"
+                with self.subTest(address=address, bit=bit["bit"]):
+                    self.assertIn(zh + kind, bit["name"]["zh"])
+                    self.assertIn(f"{zh}于字节 {span} 中的{zh}{kind}阈值", bit["description"]["zh"])
+                    self.assertIn(f"{comparison} {flag} threshold in bytes {span}.", bit["description"]["en"])
+        self.assertEqual(sorted(seen), list(range(0, 56, 2)))
+
     def test_byte_page_renders_every_bit(self):
         html = (BLOCK_DIR / "110.html").read_text(encoding="utf-8")
         self.assertIn('class="bit-table"', html)
